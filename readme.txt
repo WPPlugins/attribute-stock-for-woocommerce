@@ -143,3 +143,11 @@ You can create a new topic in the support forum. In order to best assist you, pl
 = Do you offer customer support? =
 
 Any feedback or problems can be posted on the WordPress support forum. All PRO version users will have access to priority email support.
+
+== Changelog ==
+
+= 1.0.1 =
+* Fixed Freemius opt-in plugin icon image.
+
+= 1.0.0 =
+* Initial release.

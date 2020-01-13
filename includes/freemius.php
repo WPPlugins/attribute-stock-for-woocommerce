@@ -22,10 +22,10 @@ function mewz_wcas_fs()
             'has_addons'     => false,
             'has_paid_plans' => true,
             'menu'           => array(
-                'first-path' => 'plugins.php',
-                'contact'    => false,
-                'support'    => false,
-            ),
+            'first-path' => 'plugins.php',
+            'contact'    => false,
+            'support'    => false,
+        ),
             'is_live'        => true,
         ) );
     }
