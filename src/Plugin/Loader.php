@@ -21,6 +21,7 @@ class Loader extends Plugin\Loader
 
 		if ($this->context->admin) {
 			add_action('admin_init', [$this, 'admin_init'], 0);
+			add_action('current_screen', [$this, 'current_screen'], 0);
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
 		}
 	}
@@ -28,9 +29,12 @@ class Loader extends Plugin\Loader
 	public function register_post_types()
 	{
 		PostTypes::add('mewz_attribute_stock', [
-			'public' => false,
+			'show_ui' => true,
+			'show_in_menu' => 'edit.php?post_type=product',
 			'capability_type' => 'product',
 			'map_meta_cap' => true,
+			'menu_icon' => 'dashicons-clipboard',
+			'supports' => ['title'],
 			'description' => __('WooCommerce attribute stock items.', 'attribute-stock-for-woocommerce'),
 			'labels' => [
 				'name'          => $name = _x('Attribute Stock', 'post type general name', 'attribute-stock-for-woocommerce'),
@@ -46,6 +50,12 @@ class Loader extends Plugin\Loader
 		if ($this->context->admin) {
 			$this->scripts->register_css('@admin/attributes');
 			$this->scripts->register_js('@admin/attributes', ['translate' => true]);
+
+			$this->scripts->register_css('@admin/stock-list');
+			$this->scripts->register_js('@admin/stock-list');
+
+			$this->scripts->register_css('@admin/stock-edit');
+			$this->scripts->register_js('@admin/stock-edit', ['translate' => true]);
 
 			$this->scripts->register_css('@admin/reports');
 		}
@@ -68,6 +78,25 @@ class Loader extends Plugin\Loader
 		}
 
 		$this->action(Actions\Admin\PluginSupport::class);
+	}
+
+	public function current_screen()
+	{
+		switch ($this->context->screen_id) {
+			case 'mewz_attribute_stock':
+				$this->action(Actions\Admin\StockEdit::class);
+				$this->action(Actions\Admin\StockSave::class);
+				$this->action(Actions\Admin\StockListActions::class);
+				break;
+
+			case 'edit-mewz_attribute_stock':
+				$this->action(Actions\Admin\StockList::class);
+				$this->action(Actions\Admin\StockListFilters::class);
+				$this->action(Actions\Admin\StockListQuery::class);
+				$this->action(Actions\Admin\StockListActions::class);
+				$this->action(Actions\Admin\StockBulkActions::class);
+				break;
+		}
 	}
 
 	public function load_wc_reports()

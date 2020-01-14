@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, multiple stock, variable stock, woocommerce
 Requires at least: 4.7
 Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,13 +27,10 @@ Use **Attribute Stock for WooCommerce** to set up your stock according to your *
 #### FREE VERSION:
 
 - **Attribute term stock** - Manage product stock at the attribute term level.
-
-- **Low stock emails** - Email notifications for low stock and out of stock attributes when enabled in WooCommerce settings.
-
+- **Management interface** - Custom admin page for advanced management of attribute stock items. Set SKUs, internal notes, and more.
 - **Stock reports** - Adds a new "Attribute Stock" tab under WooCommerce Reports.
-
+- **Low stock emails** - Email notifications for low stock and out of stock attributes when enabled in WooCommerce settings.
 - **Fully-extensible codebase** - Almost anything that can't already be configured can be changed with actions or filters.
-
 - **Translation ready** - Fully compatible with WPML and language packs sourced from [translate.wordpress.org](http://translate.wordpress.org/).
 
 #### PRO VERSION:
@@ -44,13 +41,11 @@ Use **Attribute Stock for WooCommerce** to set up your stock according to your *
 
 - **Limit product stock** - Limit available product stock to prevent customers from over-purchasing attribute stock.
 
-- **Stock quantity multiplier** - Set how much attribute stock is reduced per matching product purchased. Decimal values are also allowed.
+- **Stock quantity multiplier** - Set how much attribute stock is reduced per purchase. Decimal values are also allowed.
 
-- **Multi-attribute stock** - Create and manage stock items matching a combination of attributes.
+- **Multi-attribute stock** - Create and manage stock items matching any combination of attributes.
 
-- **Advanced management interface** - Custom admin page for advanced management of attribute stock items.
-
-- **Configurable stock items** - Set SKU, product types, low stock threshold, internal notes, attribute associations, and more.
+- **Advanced settings** - Set product types, low stock threshold, attribute associations, and more.
 
 - **HTML stock emails** - Low stock notifications link directly to attribute stock for quick updates.
 
@@ -60,7 +55,7 @@ Use **Attribute Stock for WooCommerce** to set up your stock according to your *
 
 **Example #1:** Attribute-level stock is very useful for when you need to track variable stock (different amounts per item). Let's say your shop sells **Tea** per grams. You would simply set your total Tea stock on an attribute `Tea` and add attribute terms such as `25g`, `50g`, `100g`, etc. Each term can then be set to deduct the respective amount from the total `Tea` stock. This works the same for lengths, quantities, or combo packs.
 
-**Example #2:** Another case where WooCommerce stock management falls short is if you sold **necklace pendants** with various **chains**. Ideally you would want to add a separate product for each pendant with options for the chain such as `type` and `length`. With attribute stock you can easily track the chain inventory shared between each of your pendant products and ensure items are not over-purchased.
+**Example #2:** Another case where WooCommerce stock management falls short is if you sold **necklace pendants** with various **chains**. Ideally you would want to add a separate product for each pendant with options for the chain such as `type` and `length`. With attribute stock you can accurately track the chain inventory shared between each of your pendant products and ensure items are not over-purchased.
 
 ### Documentation
 
@@ -146,8 +141,14 @@ Any feedback or problems can be posted on the WordPress support forum. All PRO v
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed some incorrect text domains.
+* Enabled the Attribute Stock management page for free version.
+* Added SKU field to WooCommerce attribute forms.
+
 = 1.0.1 =
 * Fixed Freemius opt-in plugin icon image.
 
 = 1.0.0 =
+
 * Initial release.

@@ -3,11 +3,20 @@ namespace Mewz\Framework\Util;
 
 class Admin
 {
-	public static function render_notice($type, $message, $escape = true)
+	public static function display_notice($type, $message, $dismissible = true, $escape = true)
 	{
-		?><div class="notice notice-<?= esc_attr($type) ?> is-dismissible">
+		$class = 'notice notice-' . $type;
+
+		if ($dismissible) {
+			$class .= ' is-dismissible';
+		}
+
+		?><div class="<?= $class ?>">
 			<p><?= $escape ? esc_html($message) : $message ?></p>
-			<button type="button" class="notice-dismiss"><span class="screen-reader-text"><?= esc_html__('Dismiss this notice.') ?></span></button>
+
+			<?php if ($dismissible): ?>
+				<button type="button" class="notice-dismiss"><span class="screen-reader-text"><?= esc_html__('Dismiss this notice.') ?></span></button>
+			<?php endif; ?>
 		</div><?php
 	}
 }

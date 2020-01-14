@@ -13,7 +13,9 @@ class StockReport extends \WC_Report_Stock
 	{
 		return apply_filters('mewz_wcas_stock_report_columns', [
 			'title' => __('Title', 'attribute-stock-for-woocommerce'),
+			'sku' => __('SKU', 'attribute-stock-for-woocommerce'),
 			'quantity' => __('Stock', 'attribute-stock-for-woocommerce'),
+			'wc_actions' => __('Actions', 'attribute-stock-for-woocommerce'),
 		], $this);
 	}
 
@@ -63,8 +65,17 @@ class StockReport extends \WC_Report_Stock
 				$output = esc_html($row['title']);
 				break;
 
+			case 'sku':
+				$output = esc_html($row['sku']);
+				break;
+
 			case 'quantity':
 				$output = $row['quantity'];
+				break;
+
+			case 'wc_actions':
+				$stock = new AttributeStock($row['id'], 'new');
+				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url()) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'attribute-stock-for-woocommerce')) . '">' . __('Edit', 'woocommerce') . '</a>';
 				break;
 		}
 

@@ -37,7 +37,6 @@ return array(
     'Mewz\\WCAS\\Actions\\Admin\\ProductOptions' => $baseDir . '/src/Actions/Admin/ProductOptions.php',
     'Mewz\\WCAS\\Actions\\Admin\\ProductVariationOptions' => $baseDir . '/src/Actions/Admin/ProductVariationOptions.php',
     'Mewz\\WCAS\\Actions\\Admin\\ReportStock' => $baseDir . '/src/Actions/Admin/ReportStock.php',
-    'Mewz\\WCAS\\Actions\\Admin\\ReportStockPro' => $baseDir . '/src/Actions/Admin/ReportStockPro.php',
     'Mewz\\WCAS\\Actions\\Admin\\StockBulkActions' => $baseDir . '/src/Actions/Admin/StockBulkActions.php',
     'Mewz\\WCAS\\Actions\\Admin\\StockEdit' => $baseDir . '/src/Actions/Admin/StockEdit.php',
     'Mewz\\WCAS\\Actions\\Admin\\StockList' => $baseDir . '/src/Actions/Admin/StockList.php',

@@ -9,7 +9,7 @@ defined('WPINC') or die;
  */
 ?>
 
-<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-manage-stock <?= $this->plugin->is_pro ? 'is-pro' : 'is-not-pro' ?>">
+<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-manage-stock">
 	<th scope="row">
 		<label for="mewz_wcas_manage_stock">
 			<?= esc_html__('Manage stock?', 'woocommerce') ?>
@@ -21,9 +21,7 @@ defined('WPINC') or die;
 			<input type="hidden" name="mewz_wcas[stock_id]" id="mewz_wcas_stock_id" value="<?= $stock->id() ?>">
 
 			<?php if ($stock->exists()): ?>
-				<a href="<?= esc_url($this->plugin->is_pro ? $stock->edit_url() : $this->plugin->freemius->get_upgrade_url()) ?>" class="button mewz-wcas-edit-button"><?= esc_html__('Configure', 'attribute-stock-for-woocommerce') ?></span></a>
-			<?php elseif (!$this->plugin->is_pro): ?>
-				<a href="<?= esc_url($this->plugin->freemius->get_upgrade_url()) ?>" class="button mewz-wcas-buy-button"><?= esc_html__('Unlock Pro', 'attribute-stock-for-woocommerce') ?></a>
+				<a href="<?= esc_url($stock->edit_url()) ?>" class="button mewz-wcas-edit-button"><?= esc_html__('Configure', 'attribute-stock-for-woocommerce') ?></span></a>
 			<?php endif; ?>
 		</div>
 
@@ -38,6 +36,20 @@ defined('WPINC') or die;
 </tr>
 
 <tbody class="mewz-wcas-attribute-fields<?php if ($stock->enabled()) echo ' show' ?>">
+<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-sku">
+	<th scope="row">
+		<label for="mewz_wcas_sku">
+			<?= esc_html__('SKU', 'woocommerce') ?>
+		</label>
+	</th>
+	<td>
+		<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="<?= $stock->sku() ?>">
+		<p class="description">
+			<?= esc_html__('Unique identifier for stock keeping. Optional.', 'attribute-stock-for-woocommerce') ?>
+		</p>
+	</td>
+</tr>
+
 	<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-quantity">
 		<th scope="row">
 			<label for="mewz_wcas_quantity">

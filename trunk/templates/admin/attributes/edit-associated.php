@@ -17,7 +17,7 @@ defined('WPINC') or die;
 		</label>
 	</th>
 	<td>
-		<table class="mewz-wcas-associated-table widefat fixed striped <?= $this->plugin->is_pro ? 'is-pro' : 'is-not-pro' ?>">
+		<table class="mewz-wcas-associated-table widefat fixed striped">
 			<thead>
 				<tr>
 					<th scope="col" class="column-title"><?= esc_html__('Title', 'attribute-stock-for-woocommerce') ?></th>
@@ -29,11 +29,7 @@ defined('WPINC') or die;
 				<?php foreach ($stocks as $stock): ?>
 					<tr>
 						<td class="column-title">
-							<?php if ($this->plugin->is_pro): ?>
-								<a href="<?= esc_url($stock->edit_url()) ?>" class="stock-title-link"><?= esc_html($stock->title()) ?></a>
-							<?php else: ?>
-								<?= esc_html($stock->title()) ?>
-							<?php endif; ?>
+							<a href="<?= esc_url($stock->edit_url()) ?>" class="stock-title-link"><?= esc_html($stock->title()) ?></a>
 
 							<?php if (!$stock->enabled()): ?>
 								<span class="disabled-status">— <?= esc_html__('Disabled', 'attribute-stock-for-woocommerce') ?></span>
@@ -55,9 +51,5 @@ defined('WPINC') or die;
 				<?php endforeach; ?>
 			</tbody>
 		</table>
-
-		<?php if (!$this->plugin->is_pro): ?>
-			<a href="<?= esc_url($this->plugin->freemius->get_upgrade_url()) ?>" class="button mewz-wcas-buy-button"><?= esc_html__('Unlock Pro', 'attribute-stock-for-woocommerce') ?></a>
-		<?php endif; ?>
 	</td>
 </tr>

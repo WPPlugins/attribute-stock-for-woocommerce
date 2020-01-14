@@ -62,7 +62,6 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Admin\\ProductOptions' => __DIR__ . '/../..' . '/src/Actions/Admin/ProductOptions.php',
         'Mewz\\WCAS\\Actions\\Admin\\ProductVariationOptions' => __DIR__ . '/../..' . '/src/Actions/Admin/ProductVariationOptions.php',
         'Mewz\\WCAS\\Actions\\Admin\\ReportStock' => __DIR__ . '/../..' . '/src/Actions/Admin/ReportStock.php',
-        'Mewz\\WCAS\\Actions\\Admin\\ReportStockPro' => __DIR__ . '/../..' . '/src/Actions/Admin/ReportStockPro.php',
         'Mewz\\WCAS\\Actions\\Admin\\StockBulkActions' => __DIR__ . '/../..' . '/src/Actions/Admin/StockBulkActions.php',
         'Mewz\\WCAS\\Actions\\Admin\\StockEdit' => __DIR__ . '/../..' . '/src/Actions/Admin/StockEdit.php',
         'Mewz\\WCAS\\Actions\\Admin\\StockList' => __DIR__ . '/../..' . '/src/Actions/Admin/StockList.php',
