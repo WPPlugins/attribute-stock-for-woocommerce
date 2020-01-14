@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-01-14T21:41:53+00:00\n"
+"POT-Creation-Date: 2020-01-14T22:01:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.4.0\n"
 "X-Domain: attribute-stock-for-woocommerce\n"
@@ -57,8 +57,8 @@ msgid "Edit attribute-level stock"
 msgstr ""
 
 #: src/Actions/Admin/PluginSupport.php:17
-#: src/Actions/Admin/PluginSupport.php:54
 #: src/Actions/Admin/PluginSupport.php:56
+#: src/Actions/Admin/PluginSupport.php:58
 msgid "Documentation"
 msgstr ""
 
@@ -66,41 +66,41 @@ msgstr ""
 msgid "Unlock PRO"
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:41
-#: src/Actions/Admin/PluginSupport.php:43
-msgid "Help & Support"
-msgstr ""
-
-#: src/Actions/Admin/PluginSupport.php:44
-msgid "Need assistance setting up your attribute stock? Found a bug and want to report it? Just feel like chatting? Get in touch!"
-msgstr ""
-
-#: src/Actions/Admin/PluginSupport.php:46
+#: src/Actions/Admin/PluginSupport.php:39
 msgid "Priority support"
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:47
+#: src/Actions/Admin/PluginSupport.php:43
+#: src/Actions/Admin/PluginSupport.php:45
+msgid "Help & Support"
+msgstr ""
+
+#: src/Actions/Admin/PluginSupport.php:46
+msgid "Need assistance setting up your attribute stock? Found a bug and want to report it? Just feel like chatting? Get in touch!"
+msgstr ""
+
+#: src/Actions/Admin/PluginSupport.php:49
 msgid "Community forum"
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:57
+#: src/Actions/Admin/PluginSupport.php:59
 msgid "Want to learn more about Attribute Stock for WooCommerce? Check out the official online documentation."
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:59
+#: src/Actions/Admin/PluginSupport.php:61
 msgid "Online documentation"
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:66
-#: src/Actions/Admin/PluginSupport.php:68
+#: src/Actions/Admin/PluginSupport.php:69
+#: src/Actions/Admin/PluginSupport.php:71
 msgid "Manage License"
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:69
+#: src/Actions/Admin/PluginSupport.php:72
 msgid "View your PRO license, migrate a license, update payment information or cancel your subscription."
 msgstr ""
 
-#: src/Actions/Admin/PluginSupport.php:71
+#: src/Actions/Admin/PluginSupport.php:74
 msgid "Member dashboard"
 msgstr ""
 

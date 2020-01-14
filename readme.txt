@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, multiple stock, variable stock, woocommerce
 Requires at least: 4.7
 Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -27,10 +27,15 @@ Use **Attribute Stock for WooCommerce** to set up your stock according to your *
 #### FREE VERSION:
 
 - **Attribute term stock** - Manage product stock at the attribute term level.
+
 - **Management interface** - Custom admin page for advanced management of attribute stock items. Set SKUs, internal notes, and more.
+
 - **Stock reports** - Adds a new "Attribute Stock" tab under WooCommerce Reports.
+
 - **Low stock emails** - Email notifications for low stock and out of stock attributes when enabled in WooCommerce settings.
+
 - **Fully-extensible codebase** - Almost anything that can't already be configured can be changed with actions or filters.
+
 - **Translation ready** - Fully compatible with WPML and language packs sourced from [translate.wordpress.org](http://translate.wordpress.org/).
 
 #### PRO VERSION:
@@ -140,6 +145,10 @@ You can create a new topic in the support forum. In order to best assist you, pl
 Any feedback or problems can be posted on the WordPress support forum. All PRO version users will have access to priority email support.
 
 == Changelog ==
+
+= 1.0.3 =
+
+* Fixed SVN repo build.
 
 = 1.0.2 =
 * Fixed some incorrect text domains.
