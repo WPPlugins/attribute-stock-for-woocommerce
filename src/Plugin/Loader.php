@@ -16,13 +16,13 @@ class Loader extends Plugin\Loader
 
 		$this->load_global_actions();
 
-		// register post types after WooCommerce post types have been registered
-		add_action('init', [$this, 'register_post_types'], 7);
+		add_action('init', [$this, 'register_post_types'], 5);
 
 		if ($this->context->admin) {
 			add_action('admin_init', [$this, 'admin_init'], 0);
 			add_action('current_screen', [$this, 'current_screen'], 0);
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
+			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
 	}
 
@@ -37,10 +37,9 @@ class Loader extends Plugin\Loader
 			'supports' => ['title'],
 			'description' => __('WooCommerce attribute stock items.', 'attribute-stock-for-woocommerce'),
 			'labels' => [
-				'name'          => $name = _x('Attribute Stock', 'post type general name', 'attribute-stock-for-woocommerce'),
+				'name'          => _x('Attribute Stock', 'post type general name', 'attribute-stock-for-woocommerce'),
 				'singular_name' => _x('Attribute Stock', 'post type singular name', 'attribute-stock-for-woocommerce'),
 				'add_new'       => _x('Add New', 'mewz_attribute_stock', 'attribute-stock-for-woocommerce'),
-				'all_items'     => $name,
 			],
 		]);
 	}
@@ -72,35 +71,40 @@ class Loader extends Plugin\Loader
 	public function admin_init()
 	{
 		if ($this->context->taxonomy && strpos($this->context->taxonomy, 'pa_') === 0) {
-			$this->action(Actions\Admin\AttributeTermEdit::class);
-			$this->action(Actions\Admin\AttributeTermSave::class);
-			$this->action(Actions\Admin\AttributeTermList::class);
+			$this->action(Actions\Admin\Attributes\AttributeTermEdit::class);
+			$this->action(Actions\Admin\Attributes\AttributeTermSave::class);
+			$this->action(Actions\Admin\Attributes\AttributeTermList::class);
 		}
-
-		$this->action(Actions\Admin\PluginSupport::class);
 	}
 
 	public function current_screen()
 	{
 		switch ($this->context->screen_id) {
-			case 'mewz_attribute_stock':
-				$this->action(Actions\Admin\StockEdit::class);
-				$this->action(Actions\Admin\StockSave::class);
-				$this->action(Actions\Admin\StockListActions::class);
+			case 'edit-mewz_attribute_stock':
+				$this->action(Actions\Admin\Stock\StockList::class);
+				$this->action(Actions\Admin\Stock\StockListFilters::class);
+				$this->action(Actions\Admin\Stock\StockListQuery::class);
+				$this->action(Actions\Admin\Stock\StockActions::class);
+				$this->action(Actions\Admin\Stock\StockBulkActions::class);
+				$this->action(Actions\Admin\PluginHelp::class);
 				break;
 
-			case 'edit-mewz_attribute_stock':
-				$this->action(Actions\Admin\StockList::class);
-				$this->action(Actions\Admin\StockListFilters::class);
-				$this->action(Actions\Admin\StockListQuery::class);
-				$this->action(Actions\Admin\StockListActions::class);
-				$this->action(Actions\Admin\StockBulkActions::class);
+			case 'mewz_attribute_stock':
+				$this->action(Actions\Admin\Stock\StockEdit::class);
+				$this->action(Actions\Admin\Stock\StockSave::class);
+				$this->action(Actions\Admin\Stock\StockActions::class);
+				$this->action(Actions\Admin\PluginHelp::class);
 				break;
 		}
 	}
 
 	public function load_wc_reports()
 	{
-		$this->action(Actions\Admin\ReportStock::class);
+		$this->action(Actions\Admin\Reports\StockReport::class);
+	}
+
+	public function load_plugins_page()
+	{
+		$this->action(Actions\Admin\PluginLinks::class);
 	}
 }

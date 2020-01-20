@@ -94,9 +94,9 @@ abstract class Model
 		return 'mewz_' . static::MODEL_TYPE . '_' . $suffix;
 	}
 
-	public static function get_alias_prop($prop, $default = null)
+	public static function get_alias_prop($prop)
 	{
-		return isset(static::$alias_props[$prop]) ? static::$alias_props[$prop] : $default;
+		return isset(static::$alias_props[$prop]) ? static::$alias_props[$prop] : false;
 	}
 
 	protected function set_valid_props()

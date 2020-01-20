@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\Framework\Util\Admin;
@@ -19,7 +19,7 @@ class StockList extends Action
 
 	public function __scripts()
 	{
-		$this->scripts->add_bundle('@admin/stock-list');
+		$this->scripts->enqueue_bundle('@admin/stock-list');
 	}
 
 	public function columns($columns)
@@ -62,7 +62,7 @@ class StockList extends Action
 
 		switch ($column) {
 			case 'actions':
-				do_action('mewz_wcas_stock_list_actions_output', $stock);
+				do_action('mewz_wcas_stock_row_actions_output', $stock);
 				break;
 
 			case 'sku':
@@ -119,10 +119,19 @@ class StockList extends Action
 
 	public function admin_notices()
 	{
-	    if ($this->plugin->is_pro_plugin && $this->plugin->freemius->_get_license()->is_expired()) {
-	    	$message = sprintf(esc_html__('Your Attribute Stock for WooCommerce PRO license has expired. Please %srenew your license%s to restore premium features.', 'attribute-stock-for-woocommerce'), '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">', '</a>');
+	    if ($this->plugin->is_pro_plugin() && !$this->plugin->is_pro()) {
+	    	$license = $this->plugin->freemius->_get_license();
 
-	    	Admin::display_notice('error', $message, false, false);
+	    	if (!is_object($license)) {
+			    $message = sprintf(esc_html__('You do not have a valid Attribute Stock for WooCommerce PRO license. Please %sobtain a license%s to enable premium features.', 'attribute-stock-for-woocommerce'), '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">', '</a>');
+	    	}
+	    	elseif ($license->is_expired()) {
+			    $message = sprintf(esc_html__('Your Attribute Stock for WooCommerce PRO license has expired. Please %srenew your license%s to restore premium features.', 'attribute-stock-for-woocommerce'), '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">', '</a>');
+		    }
+
+		    if (isset($message)) {
+			    Admin::display_notice('error', $message, false, false);
+		    }
 	    }
 	}
 }

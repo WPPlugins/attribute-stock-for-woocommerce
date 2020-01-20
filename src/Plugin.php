@@ -20,7 +20,7 @@ class Plugin extends \Mewz\Framework\Plugin
 
 	protected function get_loader()
 	{
-		if ($this->is_pro) {
+		if ($this->is_pro()) {
 			return new Plugin\LoaderPro($this);
 		} else {
 			return new Plugin\Loader($this);

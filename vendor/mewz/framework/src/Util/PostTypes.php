@@ -3,48 +3,56 @@ namespace Mewz\Framework\Util;
 
 class PostTypes
 {
-	public static function add($post_type, array $options)
+	public static function add($post_type, array $args)
 	{
-		if (!isset($options['labels']['name'])) {
-			if (isset($options['label'])) {
-				$options['labels']['name'] = $options['label'];
+		$args = apply_filters("mewz_post_type_{$post_type}_args", $args);
+
+		if (!isset($args['labels']['name'])) {
+			if (isset($args['label'])) {
+				$args['labels']['name'] = $args['label'];
 			} else {
 				throw new \InvalidArgumentException("Required 'name' label not set for post type '$post_type'.");
 			}
 		}
 
-		if (!isset($options['labels']['singular_name'])) {
-			$options['labels']['singular_name'] = $options['labels']['name'];
+		if (!isset($args['labels']['singular_name'])) {
+			$args['labels']['singular_name'] = $args['labels']['name'];
 		}
 
-		$options['labels'] = self::merge_labels($options['labels'], self::default_post_type_labels());
-
-		if (!empty($options['taxonomies'])) {
-			$options['taxonomies'] = (array)$options['taxonomies'];
+		if (isset($args['show_in_menu']) && is_string($args['show_in_menu'])) {
+			$args['labels']['all_items'] = $args['labels']['name'];
 		}
 
-		return register_post_type($post_type, $options);
+		$args['labels'] = self::merge_labels($args['labels'], self::default_post_type_labels());
+
+		if (!empty($args['taxonomies'])) {
+			$args['taxonomies'] = (array)$args['taxonomies'];
+		}
+
+		return register_post_type($post_type, $args);
 	}
 
-	public static function add_taxonomy($taxonomy, array $options)
+	public static function add_taxonomy($taxonomy, array $args)
 	{
-		if (!isset($options['labels']['name'])) {
-			if (isset($options['label'])) {
-				$options['labels']['name'] = $options['label'];
+		$args = apply_filters("mewz_taxonomy_{$taxonomy}_args", $args);
+
+		if (!isset($args['labels']['name'])) {
+			if (isset($args['label'])) {
+				$args['labels']['name'] = $args['label'];
 			} else {
 				throw new \InvalidArgumentException("Required 'name' label not set for taxonomy '$taxonomy'.");
 			}
 		}
 
-		if (!isset($options['labels']['singular_name'])) {
-			$options['labels']['singular_name'] = $options['labels']['name'];
+		if (!isset($args['labels']['singular_name'])) {
+			$args['labels']['singular_name'] = $args['labels']['name'];
 		}
 
-		$options['labels'] = self::merge_labels($options['labels'], self::default_taxonomy_labels());
+		$args['labels'] = self::merge_labels($args['labels'], self::default_taxonomy_labels());
 
-		$post_types = !empty($options['post_types']) ? (array)$options['post_types'] : null;
+		$post_types = !empty($args['post_types']) ? (array)$args['post_types'] : null;
 
-		return register_taxonomy($taxonomy, $post_types, $options);
+		return register_taxonomy($taxonomy, $post_types, $args);
 	}
 
 	protected static function merge_labels($labels, $defaults)

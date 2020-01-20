@@ -3,40 +3,20 @@ namespace Mewz\WCAS\Actions\Admin;
 
 use Mewz\Framework\Base\Action;
 
-class PluginSupport extends Action
+class PluginHelp extends Action
 {
-	public function __hooks()
+	public function __run()
 	{
-		add_filter('plugin_row_meta', [$this, 'plugin_row_meta'], 10, 4);
-		add_action('current_screen', [$this, 'add_help_tab'], 100);
+		add_action('current_screen', [$this, 'add_help_tab'], 60);
+		add_action('load-edit.php', [$this, 'remove_yoast_help_tab'], 20);
 	}
 
-	public function plugin_row_meta($plugin_meta, $plugin_basename, $plugin_data, $status)
+	public function add_help_tab(\WP_Screen $screen)
 	{
-		if ($plugin_basename === $this->plugin->basename) {
-			$plugin_meta[] = '<a href="https://attribute-stock-wc.mewz.dev/" target="_blank">' . esc_html__('Documentation', 'attribute-stock-for-woocommerce') . '</a>';
-
-			if (!$this->plugin->is_pro) {
-				$plugin_meta[] = '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">' . esc_html__('Unlock PRO', 'attribute-stock-for-woocommerce') . '</a>';
-			}
-		}
-
-		return $plugin_meta;
-	}
-
-	public function add_help_tab()
-	{
-		if (!in_array($this->context->screen_id, ['edit-mewz_attribute_stock', 'mewz_attribute_stock'])) {
-			return;
-		}
-
-		$screen = get_current_screen();
-		if (!$screen) return;
-
 		$screen->remove_help_tabs();
 		$screen->set_help_sidebar('');
 
-		$pro_contact_link = $this->plugin->is_pro ? '<a href="' . $this->plugin->freemius->contact_url() . '" class="button button-primary">' . esc_html__('Priority support', 'attribute-stock-for-woocommerce') . '</a>' : '';
+		$pro_contact_link = $this->plugin->is_pro() ? '<a href="' . $this->plugin->freemius->contact_url() . '" class="button button-primary">' . esc_html__('Priority support', 'attribute-stock-for-woocommerce') . '</a>' : '';
 
 		$screen->add_help_tab([
 			'id' => 'mewz_wcas_support',
@@ -63,7 +43,7 @@ class PluginSupport extends Action
 		    ',
 		]);
 
-		if ($this->plugin->is_pro) {
+		if ($this->plugin->is_pro()) {
 			$screen->add_help_tab([
 				'id' => 'mewz_wcas_license',
 				'title' => __('Manage License', 'attribute-stock-for-woocommerce'),
@@ -76,5 +56,14 @@ class PluginSupport extends Action
 		    ',
 			]);
 		}
+	}
+
+	public function remove_yoast_help_tab()
+	{
+	    $screen = get_current_screen();
+
+	    if ($screen) {
+		    $screen->remove_help_tab('yst-columns');
+	    }
 	}
 }

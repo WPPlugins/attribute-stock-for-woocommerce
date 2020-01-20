@@ -15,8 +15,8 @@ class Scripts
 	/** @var array The queue of scripts to enqueue later */
 	protected $queue = [];
 
-	/** @var array Whether the queue of scripts has been enqueued */
-	protected $enqueued = false;
+	/** @var bool Set to true when `enqueue_scripts` action fires and scripts queue is processed */
+	protected $enqueue_scripts = false;
 
 	/**
 	 * @param Plugin $plugin
@@ -26,6 +26,30 @@ class Scripts
 	{
 		$this->plugin = $plugin;
 		$this->prefix = $prefix !== null ? $prefix . '-' : '';
+	}
+
+	/**
+	 * @return string
+	 */
+	public function get_prefix()
+	{
+		return $this->prefix;
+	}
+
+	/**
+	 * @return array
+	 */
+	public function get_queue()
+	{
+		return $this->queue;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function enqueue_scripts()
+	{
+		return $this->enqueue_scripts;
 	}
 
 	/**
@@ -77,7 +101,7 @@ class Scripts
 	 */
 	public function register_js($handle, ...$options)
 	{
-	    return $this->register('js', $handle, ...$options);
+		return $this->register('js', $handle, ...$options);
 	}
 
 	/**
@@ -88,6 +112,11 @@ class Scripts
 	 */
 	public function enqueue($type, $handle, ...$options)
 	{
+		if (!$this->enqueue_scripts) {
+			$this->queue[$type][$handle] = $options;
+			return;
+		}
+
 		if ($options) {
 			$args = $this->expand_args($type, $handle, $options);
 
@@ -145,56 +174,14 @@ class Scripts
 	}
 
 	/**
-	 * @param string $type 'css' or 'js'
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
-	 */
-	public function add($type, $handle, ...$options)
-	{
-		if (!$this->enqueued) {
-			$this->queue[$type][$handle] = $options;
-		} else {
-			$this->enqueue($type, $handle, ...$options);
-		}
-	}
-
-	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
-	 */
-	public function add_css($handle, ...$options)
-	{
-		$this->add('css', $handle, ...$options);
-	}
-
-	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
-	 */
-	public function add_js($handle, ...$options)
-	{
-		$this->add('js', $handle, ...$options);
-	}
-
-	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
-	 */
-	public function add_bundle($handle, ...$options)
-	{
-		$this->add('css', $handle, ...$options);
-		$this->add('js', $handle, ...$options);
-	}
-
-	/**
-	 * Enqueue all scripts that have been added with {@see Scripts::add()}.
+	 * Enqueue all scripts in the queue.
+	 *
+	 * @see Scripts::enqueue()
 	 */
 	public function process_queue()
 	{
+		$this->enqueue_scripts = true;
+
 		if ($this->queue) {
 			foreach ($this->queue as $type => $handles) {
 				foreach ($handles as $handle => $options) {
@@ -202,8 +189,6 @@ class Scripts
 				}
 			}
 		}
-
-		$this->enqueued = true;
 	}
 
 	/**
@@ -302,7 +287,7 @@ class Scripts
 		if ($type === 'css') {
 			$args['media'] = 'all';
 		} elseif ($type === 'js') {
-			$args['deps'] = 'jquery';
+			$args['deps'] = ['jquery'];
 			$args['in_footer'] = true;
 		}
 

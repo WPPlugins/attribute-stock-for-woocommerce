@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Attributes;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
@@ -15,7 +15,7 @@ class AttributeTermEdit extends Action
 
 	public function __scripts()
 	{
-	    $this->scripts->add_bundle('@admin/attributes');
+	    $this->scripts->enqueue_bundle('@admin/attributes');
 	}
 
 	public function display_add_term_fields()

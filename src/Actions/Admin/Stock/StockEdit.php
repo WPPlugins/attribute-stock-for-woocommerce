@@ -1,7 +1,8 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Util\Admin;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\MatchSets;
@@ -18,14 +19,18 @@ class StockEdit extends Action
 		add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
 		add_filter('woocommerce_screen_ids', [$this, 'woocommerce_screen_ids']);
 		add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
+
 		add_filter('post_updated_messages', [$this, 'post_updated_messages']);
 		add_filter('removable_query_args', [$this, 'removable_query_args']);
+		add_action('admin_notices', [$this, 'admin_notices']);
+
+		add_filter('admin_body_class', [$this, 'admin_body_class'], 100);
 	}
 
 	public function __scripts()
 	{
-		$this->scripts->add_bundle('@admin/stock-edit');
-		$this->scripts->add_js('wc-admin-meta-boxes');
+		$this->scripts->enqueue_bundle('@admin/stock-edit');
+		$this->scripts->enqueue_js('wc-admin-meta-boxes');
 	}
 
 	public function admin_enqueue_scripts()
@@ -84,10 +89,34 @@ class StockEdit extends Action
 		]);
 
 		$this->scripts->export_js('@admin/stock-edit', 'mewz_wcas_data', [
-			'attributes' => Attributes::get_attributes_js(),
+			'attributes' => $this->get_attribute_data(),
 			'match_sets' => array_values(MatchSets::get_sets($stock->id(), 'edit')),
-			'is_pro' => $this->plugin->is_pro,
+			'is_pro' => $this->plugin->is_pro(),
 		]);
+	}
+
+	public function get_attribute_data()
+	{
+		$attributes = Attributes::get_attributes();
+
+		foreach ($attributes as &$attr) {
+			$attr['taxonomy'] = 'pa_' . $attr['name'];
+
+			$terms = get_terms([
+				'taxonomy' => $attr['taxonomy'],
+				'fields' => 'id=>name',
+				'hide_empty' => false,
+				'update_term_meta_cache' => false,
+			]);
+
+			foreach ($terms as $term_id => $term_label) {
+				$attr['terms'][] = [$term_id, $term_label];
+			}
+
+			unset($attr['id'], $attr['name']);
+		}
+
+		return $attributes;
 	}
 
 	public function details_panel_inventory(AttributeStock $stock, $tab)
@@ -174,6 +203,9 @@ class StockEdit extends Action
 					$text = __('Back to attribute', 'attribute-stock-for-woocommerce');
 				}
 			}
+			elseif (strpos($referer, '/admin.php?page=wc-reports&tab=mewz_attribute_stock') !== false) {
+				$text = __('Back to stock report', 'attribute-stock-for-woocommerce');
+			}
 		}
 
 		if (!isset($text)) {
@@ -194,7 +226,26 @@ class StockEdit extends Action
 	public function removable_query_args($query_args)
 	{
 		$query_args[] = 'back';
+		$query_args[] = 'success';
 
 	    return $query_args;
+	}
+
+	public function admin_notices()
+	{
+		if (!empty($_GET['success'])) {
+			Admin::display_notice('success', stripslashes($_GET['success']));
+		}
+	}
+
+	public function admin_body_class($class)
+	{
+		global $wp_version;
+
+		if (version_compare($wp_version, '5.3', '>=') && strpos($class, 'branch-5-3') === false) {
+			$class .= ' branch-5-3';
+		}
+
+	    return $class;
 	}
 }

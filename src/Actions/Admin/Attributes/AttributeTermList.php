@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Attributes;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
@@ -19,7 +19,7 @@ class AttributeTermList extends Action
 
 	public function __scripts()
 	{
-		$this->scripts->add_bundle('@admin/attributes');
+		$this->scripts->enqueue_bundle('@admin/attributes');
 	}
 
 	public function columns($columns)
@@ -62,21 +62,13 @@ class AttributeTermList extends Action
 			$title = in_array($attribute_id, $stock->meta('attribute_level', false)) ? __('Edit attribute-level stock', 'attribute-stock-for-woocommerce') : __('Edit stock', 'attribute-stock-for-woocommerce');
 			$quantity = MatchSets::get_term_display_quantity($stock, $attribute_id, $term_id);
 
-			if ($this->plugin->is_pro) {
-				$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr($title) . '">' . $quantity . '</a>';
-			} else {
-				$output = $quantity;
-			}
+			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr($title) . '">' . $quantity . '</a>';
 		}
 		elseif ($stock_count > 1) {
 			$qty_range = MatchSets::get_quantity_range($stock_ids, $attribute_id, $term_id);
 			$url = admin_url('edit.php?post_type=mewz_attribute_stock&attribute=' . $attribute_id . '&term=' . $term_id);
 
-			if ($this->plugin->is_pro) {
-				$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'attribute-stock-for-woocommerce') . '">' . $qty_range . '</a>';
-			} else {
-				$output = $qty_range;
-			}
+			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'attribute-stock-for-woocommerce') . '">' . $qty_range . '</a>';
 		}
 
 		return $output;

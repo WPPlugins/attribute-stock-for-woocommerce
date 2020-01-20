@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Attributes;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;

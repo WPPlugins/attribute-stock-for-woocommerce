@@ -8,9 +8,9 @@ class StockNotifications extends Action
 {
 	public function __hooks()
 	{
-		add_filter('mewz_wcas_trigger_stock_notification', [$this, 'trigger_stock_notification'], 10, 2);
-		add_filter('mewz_wcas_trigger_no_stock_notification', [$this, 'send_no_stock_email']);
-		add_filter('mewz_wcas_trigger_low_stock_notification', [$this, 'send_low_stock_email']);
+		add_action('mewz_wcas_trigger_stock_notification', [$this, 'trigger_stock_notification'], 10, 2);
+		add_action('mewz_wcas_trigger_no_stock_notification', [$this, 'send_no_stock_email']);
+		add_action('mewz_wcas_trigger_low_stock_notification', [$this, 'send_low_stock_email']);
 	}
 
 	public function trigger_stock_notification(AttributeStock $stock, $prev_quantity)
@@ -42,9 +42,9 @@ class StockNotifications extends Action
 	{
 		$args = [
 			'recipient' => get_option('woocommerce_stock_email_recipient'),
-			'subject' => '[' . wp_specialchars_decode(get_option('blogname')) . '] ' . __('Attribute out of stock', 'attribute-stock-for-woocommerce'),
-			'message' => sprintf(__('%s is out of stock.', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock)),
-			'headers' => '',
+			'subject' => $this->get_subject_prefix() . sprintf(__('Out of stock - %s', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock)),
+			'message' => $this->wrap_message(sprintf(__('%s is out of stock.', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock, true))),
+			'headers' => ['Content-type: text/html; charset: utf8'],
 			'attachments' => [],
 		];
 
@@ -59,9 +59,9 @@ class StockNotifications extends Action
 
 		$args = [
 			'recipient' => get_option('woocommerce_stock_email_recipient'),
-			'subject' => '[' . wp_specialchars_decode(get_option('blogname')) . '] ' . __('Attribute low in stock', 'attribute-stock-for-woocommerce'),
-			'message' => sprintf(_n('%s is low in stock. There is %d left.', '%s is low in stock. There are %d left.', $quantity, 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock), $quantity),
-			'headers' => '',
+			'subject' => $this->get_subject_prefix() . sprintf(__('Low in stock - %s', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock)),
+			'message' => $this->wrap_message(sprintf(_n('%s is low in stock. There is %d left.', '%s is low in stock. There are %d left.', $quantity, 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock, true), $quantity)),
+			'headers' => ['Content-type: text/html; charset: utf8'],
 			'attachments' => [],
 		];
 
@@ -70,14 +70,34 @@ class StockNotifications extends Action
 		return wp_mail($args['recipient'], $args['subject'], $args['message'], $args['headers'], $args['attachments']);
 	}
 
-	public function get_stock_title(AttributeStock $stock)
+	public function get_subject_prefix()
 	{
-		$title = $stock->title();
+		static $prefix;
+
+		if ($prefix === null) {
+			$prefix = '[' . wp_specialchars_decode(get_option('blogname')) . '] ';
+		}
+
+		return $prefix;
+	}
+
+	public function get_stock_title(AttributeStock $stock, $link = false)
+	{
+		$title = esc_html($stock->title());
+
+		if ($link) {
+			$title = '<a href="' . esc_url($stock->edit_url()) . '">' . $title . '</a>';
+		}
 
 		if (($sku = trim($stock->sku())) !== '') {
-			$title .= " ($sku)";
+			$title .= ' (' . esc_html($sku) . ')';
 		}
 
 		return $title;
+	}
+
+	public function wrap_message($message)
+	{
+		return '<p style="font-family: \'Helvetica Neue\', \'Open Sans\', Arial, sans-serif;">' . $message . '</p>';
 	}
 }

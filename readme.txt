@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, multiple stock, variable stock, woocommerce
 Requires at least: 4.7
 Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -50,9 +50,7 @@ Use **Attribute Stock for WooCommerce** to set up your stock according to your *
 
 - **Multi-attribute stock** - Create and manage stock items matching any combination of attributes.
 
-- **Advanced settings** - Set product types, low stock threshold, attribute associations, and more.
-
-- **HTML stock emails** - Low stock notifications link directly to attribute stock for quick updates.
+- **Advanced settings** - Set product types, low stock threshold, complex attribute associations, and more.
 
 - 👉 [**Unlock PRO Features**](https://checkout.freemius.com/mode/dialog/plugin/5237/plan/8456/)
 
@@ -104,13 +102,13 @@ However, if you want all attribute stock data deleted, simply add the below line
 
 = Why should I use this plugin? =
 
-Simply put, nothing of this kind is currently available to WooCommerce users. Our goal is to create an easy solution to control, customize and manage stock your way. No workarounds, just a user-friendly tool to stay on top of your stock.
+Simply put, nothing of this kind is currently available to WooCommerce users. Our goal is to create an easy solution to control, customize and manage stock your way. No workarounds, just a user-friendly tool to help you stay on top of your stock.
 
 = Are there any limitations to the types of stock I can set up? =
 
 In most cases this plugin will be able to handle any type of stock you throw at it. The free version includes essential functionality to configure your stock, while the PRO version allows for more advanced control.
 
-*Struggling to get your stock set up to your liking? Reach out to us via the support forum or PRO email support and we will be more than happy to assist you.*
+_**Struggling to get your stock set up to your liking?** Reach out to us via the support forum or PRO email support and we will be more than happy to assist you._
 
 = Can I customize or extend this plugin? =
 
@@ -145,6 +143,15 @@ You can create a new topic in the support forum. In order to best assist you, pl
 Any feedback or problems can be posted on the WordPress support forum. All PRO version users will have access to priority email support.
 
 == Changelog ==
+
+= 1.0.4 =
+
+* Updated framework.
+* Fixed Freemius license checking error.
+* Fixed attribute matcher not listing terms in correct order.
+* Added a few more filters.
+* Enabled HTML stock notification emails for free version.
+* Several other tweaks and fixes.
 
 = 1.0.3 =
 

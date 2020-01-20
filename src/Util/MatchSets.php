@@ -275,6 +275,7 @@ class MatchSets
 		self::delete_sets($stock_id, false);
 
 		$priority = 0;
+		$is_pro = Mewz_WCAS()->is_pro();
 
 		foreach ($sets as $set) {
 			// make sure the set has at least one non-empty row
@@ -282,7 +283,7 @@ class MatchSets
 				continue;
 			}
 
-			if (isset($set['multiplier']) && $set['multiplier'] !== '') {
+			if ($is_pro && isset($set['multiplier']) && $set['multiplier'] !== '') {
 				$multiplier = is_string($set['multiplier']) ? (float)trim($set['multiplier']) : $set['multiplier'];
 			} else {
 				$multiplier = '';
@@ -299,7 +300,7 @@ class MatchSets
 			$attribute_rows = [];
 
 			foreach ($set['rows'] as $row) {
-				if ($row['attribute']) {
+				if (!empty($row['attribute']) && isset($row['term']) && $row['term'] !== '' && (int)$row['term'] >= 0) {
 					$attribute_rows[] = [
 						'set_id' => $set_id,
 						'attribute_id' => (int)$row['attribute'],

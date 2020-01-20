@@ -137,11 +137,17 @@ abstract class PostModel extends Model
 		return $this->id;
 	}
 
-	public static function get_post_prop($prop, $default = null)
+	public static function get_post_prop($prop)
 	{
-		$prop = self::get_alias_prop($prop, $prop);
+		$prop = self::get_alias_prop($prop) ?: $prop;
 
-		return isset(static::$post_props[$prop]) ? static::$post_props[$prop] : $default;
+		if (isset(static::$post_props[$prop])) {
+			return static::$post_props[$prop];
+		} elseif (in_array($prop, static::$post_props)) {
+			return $prop;
+		} else {
+			return false;
+		}
 	}
 
 	/**
@@ -1012,7 +1018,7 @@ abstract class PostModel extends Model
 	{
 		$query_args = [
 			'post_type' => static::POST_TYPE,
-			'post_status' => $context ? 'publish' : ['publish', 'draft'],
+			'post_status' => $context === 'view' ? 'publish' : ['publish', 'draft'],
 			'posts_per_page' => -1,
 			'no_found_rows' => true,
 			'update_post_meta_cache' => false,

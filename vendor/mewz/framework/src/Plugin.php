@@ -11,12 +11,10 @@ namespace Mewz\Framework;
  * @property Plugin\Loader $loader
  *
  * @property \Freemius $freemius
- * @property bool $is_pro
- * @property bool $is_pro_plugin
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.0.0';
+	public $fw_version = '1.0.1';
 
 	public $version;
 	public $slug;
@@ -82,6 +80,32 @@ class Plugin implements Base\ServiceAccess
 		$this->loader->load();
 	}
 
+	public function is_pro()
+	{
+	    static $status;
+
+	    if ($status === null) {
+	    	if ($this->freemius && (!defined('MEWZ_FORCE_FREE') || !MEWZ_FORCE_FREE)) {
+			    $status = $this->is_pro_plugin() && $this->freemius->can_use_premium_code();
+	    	} else {
+			    $status = false;
+	    	}
+	    }
+
+	    return $status;
+	}
+
+	public function is_pro_plugin()
+	{
+		static $status;
+
+		if ($status === null) {
+			$status = $this->freemius ? $this->freemius->is_premium() : false;
+		}
+
+		return $status;
+	}
+
 	/**
 	 * Lazy-loads a value, object or service from a `get` method below and dynamically stores it as
 	 * a property for quick re-access (bypassing {@see __get()} for subsequent retrievals).
@@ -128,16 +152,6 @@ class Plugin implements Base\ServiceAccess
 	protected function get_freemius()
 	{
 		return null; // override with Freemius function call if using Freemius
-	}
-
-	protected function get_is_pro()
-	{
-		return $this->freemius ? $this->is_pro_plugin && $this->freemius->can_use_premium_code() : false;
-	}
-
-	protected function get_is_pro_plugin()
-	{
-		return $this->freemius ? $this->freemius->is_premium() : false;
 	}
 
 	protected function get_assets()

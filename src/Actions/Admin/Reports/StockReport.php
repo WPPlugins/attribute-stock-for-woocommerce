@@ -1,10 +1,10 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Reports;
 
 use Mewz\Framework\Base\Action;
-use Mewz\WCAS\Components\StockReport;
+use Mewz\WCAS\Components\AttributeStockReport;
 
-class ReportStock extends Action
+class StockReport extends Action
 {
 	public function __hooks()
 	{
@@ -13,7 +13,7 @@ class ReportStock extends Action
 
 	public function __scripts()
 	{
-		$this->scripts->add_css('@admin/reports');
+		$this->scripts->enqueue_css('@admin/reports');
 	}
 
 	public function admin_reports($reports)
@@ -42,13 +42,12 @@ class ReportStock extends Action
 			],
 		];
 
-	    return $reports;
+		return $reports;
 	}
 
-	public function output_report($name)
+	public function output_report($type)
 	{
-		$report = new StockReport();
-		$report->type = $name;
-		$report->output_report();
+		$report = new AttributeStockReport();
+		$report->output_report($type);
 	}
 }

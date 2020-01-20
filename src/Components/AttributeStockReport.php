@@ -2,10 +2,11 @@
 namespace Mewz\WCAS\Components;
 
 use Mewz\QueryBuilder\DB;
+use Mewz\WCAS\Models\AttributeStock;
 
 require_once WC_ABSPATH . 'includes/admin/reports/class-wc-report-stock.php';
 
-class StockReport extends \WC_Report_Stock
+class AttributeStockReport extends \WC_Report_Stock
 {
 	public $type;
 
@@ -75,39 +76,47 @@ class StockReport extends \WC_Report_Stock
 
 			case 'wc_actions':
 				$stock = new AttributeStock($row['id'], 'new');
-				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url()) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'attribute-stock-for-woocommerce')) . '">' . __('Edit', 'woocommerce') . '</a>';
+				$referer = ['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])];
+
+				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url($referer)) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'attribute-stock-for-woocommerce')) . '">' . __('Edit', 'woocommerce') . '</a>';
 				break;
 		}
 
-		echo apply_filters('mewz_wcas_stock_report_column_output', $output, $column, $row);
+		echo apply_filters('mewz_wcas_stock_report_column_output', $output, $column, $row, $this);
 	}
 
-	public function output_report()
+	public function output_report($type = null)
 	{
-		if ($this->type === null) {
-			echo '<p>Type not specified.</p>';
-		} else {
-			$this->prepare_items();
-			echo '<div id="poststuff" class="woocommerce-reports-wide mewz-wcas-stock-report ' . esc_attr($this->type) . '">';
-			$this->display();
-			echo '</div>';
+		if ($type === null) {
+			throw new \InvalidArgumentException('Report type must be specified.');
 		}
+
+		$this->type = $type;
+		$this->prepare_items();
+
+		echo '<div id="poststuff" class="woocommerce-reports-wide mewz-wcas-stock-report ' . esc_attr($this->type) . '">';
+		$this->display();
+		echo '</div>';
 	}
 
 	public function no_items()
 	{
+		$text = '';
+
 		switch ($this->type) {
 			case 'low_in_stock':
-				echo esc_html__('No low in stock attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No low in stock attributes found.', 'attribute-stock-for-woocommerce');
 				break;
 
 			case 'out_of_stock':
-				echo esc_html__('No out of stock attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No out of stock attributes found.', 'attribute-stock-for-woocommerce');
 				break;
 
 			case 'most_stocked':
-				echo esc_html__('No most stocked attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No most stocked attributes found.', 'attribute-stock-for-woocommerce');
 				break;
 		}
+
+		echo apply_filters('mewz_wcas_stock_no_items_text', $text, $this);
 	}
 }

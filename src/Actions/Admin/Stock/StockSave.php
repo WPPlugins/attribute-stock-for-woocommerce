@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
@@ -33,7 +33,7 @@ class StockSave extends Action
 		}
 
 		// pro-only fields
-		if ($this->plugin->is_pro) {
+		if ($this->plugin->is_pro()) {
 			$data['limit_products'] = !empty($data['limit_products']);
 
 			if (empty($data['product_types'])) {
@@ -53,13 +53,6 @@ class StockSave extends Action
 		if (!empty($_POST['mewz_wcas_attributes'])) {
 			$attr_data = $_POST['mewz_wcas_attributes'];
 
-			// don't allow setting multiplier if not pro
-			if (!$this->plugin->is_pro) {
-				foreach ($attr_data as &$set) {
-					unset($set['multiplier']);
-				}
-			}
-
 			MatchSets::save_sets($stock->id(), $attr_data);
 
 			// update attribute level associations
@@ -68,16 +61,16 @@ class StockSave extends Action
 				$attr_level_changed = false;
 
 				foreach ($attr_level_ids as $attr_id) {
-					if (isset($attr_counts[$attr_id])) {
-						unset($attr_counts[$attr_id]);
-					} else {
+					if (!isset($attr_counts[$attr_id]) || $attr_counts[$attr_id] === 1) {
 						$stock->delete_meta('attribute_level', $attr_id);
 						$attr_level_changed = true;
+					} else {
+						unset($attr_counts[$attr_id]);
 					}
 				}
 
 				foreach ($attr_counts as $attr_id => $count) {
-					if ($count >= 2) {
+					if ($count > 1) {
 						$stock->add_meta('attribute_level', $attr_id);
 						$attr_level_changed = true;
 					}
@@ -89,7 +82,7 @@ class StockSave extends Action
 			}
 		}
 
-		// clean up old slugs since we don't need them for attribute stock
+		// clean up old slugs since they're not needed for attribute stock
 		$stock->delete_meta('_wp_old_slug');
 
 		add_filter('redirect_post_location', [$this, 'redirect_post_location'], 10, 2);
@@ -119,20 +112,17 @@ class StockSave extends Action
 		foreach ($match_sets as $set) {
 			foreach ($set['rows'] as $row) {
 				$attr_id = (int)$row['attribute'];
-				if (!$attr_id) continue;
 
-				if ($row['term']) {
-					if (!isset($attr_ids[$attr_id])) {
-						$attr_ids[$attr_id] = 1;
-					} else {
-						$attr_ids[$attr_id]++;
-					}
+				if (!$attr_id || !isset($row['term']) || $row['term'] === '' || (int)$row['term'] < 0) {
+					continue;
+				}
+
+				$incr = (int)$row['term'] === 0 ? 2 : 1;
+
+				if (!isset($attr_ids[$attr_id])) {
+					$attr_ids[$attr_id] = $incr;
 				} else {
-					if (!isset($attr_ids[$attr_id])) {
-						$attr_ids[$attr_id] = 2;
-					} else {
-						$attr_ids[$attr_id] += 2;
-					}
+					$attr_ids[$attr_id] += $incr;
 				}
 			}
 		}

@@ -1,17 +1,17 @@
 <?php
-namespace Mewz\WCAS\Actions\Admin;
+namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
 
-class StockListActions extends Action
+class StockActions extends Action
 {
 	protected $row_actions;
 
 	public function __hooks()
 	{
 		add_filter('post_row_actions', [$this, 'post_row_actions'], 10, 2);
-		add_action('mewz_wcas_stock_list_actions_output', [$this, 'list_actions_output']);
+		add_action('mewz_wcas_stock_row_actions_output', [$this, 'stock_row_actions_output']);
 
 		// custom actions
 		add_action('post_action_duplicate', [$this, 'action_duplicate']);
@@ -28,7 +28,7 @@ class StockListActions extends Action
 		return $actions;
 	}
 
-	public function list_actions_output(AttributeStock $stock)
+	public function stock_row_actions_output(AttributeStock $stock)
 	{
 		if (!$this->row_actions) return;
 
@@ -103,7 +103,9 @@ class StockListActions extends Action
 		$stock = AttributeStock::instance($post_id, 'edit');
 		$stock_copy = $stock->duplicate();
 
-		wp_redirect($stock_copy->edit_url());
+		$message = sprintf(__('%s has been duplicated.', 'attribute-stock-for-woocommerce'), $stock->title());
+
+		wp_redirect(add_query_arg('success', $message, $stock_copy->edit_url()));
 		die;
 	}
 }

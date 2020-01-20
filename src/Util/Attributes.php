@@ -25,26 +25,6 @@ class Attributes
 		return $attributes;
 	}
 
-	public static function get_attributes_js($post_status = 'publish')
-	{
-	    $attributes = self::get_attributes();
-
-		foreach ($attributes as &$attr) {
-			$attr['taxonomy'] = 'pa_' . $attr['name'];
-
-			$attr['terms'] = get_terms([
-				'taxonomy' => $attr['taxonomy'],
-				'fields' => 'id=>name',
-				'hide_empty' => false,
-				'update_term_meta_cache' => false,
-			]);
-
-			unset($attr['id'], $attr['name']);
-		}
-
-	    return $attributes;
-	}
-
 	public static function get_attribute($attribute)
 	{
 		$attribute_id = self::get_attribute_id($attribute);
