@@ -91,7 +91,6 @@ class StockEdit extends Action
 		$this->scripts->export_js('@admin/stock-edit', 'mewz_wcas_data', [
 			'attributes' => $this->get_attribute_data(),
 			'match_sets' => array_values(MatchSets::get_sets($stock->id(), 'edit')),
-			'is_pro' => $this->plugin->is_pro(),
 		]);
 	}
 
@@ -202,6 +201,9 @@ class StockEdit extends Action
 				} else {
 					$text = __('Back to attribute', 'attribute-stock-for-woocommerce');
 				}
+			}
+			elseif (strpos($referer, '/edit.php?post_type=product&page=product_attributes') !== false) {
+				$text = __('Back to attributes', 'attribute-stock-for-woocommerce');
 			}
 			elseif (strpos($referer, '/admin.php?page=wc-reports&tab=mewz_attribute_stock') !== false) {
 				$text = __('Back to stock report', 'attribute-stock-for-woocommerce');

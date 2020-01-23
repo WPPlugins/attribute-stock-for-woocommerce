@@ -14,13 +14,14 @@ class Loader extends Plugin\Loader
 
 	    parent::init();
 
-		$this->load_global_actions();
+		$this->load_common_actions();
 
 		add_action('init', [$this, 'register_post_types'], 5);
 
 		if ($this->context->admin) {
 			add_action('admin_init', [$this, 'admin_init'], 0);
 			add_action('current_screen', [$this, 'current_screen'], 0);
+			add_action('load-product_page_product_attributes', [$this, 'load_product_attributes'], 0);
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
 			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
@@ -60,12 +61,12 @@ class Loader extends Plugin\Loader
 		}
 	}
 
-	public function load_global_actions()
+	public function load_common_actions()
 	{
-		$this->action(Actions\DeleteMatchSets::class);
-		$this->action(Actions\UpdateOrderStock::class);
-		$this->action(Actions\StockNotifications::class);
-		$this->action(Actions\ClearCaches::class);
+		$this->action(Actions\Common\DeleteMatchSets::class);
+		$this->action(Actions\Common\UpdateOrderStock::class);
+		$this->action(Actions\Common\StockNotifications::class);
+		$this->action(Actions\Common\ClearCaches::class);
 	}
 
 	public function admin_init()
@@ -75,6 +76,8 @@ class Loader extends Plugin\Loader
 			$this->action(Actions\Admin\Attributes\AttributeTermSave::class);
 			$this->action(Actions\Admin\Attributes\AttributeTermList::class);
 		}
+
+		$this->action(Actions\Admin\Products\ProductVariationOptions::class);
 	}
 
 	public function current_screen()
@@ -95,6 +98,20 @@ class Loader extends Plugin\Loader
 				$this->action(Actions\Admin\Stock\StockActions::class);
 				$this->action(Actions\Admin\PluginHelp::class);
 				break;
+
+			case 'product':
+				$this->action(Actions\Admin\Products\ProductOptions::class);
+				break;
+		}
+	}
+
+	public function load_product_attributes()
+	{
+		$this->action(Actions\Admin\Attributes\AttributeEdit::class);
+		$this->action(Actions\Admin\Attributes\AttributeSave::class);
+
+		if (!isset($_GET['edit'])) {
+			$this->action(Actions\Admin\Attributes\AttributeList::class);
 		}
 	}
 

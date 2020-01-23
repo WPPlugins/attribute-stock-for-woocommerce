@@ -75,7 +75,7 @@ class AttributeStockReport extends \WC_Report_Stock
 				break;
 
 			case 'wc_actions':
-				$stock = new AttributeStock($row['id'], 'new');
+				$stock = new AttributeStock($row['id'], 'object');
 				$referer = ['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])];
 
 				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url($referer)) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'attribute-stock-for-woocommerce')) . '">' . __('Edit', 'woocommerce') . '</a>';

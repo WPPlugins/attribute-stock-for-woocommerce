@@ -65,7 +65,7 @@ class Orders
 
 		$product = $order_item->get_product();
 
-		if (!$product || (Mewz_WCAS()->is_pro() && Products::is_product_excluded($product))) {
+		if (!$product || Products::is_product_excluded($product)) {
 			return false;
 		}
 

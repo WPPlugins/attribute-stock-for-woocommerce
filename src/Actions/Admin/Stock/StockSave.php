@@ -24,27 +24,23 @@ class StockSave extends Action
 
 		$data = wp_unslash($_POST['mewz_wcas']);
 
-		// checkbox values
+		// empty field values
 		$data['enabled'] = !empty($data['enabled']);
 
-		// reset slug to title
-		if ($stock->slug() !== ($slug = sanitize_title($post->post_title))) {
-			$data['slug'] = wp_unique_post_slug($slug, $post->ID, $post->post_status, $post->post_type, $post->post_parent);
+		if (empty($data['product_types'])) {
+			$data['product_types'] = [];
 		}
 
 		// pro-only fields
 		if ($this->plugin->is_pro()) {
 			$data['limit_products'] = !empty($data['limit_products']);
-
-			if (empty($data['product_types'])) {
-				$data['product_types'] = [];
-			}
 		} else {
-			unset(
-				$data['product_types'],
-				$data['low_stock'],
-				$data['limit_products']
-			);
+			unset($data['limit_products']);
+		}
+
+		// reset slug to title
+		if ($stock->slug() !== ($slug = sanitize_title($post->post_title))) {
+			$data['slug'] = wp_unique_post_slug($slug, $post->ID, $post->post_status, $post->post_type, $post->post_parent);
 		}
 
 		$stock->bind($data);

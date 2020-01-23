@@ -42,23 +42,33 @@ abstract class PostModel extends Model
 	];
 
 	/**
-	 * @inheritDoc
-	 *
 	 * @param int|\WP_Post $id The post ID or WP_Post object
+	 * @param string $context Context for accessing data ('view' = filtered values, 'edit' = raw values, 'object' = raw values + no load)
 	 */
 	public function __construct($id = null, $context = 'view')
 	{
-		if ($context === 'new' && $id instanceof \WP_Post) {
+		if ($context === 'object' && $id instanceof \WP_Post) {
 			$id = $id->ID;
 		}
 
-		parent::__construct($id, $context);
+		$this->context = $context;
+		$this->set_valid_props();
+
+		if ($id) {
+			if ($context === 'object') {
+				$this->id = (int)$id;
+			} else {
+				$this->load_data($id);
+			}
+		}
 	}
 
 	/**
 	 * @inheritDoc
 	 *
 	 * @param int|\WP_Post $id The post ID or WP_Post object
+	 * @param string $context Context for accessing the object
+	 *                        ('view' = filtered values, 'edit' = raw values, 'object' should not be used here)
 	 */
 	public static function instance($id = null, $context = 'view')
 	{
@@ -76,6 +86,19 @@ abstract class PostModel extends Model
 		$instance->context = $context;
 
 		return $instance;
+	}
+
+	public static function get_post_prop($prop)
+	{
+		$prop = self::get_alias_prop($prop) ?: $prop;
+
+		if (isset(static::$post_props[$prop])) {
+			return static::$post_props[$prop];
+		} elseif (in_array($prop, static::$post_props)) {
+			return $prop;
+		} else {
+			return false;
+		}
 	}
 
 	protected function set_valid_props()
@@ -106,7 +129,7 @@ abstract class PostModel extends Model
 			return null;
 		}
 
-		parent::load_data($post->ID);
+		$this->id = $post->ID;
 
 		if ($post->post_status === 'auto-draft') {
 			return null;
@@ -137,16 +160,15 @@ abstract class PostModel extends Model
 		return $this->id;
 	}
 
-	public static function get_post_prop($prop)
+	/**
+	 * Reloads the post data, and optionally the meta prop data, regardless of context.
+	 *
+	 * @param bool $reload_meta Whether to reload the meta prop data
+	 */
+	public function reload($reload_meta = true)
 	{
-		$prop = self::get_alias_prop($prop) ?: $prop;
-
-		if (isset(static::$post_props[$prop])) {
-			return static::$post_props[$prop];
-		} elseif (in_array($prop, static::$post_props)) {
-			return $prop;
-		} else {
-			return false;
+		if ($this->id) {
+			$this->load_data($this->id, $reload_meta);
 		}
 	}
 
@@ -577,20 +599,6 @@ abstract class PostModel extends Model
 	}
 
 	/**
-	 * Reloads the post data, and optionally the meta prop data.
-	 *
-	 * Loads data regardless of context. Does nothing if ID is not set.
-	 *
-	 * @param bool $reload_meta
-	 */
-	public function reload($reload_meta = true)
-	{
-		if ($this->id) {
-			$this->load_data($this->id, $reload_meta);
-		}
-	}
-
-	/**
 	 * Saves the post via {@see wp_insert_post()} or {@see wp_update_post()} accordingly.
 	 * Extra data is saved as post meta prefixed with '_'.
 	 *
@@ -606,22 +614,26 @@ abstract class PostModel extends Model
 		do_action(static::hook_name('before_save'), $this);
 
 		if (!$this->id) {
-			$result = $this->insert();
-		} elseif ($this->prev_data) {
-			$result = $this->update($direct_update);
-		} else {
-			return null;
+			$post_id = $this->insert();
+			if (!$post_id) return $post_id;
+
+			$this->id = $post_id;
+			$operation = 'insert';
+		}
+		elseif ($this->prev_data) {
+			$changes = $this->update($direct_update);
+			if (!$changes) return $changes;
+
+			$operation = 'update';
+		}
+		else return null;
+
+		// reload the post object after update
+		if ($this->context !== 'object') {
+			$this->reload(false);
 		}
 
-		if (!$result) return $result;
-
-		if ($this->context === 'new') {
-			$this->id = $result;
-		} else {
-			$this->load_data($result, false);
-		}
-
-		do_action(static::hook_name('saved'), $this);
+		do_action(static::hook_name('saved'), $this, $operation, isset($changes) ? $changes : []);
 
 		return $this->id;
 	}
@@ -653,7 +665,7 @@ abstract class PostModel extends Model
 			}
 		}
 
-		do_action(static::hook_name('inserted'), $this);
+		do_action(static::hook_name('inserted'), $this, $data);
 
 		return $post_id;
 	}
@@ -661,11 +673,11 @@ abstract class PostModel extends Model
 	/**
 	 * @param bool $direct_update Save post data directly to the database
 	 *
-	 * @return int|false|null The post ID on success, false on failure, null if nothing to update
+	 * @return array|false|null An array of changes on success, false on failure, null if nothing to update
 	 */
 	protected function update($direct_update = false)
 	{
-		do_action(static::hook_name('before_update'), $this);
+		do_action(static::hook_name('before_update'), $this, $direct_update);
 
 		$data = $this->collect_update_data();
 		$updated = false;
@@ -706,11 +718,12 @@ abstract class PostModel extends Model
 
 		if (!$updated) return null;
 
+		$changes = $this->get_changes();
 		$this->flush_changes();
 
-		do_action(static::hook_name('updated'), $this);
+		do_action(static::hook_name('updated'), $this, $data, $changes);
 
-		return $this->id;
+		return $changes;
 	}
 
 	protected function collect_insert_data()
@@ -833,15 +846,16 @@ abstract class PostModel extends Model
 	/**
 	 * Creates a new object from this object's data.
 	 *
-	 * @param array $data Extra data to bind to the copy.
+	 * @param array $data Extra data to bind to the copy
+	 * @param string $context Context for the copy ('view' or 'edit')
 	 *
 	 * @return static|false
 	 */
-	public function duplicate($data = [])
+	public function duplicate($data = [], $context = 'view')
 	{
 		if (!$this->post) return false;
 
-		$copy = new static();
+		$copy = new static(null, $context);
 		$copy->data = $this->data;
 
 		if (!isset($data['title'])) {

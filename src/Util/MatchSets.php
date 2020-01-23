@@ -176,7 +176,7 @@ class MatchSets
 		}
 
 		/**
-		 * IMPORTANT: Attribute stock match results are cached by {@see Products::get_stock_limits()}.
+		 * IMPORTANT: Attribute stock match results are cached by {@see Limits::get_stock_limits()}.
 		 * Ensure that 'product_stock_limits' cache is cleared/invalidated accordingly if modifying
 		 * these results with external data source(s).
 		 *
@@ -190,7 +190,7 @@ class MatchSets
 
 	/**
 	 * @param int $stock_id
-	 * @param string $context
+	 * @param string $context 'view' or 'edit'
 	 *
 	 * @return array [set_id] => [multiplier, rows[] => [attribute, term]]
 	 */
@@ -275,7 +275,6 @@ class MatchSets
 		self::delete_sets($stock_id, false);
 
 		$priority = 0;
-		$is_pro = Mewz_WCAS()->is_pro();
 
 		foreach ($sets as $set) {
 			// make sure the set has at least one non-empty row
@@ -283,7 +282,7 @@ class MatchSets
 				continue;
 			}
 
-			if ($is_pro && isset($set['multiplier']) && $set['multiplier'] !== '') {
+			if (isset($set['multiplier']) && $set['multiplier'] !== '') {
 				$multiplier = is_string($set['multiplier']) ? (float)trim($set['multiplier']) : $set['multiplier'];
 			} else {
 				$multiplier = '';
@@ -426,7 +425,7 @@ class MatchSets
 				foreach ($empty_stock_ids as $stock_id) {
 					// only trash stock if not associated with any other attributes
 					if (!metadata_exists('post', $stock_id, 'attribute_level')) {
-						(new AttributeStock($stock_id, 'new'))->trash();
+						(new AttributeStock($stock_id, 'object'))->trash();
 					}
 				}
 			}
@@ -447,7 +446,7 @@ class MatchSets
 		if ($stock_ids) {
 			foreach ($stock_ids as $stock_id) {
 				if (count(get_post_meta($stock_id, 'attribute_level')) === 1 && !self::get_sets($stock_id, 'edit')) {
-					(new AttributeStock($stock_id, 'new'))->delete($permanent);
+					(new AttributeStock($stock_id, 'object'))->delete($permanent);
 				}
 			}
 		}

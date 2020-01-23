@@ -14,7 +14,7 @@ namespace Mewz\Framework;
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.0.1';
+	public $fw_version = '1.0.2';
 
 	public $version;
 	public $slug;
@@ -80,6 +80,9 @@ class Plugin implements Base\ServiceAccess
 		$this->loader->load();
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function is_pro()
 	{
 	    static $status;
@@ -95,6 +98,9 @@ class Plugin implements Base\ServiceAccess
 	    return $status;
 	}
 
+	/**
+	 * @return bool
+	 */
 	public function is_pro_plugin()
 	{
 		static $status;

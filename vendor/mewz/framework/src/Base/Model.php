@@ -9,13 +9,13 @@ abstract class Model
 	/** @var int */
 	protected $id;
 
-	/** @var string Context for getting prop data ('view', 'edit' or 'new') */
+	/** @var string Context for accessing the object and object data */
 	protected $context;
 
 	/** @var string Stores the previous context when setting context via set_context() */
 	protected $prev_context;
 
-	/** @var array Mutable object data, optionally loaded from storage */
+	/** @var array Mutable object data */
 	protected $data = [];
 
 	/** @var array Stores original values when data props are set */
@@ -27,9 +27,6 @@ abstract class Model
 	/** @var array Valid data properties that can be set (populated automatically) */
 	protected $valid_props = [];
 
-	/** @var bool Whether object data has been loaded */
-	protected $loaded = false;
-
 	/** @var \WP_Error Stores a WP error instance, e.g. if insert operation fails */
 	protected $error;
 
@@ -40,21 +37,15 @@ abstract class Model
 	protected static $alias_props = [];
 
 	/**
-	 * @param int|mixed $id Unique ID of object to load
-	 * @param string $context Context for loading and accessing the object ('view' = filtered values, 'edit' = raw values, 'new' = raw values + no load)
+	 * @param int|mixed $id Unique ID of the data object
+	 * @param string $context Context for accessing data ('view' = filtered values, 'edit' = raw values)
 	 */
 	public function __construct($id = null, $context = 'view')
 	{
+		$this->id = $id;
 		$this->context = $context;
+
 		$this->set_valid_props();
-
-		if (!$id) return;
-
-		if ($context === 'new') {
-			$this->id = (int)$id;
-		} else {
-			$this->load_data($id);
-		}
 	}
 
 	public function __call($name, $args)
@@ -69,9 +60,9 @@ abstract class Model
 	/**
 	 * Gets a previous instance or creates a new instance if one doesn't exist.
 	 *
-	 * @param int $id Unique ID of object to load
+	 * @param int $id Unique ID of the object
 	 * @param string $context Context for accessing the object
-	 *                        ('view' = filtered values, 'edit' = raw values, 'new' should not be used here)
+	 *                        ('view' = filtered values, 'edit' = raw values)
 	 *
 	 * @return static
 	 */
@@ -112,24 +103,6 @@ abstract class Model
 		}
 	}
 
-	/**
-	 * @param int $id The ID or unique reference of the object to load
-	 *
-	 * @return int|null The object ID on success, null on failure
-	 */
-	protected function load_data($id)
-	{
-		$this->id = (int)$id;
-
-		if ($this->context === null) {
-			$this->context = 'view';
-		}
-
-		$this->loaded = true;
-
-		return $this->id;
-	}
-
 	public function id()
 	{
 		return $this->id;
@@ -163,11 +136,6 @@ abstract class Model
 		return $this->context;
 	}
 
-	public function is_loaded()
-	{
-	    return $this->loaded;
-	}
-
 	public function get_data($raw = false)
 	{
 		if ($raw) {
@@ -177,7 +145,7 @@ abstract class Model
 		$data = [];
 
 		foreach ($this->valid_props as $prop) {
-			$data[$prop] = $this->$prop($prop);
+			$data[$prop] = $this->$prop();
 		}
 
 		return $data;
@@ -275,13 +243,6 @@ abstract class Model
 		}
 	}
 
-	public function reload()
-	{
-		if ($this->id) {
-			$this->load_data($this->id);
-		}
-	}
-
 	/**
 	 * @return \WP_Error
 	 */
@@ -299,7 +260,7 @@ abstract class Model
 	}
 
 	/**
-	 * Save an error message or object.
+	 * Save an error message or error object.
 	 *
 	 * @param \WP_Error|string $error Error message or object to save
 	 * @param mixed $return Return this value (defaults to false)

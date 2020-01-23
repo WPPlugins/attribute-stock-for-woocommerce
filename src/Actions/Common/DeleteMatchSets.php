@@ -1,5 +1,5 @@
 <?php
-namespace Mewz\WCAS\Actions;
+namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Util\MatchSets;

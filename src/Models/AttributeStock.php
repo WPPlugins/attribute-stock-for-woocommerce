@@ -212,9 +212,12 @@ class AttributeStock extends PostModel
 		$this->set('limit_products', (bool)$value);
 	}
 
-	public function duplicate($data = [])
+	/**
+	 * @inheritDoc
+	 */
+	public function duplicate($data = [], $context = 'view')
 	{
-		$copy = parent::duplicate($data);
+		$copy = parent::duplicate($data, $context);
 
 		if ($copy) {
 			$match_sets = MatchSets::get_sets($this->id, 'edit');
@@ -224,6 +227,8 @@ class AttributeStock extends PostModel
 				$copy->add_meta('attribute_level', $attribute_id);
 			}
 		}
+
+		do_action(static::hook_name('duplicated_attributes'), $copy, $this, $data);
 
 		return $copy;
 	}

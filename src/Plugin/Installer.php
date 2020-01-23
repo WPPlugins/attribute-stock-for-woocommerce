@@ -59,7 +59,7 @@ class Installer extends Plugin\Installer
 		$stock_ids = AttributeStock::query(['post_status' => null], 'edit', 'id');
 
 		foreach ($stock_ids as $stock_id) {
-			(new AttributeStock($stock_id, 'new'))->delete(true);
+			(new AttributeStock($stock_id, 'object'))->delete(true);
 		}
 	}
 

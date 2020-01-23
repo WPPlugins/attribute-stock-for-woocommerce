@@ -3,7 +3,7 @@
  * Plugin Name: Attribute Stock for WooCommerce
  * Plugin URI:  https://wordpress.org/plugins/attribute-stock-for-woocommerce/
  * Description: Take control of your products with flexible attribute stock. Easily track shared stock, variable stock, product addons, ingredients, and much more!
- * Version:     1.0.4
+ * Version:     1.1.0
  * Author:      Mewz
  * Author URI:  https://mewz.dev/
  * License:     GPLv3
@@ -21,11 +21,11 @@ if (function_exists('mewz_wcas_fs')) {
 	return;
 }
 
-define('MEWZ_WCAS_VERSION', '1.0.4');
-define('MEWZ_WCAS_SLUG', 'attribute-stock-for-woocommerce');
-define('MEWZ_WCAS_PREFIX', 'mewz_wcas');
-define('MEWZ_WCAS_FILE', __FILE__);
-define('MEWZ_WCAS_DIR', __DIR__);
+const MEWZ_WCAS_VERSION = '1.1.0';
+const MEWZ_WCAS_SLUG = 'attribute-stock-for-woocommerce';
+const MEWZ_WCAS_PREFIX = 'mewz_wcas';
+const MEWZ_WCAS_FILE = __FILE__;
+const MEWZ_WCAS_DIR = __DIR__;
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/includes/functions.php';
