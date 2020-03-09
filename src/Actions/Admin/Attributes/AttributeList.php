@@ -42,13 +42,13 @@ class AttributeList extends Action
 			$stock = AttributeStock::instance($stock_ids[0]);
 			$edit_url = $stock->edit_url(['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])]);
 
-			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr__('Edit stock', 'attribute-stock-for-woocommerce') . '">' . $stock->quantity() . '</a>';
+			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr__('Edit stock', 'woocommerce-attribute-stock') . '">' . $stock->quantity() . '</a>';
 		}
 		elseif ($stock_count > 1) {
 			$qty_range = MatchSets::get_quantity_range($stock_ids, $attribute_id);
 			$url = admin_url('edit.php?post_type=mewz_attribute_stock&attribute_level=' . $attribute_id);
 
-			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'attribute-stock-for-woocommerce') . '">' . $qty_range . '</a>';
+			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'woocommerce-attribute-stock') . '">' . $qty_range . '</a>';
 		}
 
 		return $output;

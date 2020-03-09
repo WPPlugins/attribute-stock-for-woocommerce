@@ -19,7 +19,7 @@ class StockReport extends Action
 	public function admin_reports($reports)
 	{
 		$reports['mewz_attribute_stock'] = [
-			'title' => __('Attribute Stock', 'attribute-stock-for-woocommerce'),
+			'title' => __('Attribute Stock', 'woocommerce-attribute-stock'),
 			'reports' => [
 				'low_in_stock' => [
 					'title' => __('Low in stock', 'woocommerce'),

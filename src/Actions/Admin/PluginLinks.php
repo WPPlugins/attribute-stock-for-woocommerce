@@ -14,7 +14,7 @@ class PluginLinks extends Action
 	public function plugin_action_links($action_links, $plugin_basename, $plugin_data, $context)
 	{
 		if ($plugin_basename === $this->plugin->basename) {
-			$manage_link = '<a href="' . esc_url(admin_url('edit.php?post_type=mewz_attribute_stock')) . '">' . esc_html__('Manage', 'attribute-stock-for-woocommerce') . '</a>';
+			$manage_link = '<a href="' . esc_url(admin_url('edit.php?post_type=mewz_attribute_stock')) . '">' . esc_html__('Manage', 'woocommerce-attribute-stock') . '</a>';
 			$action_links = ['manage' => $manage_link] + $action_links;
 		}
 
@@ -24,10 +24,10 @@ class PluginLinks extends Action
 	public function plugin_meta_links($meta_links, $plugin_basename, $plugin_data, $status)
 	{
 		if ($plugin_basename === $this->plugin->basename) {
-			$meta_links[] = '<a href="https://attribute-stock-wc.mewz.dev/" target="_blank">' . esc_html__('Documentation', 'attribute-stock-for-woocommerce') . '</a>';
+			$meta_links[] = '<a href="' . esc_url($this->plugin->docs_url()) . '" target="_blank">' . esc_html__('Documentation', 'woocommerce-attribute-stock') . '</a>';
 
-			if (!$this->plugin->is_pro()) {
-				$meta_links[] = '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">' . esc_html__('Unlock PRO', 'attribute-stock-for-woocommerce') . '</a>';
+			if ($this->plugin->is_lite()) {
+				$meta_links[] = '<a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . esc_html__('Purchase', 'woocommerce-attribute-stock') . '</a>';
 			}
 		}
 

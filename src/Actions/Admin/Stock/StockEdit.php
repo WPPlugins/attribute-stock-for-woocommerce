@@ -47,8 +47,8 @@ class StockEdit extends Action
 
 	public function add_meta_boxes()
 	{
-		add_meta_box('mewz-wcas-stock-status', __('Status', 'attribute-stock-for-woocommerce'), [$this, 'display_status_meta_box'], 'mewz_attribute_stock', 'side', 'high');
-		add_meta_box('woocommerce-product-data', __('Stock details', 'attribute-stock-for-woocommerce'), [$this, 'display_details_meta_box'], 'mewz_attribute_stock', 'normal', 'high');
+		add_meta_box('mewz-wcas-stock-status', __('Status', 'woocommerce-attribute-stock'), [$this, 'display_status_meta_box'], 'mewz_attribute_stock', 'side', 'high');
+		add_meta_box('woocommerce-product-data', __('Stock details', 'woocommerce-attribute-stock'), [$this, 'display_details_meta_box'], 'mewz_attribute_stock', 'normal', 'high');
 
 		remove_meta_box('submitdiv', 'mewz_attribute_stock', 'side');
 		remove_meta_box('slugdiv', 'mewz_attribute_stock', 'normal');
@@ -66,9 +66,9 @@ class StockEdit extends Action
 		$stock = AttributeStock::instance($post, 'edit');
 
 		$tabs = [
-			'inventory' => __('Inventory', 'attribute-stock-for-woocommerce'),
-			'attribute' => __('Attributes', 'attribute-stock-for-woocommerce'),
-			'settings' => __('Settings', 'attribute-stock-for-woocommerce'),
+			'inventory' => __('Inventory', 'woocommerce-attribute-stock'),
+			'attribute' => __('Attributes', 'woocommerce-attribute-stock'),
+			'settings' => __('Settings', 'woocommerce-attribute-stock'),
 		];
 
 		foreach ($tabs as $key => $tab) {
@@ -150,20 +150,20 @@ class StockEdit extends Action
 
 		$messages['mewz_attribute_stock'] = [
 			0 => '', // Unused. Messages start at index 1.
-			1 => __('Attribute stock updated.', 'attribute-stock-for-woocommerce'),
-			2 => __('Attribute stock field updated.', 'attribute-stock-for-woocommerce'),
-			3 => __('Attribute stock field deleted.', 'attribute-stock-for-woocommerce'),
-			4 => __('Attribute stock updated.', 'attribute-stock-for-woocommerce'),
-			5 => __('Revision restored.', 'attribute-stock-for-woocommerce'),
-			6 => __('Attribute stock updated.', 'attribute-stock-for-woocommerce'),
-			7 => __('Attribute stock saved.', 'attribute-stock-for-woocommerce'),
-			8 => __('Attribute stock submitted.', 'attribute-stock-for-woocommerce'),
+			1 => __('Attribute stock updated.', 'woocommerce-attribute-stock'),
+			2 => __('Attribute stock field updated.', 'woocommerce-attribute-stock'),
+			3 => __('Attribute stock field deleted.', 'woocommerce-attribute-stock'),
+			4 => __('Attribute stock updated.', 'woocommerce-attribute-stock'),
+			5 => __('Revision restored.', 'woocommerce-attribute-stock'),
+			6 => __('Attribute stock updated.', 'woocommerce-attribute-stock'),
+			7 => __('Attribute stock saved.', 'woocommerce-attribute-stock'),
+			8 => __('Attribute stock submitted.', 'woocommerce-attribute-stock'),
 			9 => sprintf(
 				/* translators: %s: date */
-				__( 'Attribute stock scheduled for: %s.', 'attribute-stock-for-woocommerce' ),
+				__( 'Attribute stock scheduled for: %s.', 'woocommerce-attribute-stock' ),
 				'<strong>' . $stock->created(false, 'admin-full') . '</strong>'
 			),
-			10 => __('Attribute stock updated.', 'attribute-stock-for-woocommerce'),
+			10 => __('Attribute stock updated.', 'woocommerce-attribute-stock'),
 		];
 
 		if ($back_link = $this->get_back_link()) {
@@ -179,39 +179,39 @@ class StockEdit extends Action
 
 		if ($referer) {
 			if (strpos($referer, '/edit.php') !== false && strpos($referer, 'post_type=mewz_attribute_stock') !== false) {
-				$text = __('Back to attribute stock', 'attribute-stock-for-woocommerce');
+				$text = __('Back to attribute stock', 'woocommerce-attribute-stock');
 			}
 			elseif (strpos($referer, '/term.php?taxonomy=') !== false) {
 				if (preg_match('/tag_ID=(\d+)/', $referer, $matches) && isset($matches[1]) && $term = get_term($matches[1])) {
-					$text = sprintf(__('Back to "%s" attribute term', 'attribute-stock-for-woocommerce'), $term->name);
+					$text = sprintf(__('Back to "%s" attribute term', 'woocommerce-attribute-stock'), $term->name);
 				} else {
-					$text = __('Back to attribute term', 'attribute-stock-for-woocommerce');
+					$text = __('Back to attribute term', 'woocommerce-attribute-stock');
 				}
 			}
 			elseif (strpos($referer, '/edit-tags.php?taxonomy=') !== false) {
 				if (preg_match('/taxonomy=(\w+)/', $referer, $matches) && isset($matches[1]) && $attribute = Attributes::get_attribute($matches[1])) {
-					$text = sprintf(__('Back to "%s" attribute terms', 'attribute-stock-for-woocommerce'), $attribute['label']);
+					$text = sprintf(__('Back to "%s" attribute terms', 'woocommerce-attribute-stock'), $attribute['label']);
 				} else {
-					$text = __('Back to attribute terms', 'attribute-stock-for-woocommerce');
+					$text = __('Back to attribute terms', 'woocommerce-attribute-stock');
 				}
 			}
 			elseif (strpos($referer, '/edit.php?post_type=product&page=product_attributes&edit=') !== false) {
 				if (preg_match('/edit=(\d+)/', $referer, $matches) && isset($matches[1]) && $attribute = Attributes::get_attribute($matches[1])) {
-					$text = sprintf(__('Back to "%s" attribute', 'attribute-stock-for-woocommerce'), $attribute['label']);
+					$text = sprintf(__('Back to "%s" attribute', 'woocommerce-attribute-stock'), $attribute['label']);
 				} else {
-					$text = __('Back to attribute', 'attribute-stock-for-woocommerce');
+					$text = __('Back to attribute', 'woocommerce-attribute-stock');
 				}
 			}
 			elseif (strpos($referer, '/edit.php?post_type=product&page=product_attributes') !== false) {
-				$text = __('Back to attributes', 'attribute-stock-for-woocommerce');
+				$text = __('Back to attributes', 'woocommerce-attribute-stock');
 			}
 			elseif (strpos($referer, '/admin.php?page=wc-reports&tab=mewz_attribute_stock') !== false) {
-				$text = __('Back to stock report', 'attribute-stock-for-woocommerce');
+				$text = __('Back to stock report', 'woocommerce-attribute-stock');
 			}
 		}
 
 		if (!isset($text)) {
-			$text = __('Back to attribute stock', 'attribute-stock-for-woocommerce');
+			$text = __('Back to attribute stock', 'woocommerce-attribute-stock');
 			$referer = admin_url('edit.php?post_type=mewz_attribute_stock');
 		}
 

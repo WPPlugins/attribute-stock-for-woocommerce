@@ -31,11 +31,8 @@ class StockSave extends Action
 			$data['product_types'] = [];
 		}
 
-		// pro-only fields
-		if ($this->plugin->is_pro()) {
+		if (!$this->plugin->is_lite()) {
 			$data['limit_products'] = !empty($data['limit_products']);
-		} else {
-			unset($data['limit_products']);
 		}
 
 		// reset slug to title

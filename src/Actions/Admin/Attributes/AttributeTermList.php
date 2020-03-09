@@ -28,10 +28,10 @@ class AttributeTermList extends Action
 		$pos = array_search('posts', array_keys($columns));
 
 		if ($pos !== false) {
-			$column = ['mewz_wcas_stock' => __('Stock', 'attribute-stock-for-woocommerce')];
+			$column = ['mewz_wcas_stock' => __('Stock', 'woocommerce-attribute-stock')];
 			$columns = array_slice($columns, 0, $pos, true) + $column + array_slice($columns, $pos, null, true);
 		} else {
-			$columns['mewz_wcas_stock'] = __('Stock', 'attribute-stock-for-woocommerce');
+			$columns['mewz_wcas_stock'] = __('Stock', 'woocommerce-attribute-stock');
 		}
 
 	    return $columns;
@@ -59,7 +59,7 @@ class AttributeTermList extends Action
 			$stock = AttributeStock::instance($stock_ids[0]);
 
 			$edit_url = $stock->edit_url(['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])]);
-			$title = in_array($attribute_id, $stock->meta('attribute_level', false)) ? __('Edit attribute-level stock', 'attribute-stock-for-woocommerce') : __('Edit stock', 'attribute-stock-for-woocommerce');
+			$title = in_array($attribute_id, $stock->meta('attribute_level', false)) ? __('Edit attribute-level stock', 'woocommerce-attribute-stock') : __('Edit stock', 'woocommerce-attribute-stock');
 			$quantity = MatchSets::get_term_display_quantity($stock, $attribute_id, $term_id);
 
 			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr($title) . '">' . $quantity . '</a>';
@@ -68,7 +68,7 @@ class AttributeTermList extends Action
 			$qty_range = MatchSets::get_quantity_range($stock_ids, $attribute_id, $term_id);
 			$url = admin_url('edit.php?post_type=mewz_attribute_stock&attribute=' . $attribute_id . '&term=' . $term_id);
 
-			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'attribute-stock-for-woocommerce') . '">' . $qty_range . '</a>';
+			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'woocommerce-attribute-stock') . '">' . $qty_range . '</a>';
 		}
 
 		return $output;

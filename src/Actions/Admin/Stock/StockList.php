@@ -14,7 +14,6 @@ class StockList extends Action
 		add_action('manage_mewz_attribute_stock_posts_custom_column', [$this, 'column_output'], 10, 2);
 		add_filter('display_post_states', [$this, 'display_post_states'], 10, 2);
 		add_filter('view_mode_post_types', [$this, 'view_mode_post_types']);
-		add_action('admin_notices', [$this, 'admin_notices']);
 	}
 
 	public function __scripts()
@@ -26,11 +25,11 @@ class StockList extends Action
 	{
 		unset($columns['date']);
 
-		$columns['actions'] = __('Actions', 'attribute-stock-for-woocommerce');
-		$columns['sku'] = __('SKU', 'attribute-stock-for-woocommerce');
-		$columns['quantity'] = __('Stock', 'attribute-stock-for-woocommerce');
-		$columns['notes'] = __('Notes', 'attribute-stock-for-woocommerce');
-		$columns['created'] = __('Created', 'attribute-stock-for-woocommerce');
+		$columns['actions'] = __('Actions', 'woocommerce-attribute-stock');
+		$columns['sku'] = __('SKU', 'woocommerce-attribute-stock');
+		$columns['quantity'] = __('Stock', 'woocommerce-attribute-stock');
+		$columns['notes'] = __('Notes', 'woocommerce-attribute-stock');
+		$columns['created'] = __('Created', 'woocommerce-attribute-stock');
 
 		return $columns;
 	}
@@ -104,7 +103,7 @@ class StockList extends Action
 	public function display_post_states($post_states, $post)
 	{
 		if ($post->post_type === 'mewz_attribute_stock' && isset($post_states['draft'])) {
-			$post_states['draft'] = __('Disabled', 'attribute-stock-for-woocommerce');
+			$post_states['draft'] = __('Disabled', 'woocommerce-attribute-stock');
 		}
 
 		return $post_states;
@@ -115,23 +114,5 @@ class StockList extends Action
 		unset($post_types['mewz_attribute_stock']);
 
 		return $post_types;
-	}
-
-	public function admin_notices()
-	{
-	    if ($this->plugin->is_pro_plugin() && !$this->plugin->is_pro()) {
-	    	$license = $this->plugin->freemius->_get_license();
-
-	    	if (!is_object($license)) {
-			    $message = sprintf(esc_html__('You do not have a valid Attribute Stock for WooCommerce PRO license. Please %sobtain a license%s to enable premium features.', 'attribute-stock-for-woocommerce'), '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">', '</a>');
-	    	}
-	    	elseif ($license->is_expired()) {
-			    $message = sprintf(esc_html__('Your Attribute Stock for WooCommerce PRO license has expired. Please %srenew your license%s to restore premium features.', 'attribute-stock-for-woocommerce'), '<a href="' . esc_url($this->plugin->freemius->get_upgrade_url()) . '">', '</a>');
-		    }
-
-		    if (isset($message)) {
-			    Admin::display_notice('error', $message, false, false);
-		    }
-	    }
 	}
 }

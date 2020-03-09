@@ -11,9 +11,9 @@ defined('WPINC') or die;
 	</label>
 	<p class="description">
 		<?php if (!empty($attribute_level)): ?>
-			<?= esc_html__('Enable stock management at the attribute level.', 'attribute-stock-for-woocommerce') ?>
+			<?= esc_html__('Enable stock management at the attribute level.', 'woocommerce-attribute-stock') ?>
 		<?php else: ?>
-			<?= esc_html__('Enable stock management at the attribute term level.', 'attribute-stock-for-woocommerce') ?>
+			<?= esc_html__('Enable stock management at the attribute term level.', 'woocommerce-attribute-stock') ?>
 		<?php endif; ?>
 	</p>
 </div>
@@ -25,7 +25,7 @@ defined('WPINC') or die;
 		</label>
 		<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="">
 		<p class="description">
-			<?= esc_html__('Unique identifier for stock keeping. Optional.', 'attribute-stock-for-woocommerce') ?>
+			<?= esc_html__('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock') ?>
 		</p>
 	</div>
 
@@ -36,9 +36,9 @@ defined('WPINC') or die;
 		<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="" step="any" placeholder="0.00">
 		<p class="description">
 			<?php if (!empty($attribute_level)): ?>
-				<?= esc_html__('Current stock quantity of this attribute.', 'attribute-stock-for-woocommerce') ?>
+				<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
 			<?php else: ?>
-				<?= esc_html__('Current stock quantity of this attribute term.', 'attribute-stock-for-woocommerce') ?>
+				<?= esc_html__('Current stock quantity of this attribute term.', 'woocommerce-attribute-stock') ?>
 			<?php endif; ?>
 		</p>
 	</div>

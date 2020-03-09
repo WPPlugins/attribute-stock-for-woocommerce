@@ -42,8 +42,8 @@ class StockNotifications extends Action
 	{
 		$args = [
 			'recipient' => get_option('woocommerce_stock_email_recipient'),
-			'subject' => $this->get_subject_prefix() . sprintf(__('Out of stock - %s', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock)),
-			'message' => $this->wrap_message(sprintf(__('%s is out of stock.', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock, true))),
+			'subject' => $this->get_subject_prefix() . sprintf(__('Out of stock - %s', 'woocommerce-attribute-stock'), $this->get_stock_title($stock)),
+			'message' => $this->wrap_message(sprintf(__('%s is out of stock.', 'woocommerce-attribute-stock'), $this->get_stock_title($stock, true))),
 			'headers' => ['Content-type: text/html; charset: utf8'],
 			'attachments' => [],
 		];
@@ -59,8 +59,8 @@ class StockNotifications extends Action
 
 		$args = [
 			'recipient' => get_option('woocommerce_stock_email_recipient'),
-			'subject' => $this->get_subject_prefix() . sprintf(__('Low in stock - %s', 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock)),
-			'message' => $this->wrap_message(sprintf(_n('%s is low in stock. There is %d left.', '%s is low in stock. There are %d left.', $quantity, 'attribute-stock-for-woocommerce'), $this->get_stock_title($stock, true), $quantity)),
+			'subject' => $this->get_subject_prefix() . sprintf(__('Low in stock - %s', 'woocommerce-attribute-stock'), $this->get_stock_title($stock)),
+			'message' => $this->wrap_message(sprintf(_n('%s is low in stock. There is %d left.', '%s is low in stock. There are %d left.', $quantity, 'woocommerce-attribute-stock'), $this->get_stock_title($stock, true), $quantity)),
 			'headers' => ['Content-type: text/html; charset: utf8'],
 			'attachments' => [],
 		];

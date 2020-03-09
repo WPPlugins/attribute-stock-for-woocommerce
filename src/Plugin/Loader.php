@@ -25,6 +25,11 @@ class Loader extends Plugin\Loader
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
 			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
+		elseif (!$this->plugin->is_lite()) {
+			add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
+			add_action('template_redirect', [$this, 'template_redirect'], 0);
+			add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
+		}
 	}
 
 	public function register_post_types()
@@ -36,11 +41,11 @@ class Loader extends Plugin\Loader
 			'map_meta_cap' => true,
 			'menu_icon' => 'dashicons-clipboard',
 			'supports' => ['title'],
-			'description' => __('WooCommerce attribute stock items.', 'attribute-stock-for-woocommerce'),
+			'description' => __('WooCommerce attribute stock items.', 'woocommerce-attribute-stock'),
 			'labels' => [
-				'name'          => _x('Attribute Stock', 'post type general name', 'attribute-stock-for-woocommerce'),
-				'singular_name' => _x('Attribute Stock', 'post type singular name', 'attribute-stock-for-woocommerce'),
-				'add_new'       => _x('Add New', 'mewz_attribute_stock', 'attribute-stock-for-woocommerce'),
+				'name'          => _x('Attribute Stock', 'post type general name', 'woocommerce-attribute-stock'),
+				'singular_name' => _x('Attribute Stock', 'post type singular name', 'woocommerce-attribute-stock'),
+				'add_new'       => _x('Add New', 'mewz_attribute_stock', 'woocommerce-attribute-stock'),
 			],
 		]);
 	}
@@ -59,6 +64,9 @@ class Loader extends Plugin\Loader
 
 			$this->scripts->register_css('@admin/reports');
 		}
+		elseif (!$this->plugin->is_lite()) {
+			$this->scripts->register_js('@front/variable-stock');
+		}
 	}
 
 	public function load_common_actions()
@@ -67,6 +75,11 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\UpdateOrderStock::class);
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
+
+		// limit product stock everywhere except in admin
+		if (!$this->context->admin && !$this->plugin->is_lite()) {
+			$this->action(Actions\Common\ProductLimits::class);
+		}
 	}
 
 	public function admin_init()
@@ -123,5 +136,23 @@ class Loader extends Plugin\Loader
 	public function load_plugins_page()
 	{
 		$this->action(Actions\Admin\PluginLinks::class);
+	}
+
+	public function wp_loaded_front()
+	{
+		if (WC()->cart) {
+			$this->action(Actions\Front\CartAdd::class);
+			$this->action(Actions\Front\CartItems::class);
+		}
+	}
+
+	public function template_redirect()
+	{
+		$this->action(Actions\Front\VariableLimits::class);
+	}
+
+	public function wc_ajax_get_variation()
+	{
+		$this->action(Actions\Front\VariableLimitsAjax::class);
 	}
 }

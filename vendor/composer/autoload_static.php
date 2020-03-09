@@ -84,7 +84,6 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Plugin' => __DIR__ . '/../..' . '/src/Plugin.php',
         'Mewz\\WCAS\\Plugin\\Installer' => __DIR__ . '/../..' . '/src/Plugin/Installer.php',
         'Mewz\\WCAS\\Plugin\\Loader' => __DIR__ . '/../..' . '/src/Plugin/Loader.php',
-        'Mewz\\WCAS\\Plugin\\LoaderPro' => __DIR__ . '/../..' . '/src/Plugin/LoaderPro.php',
         'Mewz\\WCAS\\Util\\Attributes' => __DIR__ . '/../..' . '/src/Util/Attributes.php',
         'Mewz\\WCAS\\Util\\Cart' => __DIR__ . '/../..' . '/src/Util/Cart.php',
         'Mewz\\WCAS\\Util\\Limits' => __DIR__ . '/../..' . '/src/Util/Limits.php',

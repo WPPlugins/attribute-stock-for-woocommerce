@@ -37,7 +37,7 @@ class StockActions extends Action
 		if (!$stock->trashed()) {
 			$actions['duplicate'] = [
 				'url' => $stock->action_url('duplicate'),
-				'title' => __('Duplicate', 'attribute-stock-for-woocommerce'),
+				'title' => __('Duplicate', 'woocommerce-attribute-stock'),
 			];
 		}
 
@@ -88,11 +88,11 @@ class StockActions extends Action
 		check_admin_referer("$action|$post_type_object->name|$post_id");
 
 		if (!$post) {
-			wp_die(sprintf(__('Sorry, this attribute stock item does not exist. Perhaps it was deleted?', 'attribute-stock-for-woocommerce'), $action));
+			wp_die(sprintf(__('Sorry, this attribute stock item does not exist. Perhaps it was deleted?', 'woocommerce-attribute-stock'), $action));
 		}
 
 		if (!current_user_can($cap, $post_id)) {
-			wp_die(__('Sorry, you are not allowed to do that.', 'attribute-stock-for-woocommerce'));
+			wp_die(__('Sorry, you are not allowed to do that.', 'woocommerce-attribute-stock'));
 		}
 	}
 
@@ -103,7 +103,7 @@ class StockActions extends Action
 		$stock = AttributeStock::instance($post_id, 'edit');
 		$stock_copy = $stock->duplicate();
 
-		$message = sprintf(__('%s has been duplicated.', 'attribute-stock-for-woocommerce'), $stock->title());
+		$message = sprintf(__('%s has been duplicated.', 'woocommerce-attribute-stock'), $stock->title());
 
 		wp_redirect(add_query_arg('success', $message, $stock_copy->edit_url()));
 		die;

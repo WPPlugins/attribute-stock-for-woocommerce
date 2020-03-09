@@ -18,8 +18,8 @@ class StockListFilters extends Action
 		unset($views['mine'], $views['private'], $views['future']);
 
 		$replace = [
-			'publish' => __('Enabled', 'attribute-stock-for-woocommerce'),
-			'draft' => __('Disabled', 'attribute-stock-for-woocommerce'),
+			'publish' => __('Enabled', 'woocommerce-attribute-stock'),
+			'draft' => __('Disabled', 'woocommerce-attribute-stock'),
 		];
 
 		foreach ($replace as $key => $label) {
@@ -109,7 +109,7 @@ class StockListFilters extends Action
 					}
 
 					if (isset($term_ids[0])) {
-						$terms[] = [0, sprintf(__('"Any"', 'attribute-stock-for-woocommerce'), $attributes[$attr_id]['label'])];
+						$terms[] = [0, sprintf(__('"Any"', 'woocommerce-attribute-stock'), $attributes[$attr_id]['label'])];
 					}
 				}
 

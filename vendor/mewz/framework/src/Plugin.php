@@ -9,12 +9,10 @@ namespace Mewz\Framework;
  *
  * @property Plugin\Installer $installer
  * @property Plugin\Loader $loader
- *
- * @property \Freemius $freemius
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.0.2';
+	public $fw_version = '1.1.0';
 
 	public $version;
 	public $slug;
@@ -36,12 +34,7 @@ class Plugin implements Base\ServiceAccess
 
 		register_activation_hook($plugin->base_file, [$plugin, '__activate']);
 		register_deactivation_hook($plugin->base_file, [$plugin, '__deactivate']);
-
-		if ($plugin->freemius) {
-			$plugin->freemius->add_action('after_uninstall', [static::class, '__uninstall']);
-		} else {
-			register_uninstall_hook($plugin->base_file, [static::class, '__uninstall']);
-		}
+		register_uninstall_hook($plugin->base_file, [static::class, '__uninstall']);
 
 		add_action('plugins_loaded', [$plugin, '__load']);
 
@@ -78,38 +71,6 @@ class Plugin implements Base\ServiceAccess
 		}
 
 		$this->loader->load();
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function is_pro()
-	{
-	    static $status;
-
-	    if ($status === null) {
-	    	if ($this->freemius && (!defined('MEWZ_FORCE_FREE') || !MEWZ_FORCE_FREE)) {
-			    $status = $this->is_pro_plugin() && $this->freemius->can_use_premium_code();
-	    	} else {
-			    $status = false;
-	    	}
-	    }
-
-	    return $status;
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function is_pro_plugin()
-	{
-		static $status;
-
-		if ($status === null) {
-			$status = $this->freemius ? $this->freemius->is_premium() : false;
-		}
-
-		return $status;
 	}
 
 	/**
@@ -153,11 +114,6 @@ class Plugin implements Base\ServiceAccess
 	protected function get_loader()
 	{
 		return new Plugin\Loader($this);
-	}
-
-	protected function get_freemius()
-	{
-		return null; // override with Freemius function call if using Freemius
 	}
 
 	protected function get_assets()

@@ -1,42 +1,5 @@
 [
     {
-        "name": "freemius/wordpress-sdk",
-        "version": "dev-master",
-        "version_normalized": "9999999-dev",
-        "source": {
-            "type": "git",
-            "url": "https://github.com/Freemius/wordpress-sdk.git",
-            "reference": "dc6f3da3e13ef8fb1564b91393c3ce4d5c4a36f0"
-        },
-        "dist": {
-            "type": "zip",
-            "url": "https://api.github.com/repos/Freemius/wordpress-sdk/zipball/dc6f3da3e13ef8fb1564b91393c3ce4d5c4a36f0",
-            "reference": "dc6f3da3e13ef8fb1564b91393c3ce4d5c4a36f0",
-            "shasum": ""
-        },
-        "require": {
-            "php": ">=5.2"
-        },
-        "time": "2019-12-18T07:05:43+00:00",
-        "type": "library",
-        "installation-source": "source",
-        "notification-url": "https://packagist.org/downloads/",
-        "license": [
-            "GPL-3.0-only"
-        ],
-        "description": "Freemius WordPress SDK",
-        "homepage": "https://freemius.com",
-        "keywords": [
-            "freemius",
-            "plugin",
-            "sdk",
-            "theme",
-            "wordpress",
-            "wordpress-plugin",
-            "wordpress-theme"
-        ]
-    },
-    {
         "name": "mewz/framework",
         "version": "dev-master",
         "version_normalized": "9999999-dev",

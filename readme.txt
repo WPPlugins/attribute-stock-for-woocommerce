@@ -1,28 +1,30 @@
-=== Attribute Stock for WooCommerce - Share Stock Between Products ===
-Contributors: mewz, freemius
+=== WooCommerce Attribute Stock - Share Stock Between Products (Lite Version) ===
+Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.3
+Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.1.0
+Stable tag: 1.2.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Take control of your products with the power of attribute stock. Easily track shared stock, variable stock, product addons, ingredients, and more!
+Share stock between multiple products in a familiar way. Easily track shared stock, variable stock, product addons, ingredients, and more!
 
 == Description ==
 
-Master your product stock with **Attribute Stock for WooCommerce**. Easily track shared stock, linked stock, variable stock, multiple product stock, product addons, parts, ingredients, combos, and much more!
+**Seamlessly share stock between multiple products or variations.**
 
-This plugin allows you to seamlessly share stock between multiple products or variations – in almost any way you can think of.
+Easily track and manage shared stock, linked stock, variable stock, multiple product stock, product addons, parts, ingredients, combos, or anything else you can think of!
 
-*For example:*
+> Please note this is the **LITE version** with limited functionality. The full version can be purchased on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
-Imagine you have an online store that sells **custom printed t-shirts**. You can easily add each t-shirt print as a product on your site. However, since your t-shirts are *shared* between all of your products you would not normally be able to track the **total number of t-shirts** you have in stock.
+**A simple example:**
 
-This limitation exists because WooCommerce can only track stock at the product level. Hence any type of stock that is used for more than one product cannot be managed within WooCommerce. In simple cases you might be able to get away with using [variable products](https://docs.woocommerce.com/document/variable-product/), but they are still limited to only a single product listing on your site.
+Imagine you have an online store that sells **custom printed t-shirts**. Ideally you’d list each **t-shirt print** as a product on your site. Simple enough, right? Not exactly…
 
-This is just one of the many powerful use cases of attribute-based stock!
+Since WooCommerce can only track stock at the **product level**, you would not be able to track the total number of **blank t-shirts** you have in stock because they are *shared* between each of your products. Your stock levels would quickly go out of sync and your customers would be able to order 10 different prints even if you only had 1 t-shirt in stock!
+
+**WooCommerce Attribute Stock** solves this problem in a simple yet effective way. By managing stock at the **attribute level**, you can easily track any type of shared stock and assign it to multiple products in an instant. Product stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
 
 ### ✨ Plugin Features
 
@@ -38,56 +40,34 @@ Set how much attribute stock is reduced per purchase. Decimal values are also al
 **Multi-attribute stock**
 Assign any number or combination of attributes to a single stock item.
 
+**Limit product stock**
+Display the effective product stock available on the frontend and prevent over-purchasing.
+
 **Stock reports**
 Keep track of your attribute stock with WooCommerce stock reports.
 
 **Low stock emails**
-Email notifications for low stock and out of stock attributes (if enabled).
+Email notifications for low stock and out of stock attributes.
 
 **Fully-extensible codebase**
 Almost anything that can't already be configured can be added or changed with actions and filters.
 
 **Translation ready**
-Fully compatible with translation files, WPML and language packs sourced from [translate.wordpress.org](http://translate.wordpress.org/).
-
-**Limit product stock - PRO**
-Display the effective product stock available on the frontend and prevent over-purchasing.
-
-**Sync product stock - PRO (*Coming soon!*)**
-Keep product stock values synchronized with associated attribute stock.
-
-**Export stock - PRO (*Coming soon!*)**
-One-click export of your attribute stock inventory to CSV.
+Fully compatible with translation files and language packs.
 
 ### 🧩 More Examples
 
 **Example #1:**
 
-Attribute-level stock is very useful for when you need to track variable stock (different amounts per item). Let's say your shop sells **Tea** per grams. You would simply set your total Tea stock on an attribute **Tea** and add attribute terms such as **25g**, **50g**, **100g**, etc. Each term can then be set to deduct the respective amount from the total **Tea** stock. This works the same for lengths, quantities, or combo packs.
+With attribute-level stock it's also possible to track variable stock (different amounts per item). Let's say your shop sells **Tea** per grams. You would simply set your total Tea stock on an attribute **Tea** and add attribute terms such as **25g**, **50g**, **100g**, etc. Each term can then be set to deduct the respective amount from the total **Tea** stock. This works the same for lengths, quantities, or combo packs.
 
 **Example #2:**
 
-Another case where WooCommerce stock management falls short is if you sold **necklace pendants** with various **chains**. Ideally you would want to add a separate product for each pendant with options for the chain such as **type** and **length**. With attribute stock you can accurately track the chain inventory shared between each of your pendant products and ensure items are not over-purchased.
+Another case where WooCommerce stock management falls short is if you sold **necklace pendants** with various **chains**. Separate products would be listed for each pendant with options for the chain such as **type** and **length**. With attribute stock you can accurately track multiple chain inventories shared between each of your pendants and ensure items are not over-purchased.
 
 ### 📖 Documentation
 
-The official **Attribute Stock for WooCommerce** online documentation can be [viewed here](https://attribute-stock-wc.mewz.dev/).
-
-### 🔒 Privacy / GDPR
-
-This plugin does not collect any user or visitor data nor set browser cookies. Using this plugin should not impact your site's privacy policy in any way.
-
-### 💬 Suggestions / User Feedback
-
-We welcome any suggestions or feedback. Please feel free to reach out to us via the WordPress support forum.
-
-### ⭐ Unlock PRO
-
-The free version of **Attribute Stock for WooCommerce** comes with many great features right out of the box. Enough for most online stores to get their stock set up just the way they like.
-
-To support development, we also offer a PRO version with a few additional features as well as priority email support.
-
-A license can be purchased from within your WordPress admin dashboard, or right here: 👉 **[Purchase a PRO license](https://checkout.freemius.com/mode/dialog/plugin/5237/plan/8456/)**
+The **WooCommerce Attribute Stock** online documentation can be [viewed here](https://wcas.mewz.dev/).
 
 == Installation ==
 
@@ -95,17 +75,13 @@ Download the plugin and upload it to your site via **Plugins** > **Add New** > *
 
 Alternatively, unzip the plugin ZIP file and upload the resulting folder to your site's **/wp-content/plugins/** directory. Don't forget to activate it through the **Plugins** menu in WordPress.
 
-### ⭐ Installing the PRO version
+### ⭐ Upgrading to the Full Version
 
-If you've purchased a PRO license, follow these steps to upgrade your free version of **Attribute Stock for WooCommerce**:
+Make sure to uninstall the Lite version before installing the Full version. Your attribute stock data will not be deleted.
 
-1. Download the PRO version of the plugin from the link you've received via email.
-2. Upload the plugin to your WordPress site and activate it. [How to upload and activate?](https://www.youtube.com/watch?v=kfDZDijL-Wg)
-3. The free version of the plugin will automatically be deactivated. You can safely uninstall it.
+### 🗑️ Deleting Data
 
-### 🗑️ Deleting data
-
-By default, when you uninstall **Attribute Stock for WooCommerce**, all of the attribute stock data you've added will remain in your database. This safeguards against accidental data loss.
+By default, when you uninstall **WooCommerce Attribute Stock**, all of the attribute stock data you've added will remain in your database. This safeguards against accidental data loss.
 
 However, if you want all attribute stock data deleted, simply add the below line to your **wp-config.php** file before uninstalling the plugin:
 
@@ -113,36 +89,14 @@ However, if you want all attribute stock data deleted, simply add the below line
 
 == Frequently Asked Questions ==
 
-= What can I do with this plugin? =
-**Attribute Stock for WooCommerce** allows you to share stock between multiple products by assigning attributes to them. Easily keep track of your stock with stock reports and email notifications. We’ve also created a PRO version with advanced features to help you set up your stock in almost any way you can think of.
-
-= Why should I use this plugin? =
-Simply put, nothing of this kind is currently available to WooCommerce users. Our goal is to create an easy solution to control, customize and manage stock your way. No workarounds, just a user-friendly tool to help you stay on top of your stock.
-
-= Are there any limitations to the types of stock I can set up? =
-In most cases this plugin will be able to handle any type of stock you throw at it. The free version includes essential functionality to configure your stock, while the PRO version allows for more advanced control.
-
-_**Struggling to get your stock set up to your liking?** Reach out to us via the support forum or PRO email support and we will be more than happy to assist you._
-
-= Can I customize or extend this plugin? =
-Yes. **Attribute Stock for WooCommerce** has a fully-extensible codebase.
-
-= Can I translate this plugin? =
-Yes. Translations can be contributed via [translate.wordpress.org](https://translate.wordpress.org/). New language packs will be added to the plugin as they become available.
-
-= Why is this not called WooCommerce Attribute Stock? =
-Only plugins offered on the official WooCommerce plugin directory are allowed to start with "WooCommerce". As per WordPress plugin guidelines, all other WooCommerce plugins must instead end with "for WooCommerce". Therefore this plugin is called "Attribute Stock for WooCommerce" and not "WooCommerce Attribute Stock".
-
-= Is this plugin free? =
-Absolutely. Our free version comes with many great features right out of the box. Enough for most online stores to get their stock set up just the way they like.
-
-To support development, we also offer a PRO version with a few additional features as well as priority email support.
-
-= I found a bug. How do I report it? =
-You can create a new topic in the support forum. In order to best assist you, please add detailed information and a screenshot.
-
 = Do you offer customer support? =
-Any feedback or problems can be posted on the WordPress support forum. All PRO version users will have access to priority email support.
+Yes. Email support is offered via [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765) after purchasing the full version. We will also respond to questions on the WordPress support forum, but response time may be delayed.
+
+= How can I get the full version? =
+The full version is available to purchase on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
+
+= Will my privacy policy be affected? =
+This plugin does not collect any user or visitor data nor set browser cookies. Using this plugin should not impact your site's privacy policy or GDPR compliance in any way.
 
 == Screenshots ==
 
@@ -155,9 +109,22 @@ Any feedback or problems can be posted on the WordPress support forum. All PRO v
 7. Admin page for advanced management of attribute stock items.
 8. Efficiently manage your stock with SKUs, internal notes, and more.
 9. Manage associated attributes, terms, or combinations of each. Set a quantity multiplier to deduct variable stock amounts.
-10. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing (PRO).
+10. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.2.1 =
+
+* Fixed some unescaped translation strings.
+
+= 1.2.0 =
+
+* The full version is now available on CodeCanyon.
+
+= 1.1.1 =
+
+* Fixed some loader inconsistencies.
+* Optimized product stock limiting for larger stores.
 
 = 1.1.0 =
 * Enabled attribute-level stock, quantity multipliers, multi-attribute stock and per-product exclusions in the free version!

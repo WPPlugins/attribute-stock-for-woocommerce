@@ -20,8 +20,8 @@ class ProductOptions extends Action
 			'id'          => '_mewz_wcas_exclude',
 			'value'       => (int)$product_object->get_meta('_mewz_wcas_exclude'),
 			'cbvalue'     => 1,
-			'label'       => __('Ignore attribute stock', 'attribute-stock-for-woocommerce'),
-			'description' => __('Exclude this product from affecting or being affected by attribute stock', 'attribute-stock-for-woocommerce'),
+			'label'       => __('Ignore attribute stock', 'woocommerce-attribute-stock'),
+			'description' => __('Exclude this product from affecting or being affected by attribute stock', 'woocommerce-attribute-stock'),
 		]);
 	}
 

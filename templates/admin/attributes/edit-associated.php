@@ -13,16 +13,16 @@ defined('WPINC') or die;
 <tr class="form-field form-field-mewz-wcas-associated">
 	<th scope="row">
 		<label for="mewz_wcas_assigned">
-			<?= esc_html__('Associated stock', 'attribute-stock-for-woocommerce') ?>
+			<?= esc_html__('Associated stock', 'woocommerce-attribute-stock') ?>
 		</label>
 	</th>
 	<td>
 		<table class="mewz-wcas-associated-table widefat fixed striped">
 			<thead>
 				<tr>
-					<th scope="col" class="column-title"><?= esc_html__('Title', 'attribute-stock-for-woocommerce') ?></th>
-					<th scope="col" class="column-sku"><?= esc_html__('SKU', 'attribute-stock-for-woocommerce') ?></th>
-					<th scope="col" class="column-quantity"><?= esc_html__('Stock', 'attribute-stock-for-woocommerce') ?></th>
+					<th scope="col" class="column-title"><?= esc_html__('Title', 'woocommerce-attribute-stock') ?></th>
+					<th scope="col" class="column-sku"><?= esc_html__('SKU', 'woocommerce-attribute-stock') ?></th>
+					<th scope="col" class="column-quantity"><?= esc_html__('Stock', 'woocommerce-attribute-stock') ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -32,7 +32,7 @@ defined('WPINC') or die;
 							<a href="<?= esc_url($stock->edit_url()) ?>" class="stock-title-link"><?= esc_html($stock->title()) ?></a>
 
 							<?php if (!$stock->enabled()): ?>
-								<span class="disabled-status">— <?= esc_html__('Disabled', 'attribute-stock-for-woocommerce') ?></span>
+								<span class="disabled-status">— <?= esc_html__('Disabled', 'woocommerce-attribute-stock') ?></span>
 							<?php endif; ?>
 						</td>
 

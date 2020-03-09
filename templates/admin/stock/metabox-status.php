@@ -7,7 +7,7 @@ defined('ABSPATH') or die;
 <div class="mewz-wcas-stock-status-metabox submitbox">
 	<section class="stock-status-body">
 		<div class="status-row row-enabled">
-			<label class="row-label"  for="mewz_wcas_enabled"><?= esc_html__('Enabled', 'attribute-stock-for-woocommerce') ?></label>
+			<label class="row-label"  for="mewz_wcas_enabled"><?= esc_html__('Enabled', 'woocommerce-attribute-stock') ?></label>
 			<div class="row-content">
 				<label class="toggle-switch">
 					<input type="checkbox" name="mewz_wcas[enabled]" id="mewz_wcas_enabled" class="checkbox" value="1" <?php checked(!$stock->exists() || $stock->enabled()) ?>>
@@ -18,7 +18,7 @@ defined('ABSPATH') or die;
 
 		<?php if ($stock->exists()): ?>
 			<div class="status-row row-date row-created">
-				<div class="row-label"><?= esc_html__('Created', 'attribute-stock-for-woocommerce') ?></div>
+				<div class="row-label"><?= esc_html__('Created', 'woocommerce-attribute-stock') ?></div>
 				<div class="row-content"><?= esc_html($stock->created(false, 'admin-full')) ?></div>
 			</div>
 		<?php endif; ?>
@@ -31,7 +31,7 @@ defined('ABSPATH') or die;
 		</div>
 		<div class="foot-right">
 			<span class="spinner"></span>
-			<?php submit_button($stock->exists() ? __('Update Stock', 'attribute-stock-for-woocommerce') : __('Create Stock', 'attribute-stock-for-woocommerce'), 'primary', 'submit', false) ?>
+			<?php submit_button($stock->exists() ? __('Update Stock', 'woocommerce-attribute-stock') : __('Create Stock', 'woocommerce-attribute-stock'), 'primary', 'submit', false) ?>
 		</div>
 	</section>
 </div>

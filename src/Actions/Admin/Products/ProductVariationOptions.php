@@ -15,8 +15,8 @@ class ProductVariationOptions extends Action
 	{
 		$variation = wc_get_product($post->ID);
 
-		?><label class="tips" data-tip="<?= esc_attr__('Exclude this variation from affecting or being affected by attribute stock', 'attribute-stock-for-woocommerce') ?>">
-			<?= esc_html__('Ignore attribute stock', 'attribute-stock-for-woocommerce') ?>
+		?><label class="tips" data-tip="<?= esc_attr__('Exclude this variation from affecting or being affected by attribute stock', 'woocommerce-attribute-stock') ?>">
+			<?= esc_html__('Ignore attribute stock', 'woocommerce-attribute-stock') ?>
 			<input type="checkbox" class="checkbox variable_mewz_wcas_exclude" name="variable_mewz_wcas_exclude[<?= esc_attr($i) ?>]" <?php checked($variation->get_meta('_mewz_wcas_exclude')) ?> />
 		</label><?php
 	}

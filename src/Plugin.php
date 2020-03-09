@@ -3,7 +3,7 @@ namespace Mewz\WCAS;
 
 /**
  * @property Plugin\Installer $installer
- * @property Plugin\Loader|Plugin\LoaderPro $loader
+ * @property Plugin\Loader $loader
  */
 class Plugin extends \Mewz\Framework\Plugin
 {
@@ -20,15 +20,34 @@ class Plugin extends \Mewz\Framework\Plugin
 
 	protected function get_loader()
 	{
-		if ($this->is_pro()) {
-			return new Plugin\LoaderPro($this);
-		} else {
-			return new Plugin\Loader($this);
-		}
+		return new Plugin\Loader($this);
 	}
 
-	protected function get_freemius()
+	public function is_lite()
 	{
-		return mewz_wcas_fs();
+		static $value;
+
+		if ($value === null) {
+			$value = !is_file(MEWZ_WCAS_DIR . '/src/Actions/Common/ProductLimits.php');
+		}
+
+		return $value;
+	}
+
+	public function sale_url()
+	{
+		return 'https://codecanyon.net/item/woocommerce-attribute-stock/25796765';
+	}
+
+	public function support_url()
+	{
+		return $this->is_lite()
+			? 'https://wordpress.org/support/plugin/attribute-stock-for-woocommerce/'
+			: 'https://codecanyon.net/item/woocommerce-attribute-stock/25796765/support';
+	}
+
+	public function docs_url($uri = '')
+	{
+		return 'https://wcas.mewz.dev/' . $uri;
 	}
 }

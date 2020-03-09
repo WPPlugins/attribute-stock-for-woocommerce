@@ -3,6 +3,9 @@ namespace Mewz\WCAS\Util;
 
 class Products
 {
+	/** @var array */
+	public static $excluded = [];
+
 	/**
 	 * @param \WC_Product $product
 	 * @param \WC_Product $parent
@@ -11,6 +14,12 @@ class Products
 	 */
 	public static function is_product_excluded(\WC_Product $product, \WC_Product $parent = null)
 	{
+		$product_id = $product->get_id();
+
+		if (isset(self::$excluded[$product_id])) {
+			return self::$excluded[$product_id];
+		}
+
 		$excluded = (bool)$product->get_meta('_mewz_wcas_exclude');
 
 		if (!$excluded && $product->get_type() === 'variation') {
@@ -23,7 +32,11 @@ class Products
 			}
 		}
 
-		return apply_filters('mewz_wcas_is_product_excluded', $excluded, $product, $parent);
+		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product, $parent);
+
+		self::$excluded[$product_id] = $excluded;
+
+		return $excluded;
 	}
 
 	/**

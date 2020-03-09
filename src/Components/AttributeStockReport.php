@@ -13,10 +13,10 @@ class AttributeStockReport extends \WC_Report_Stock
 	public function get_columns()
 	{
 		return apply_filters('mewz_wcas_stock_report_columns', [
-			'title' => __('Title', 'attribute-stock-for-woocommerce'),
-			'sku' => __('SKU', 'attribute-stock-for-woocommerce'),
-			'quantity' => __('Stock', 'attribute-stock-for-woocommerce'),
-			'wc_actions' => __('Actions', 'attribute-stock-for-woocommerce'),
+			'title' => __('Title', 'woocommerce-attribute-stock'),
+			'sku' => __('SKU', 'woocommerce-attribute-stock'),
+			'quantity' => __('Stock', 'woocommerce-attribute-stock'),
+			'wc_actions' => __('Actions', 'woocommerce-attribute-stock'),
 		], $this);
 	}
 
@@ -78,7 +78,7 @@ class AttributeStockReport extends \WC_Report_Stock
 				$stock = new AttributeStock($row['id'], 'object');
 				$referer = ['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])];
 
-				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url($referer)) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'attribute-stock-for-woocommerce')) . '">' . __('Edit', 'woocommerce') . '</a>';
+				$output = '<a class="button tips edit" href="' . esc_url($stock->edit_url($referer)) . '" data-tip="' . esc_attr(__('Edit attribute stock', 'woocommerce-attribute-stock')) . '">' . esc_html__('Edit', 'woocommerce') . '</a>';
 				break;
 		}
 
@@ -105,15 +105,15 @@ class AttributeStockReport extends \WC_Report_Stock
 
 		switch ($this->type) {
 			case 'low_in_stock':
-				$text = esc_html__('No low in stock attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No low in stock attributes found.', 'woocommerce-attribute-stock');
 				break;
 
 			case 'out_of_stock':
-				$text = esc_html__('No out of stock attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No out of stock attributes found.', 'woocommerce-attribute-stock');
 				break;
 
 			case 'most_stocked':
-				$text = esc_html__('No most stocked attributes found.', 'attribute-stock-for-woocommerce');
+				$text = esc_html__('No most stocked attributes found.', 'woocommerce-attribute-stock');
 				break;
 		}
 
