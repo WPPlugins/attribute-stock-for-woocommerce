@@ -43,36 +43,8 @@ class StockSave extends Action
 		$stock->bind($data);
 		$stock->save(true);
 
-		if (!empty($_POST['mewz_wcas_attributes'])) {
-			$attr_data = $_POST['mewz_wcas_attributes'];
-
-			MatchSets::save_sets($stock->id(), $attr_data);
-
-			// update attribute level associations
-			if ($attr_counts = $this->count_match_set_attributes($attr_data)) {
-				$attr_level_ids = $stock->meta('attribute_level', false);
-				$attr_level_changed = false;
-
-				foreach ($attr_level_ids as $attr_id) {
-					if (!isset($attr_counts[$attr_id]) || $attr_counts[$attr_id] === 1) {
-						$stock->delete_meta('attribute_level', $attr_id);
-						$attr_level_changed = true;
-					} else {
-						unset($attr_counts[$attr_id]);
-					}
-				}
-
-				foreach ($attr_counts as $attr_id => $count) {
-					if ($count > 1) {
-						$stock->add_meta('attribute_level', $attr_id);
-						$attr_level_changed = true;
-					}
-				}
-
-				if ($attr_level_changed) {
-					$this->cache->invalidate('attribute_level');
-				}
-			}
+		if (isset($_POST['mewz_wcas_attributes'])) {
+			MatchSets::save_sets($stock->id(), $_POST['mewz_wcas_attributes']);
 		}
 
 		// clean up old slugs since they're not needed for attribute stock
@@ -96,30 +68,5 @@ class StockSave extends Action
 			// disable saving '_wp_old_slug' meta as it's not needed for attribute stock posts
 			remove_action('post_updated', 'wp_check_for_changed_slugs', 12);
 		}
-	}
-
-	public function count_match_set_attributes($match_sets)
-	{
-		$attr_ids = [];
-
-		foreach ($match_sets as $set) {
-			foreach ($set['rows'] as $row) {
-				$attr_id = (int)$row['attribute'];
-
-				if (!$attr_id || !isset($row['term']) || $row['term'] === '' || (int)$row['term'] < 0) {
-					continue;
-				}
-
-				$incr = (int)$row['term'] === 0 ? 2 : 1;
-
-				if (!isset($attr_ids[$attr_id])) {
-					$attr_ids[$attr_id] = $incr;
-				} else {
-					$attr_ids[$attr_id] += $incr;
-				}
-			}
-		}
-
-		return $attr_ids;
 	}
 }

@@ -5,8 +5,8 @@
         "version_normalized": "9999999-dev",
         "dist": {
             "type": "path",
-            "url": "/x/www/lib/mewz/framework",
-            "reference": "e73fc20786093ce30a69a99156e0b8c5593e4c73"
+            "url": "./packages/framework",
+            "reference": "c0c7b2e2e1a83fa27c171915572485b1f5944172"
         },
         "require": {
             "php": ">=5.6"
@@ -27,7 +27,10 @@
                 "email": "saul@mewz.dev"
             }
         ],
-        "description": "Mewz internal framework for rapid development of WordPress plugins."
+        "description": "Mewz internal framework for rapid development of WordPress plugins.",
+        "transport-options": {
+            "relative": true
+        }
     },
     {
         "name": "mewz/query-builder",
@@ -35,8 +38,8 @@
         "version_normalized": "9999999-dev",
         "dist": {
             "type": "path",
-            "url": "/x/www/lib/mewz/query-builder",
-            "reference": "ab6d4cc7888cf71719a3aad423bfd80597b21c1f"
+            "url": "./packages/query-builder",
+            "reference": "3693e1685139654624ef9a073243531db50390df"
         },
         "require": {
             "php": ">=5.6"
@@ -58,6 +61,8 @@
             }
         ],
         "description": "An intuitive, light-weight query builder for WordPress. Inspired by Laravel's Query Builder.",
-        "homepage": "https://github.com/mewz/query-builder"
+        "transport-options": {
+            "relative": true
+        }
     }
 ]

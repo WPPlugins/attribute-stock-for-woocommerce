@@ -127,7 +127,7 @@ class Attributes
 
 	public static function has_catchall(array $attributes)
 	{
-		foreach ($attributes as $attr => $term) {
+		foreach ($attributes as $term) {
 			if ($term === '' || $term === 0) {
 				return true;
 			}

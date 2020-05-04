@@ -23,10 +23,6 @@ class Orders
 			return false;
 		}
 
-		if (!apply_filters('mewz_wcas_update_order_attribute_stock', true, $order->get_id())) {
-			return false;
-		}
-
 		/** @var \WC_Order_Item_Product $item */
 		foreach ($order->get_items() as $item) {
 			self::update_order_item_attribute_stock($item, $operation);
@@ -55,17 +51,13 @@ class Orders
 			return false;
 		}
 
-		if (!$order_item->get_id() || $order_item->get_type() !== 'line_item' || !$order_item->get_product_id()) {
+		if (!$order_item->get_id() || $order_item->get_type() !== 'line_item') {
 			return false;
 		}
 
-		if (!apply_filters('mewz_wcas_update_order_attribute_stock', true, $order_item->get_order_id())) {
-			return false;
-		}
+		$product = $order_item->get_product() ?: new \WC_Product_Simple();
 
-		$product = $order_item->get_product();
-
-		if (!$product || Products::is_product_excluded($product)) {
+		if (Products::is_product_excluded($product)) {
 			return false;
 		}
 
@@ -88,14 +80,14 @@ class Orders
 		$reduce = $operation === 'reduce';
 		$update_allowed = $quantity !== null || $reduce !== (bool)$reduced_qty;
 
-		$update_allowed = apply_filters('mewz_wcas_update_order_item_attribute_stock', $update_allowed, $order_item, $operation, $quantity, $reduced_qty);
+		$update_allowed = apply_filters('mewz_wcas_update_order_item_attribute_stock', $update_allowed, $order_item, $product, $operation, $quantity, $reduced_qty);
 		if (!$update_allowed) return false;
 
-		$attributes = self::get_order_item_attributes($order_item);
+		$attributes = self::get_order_item_attributes($order_item, $product);
 		if (!$attributes) return false;
 
-		$matches = MatchSets::match_stock($attributes);
-		$matches = apply_filters('mewz_wcas_order_item_stock_matches', $matches, $order_item, $attributes, $operation, $quantity);
+		$matches = MatchSets::match_stock($attributes, $product);
+		$matches = apply_filters('mewz_wcas_order_item_stock_matches', $matches, $order_item, $attributes, $product, $operation, $quantity);
 		if (!$matches) return false;
 
 		if ($quantity === null) {
@@ -143,61 +135,39 @@ class Orders
 	}
 
 	/**
-	 * @param int|\WC_Order_Item_Product $order_item
+	 * @param \WC_Order_Item_Product $order_item
+	 * @param \WC_Product $product
 	 *
 	 * @return array|false
 	 */
-	public static function get_order_item_attributes($order_item)
+	public static function get_order_item_attributes(\WC_Order_Item_Product $order_item, \WC_Product $product = null)
 	{
-		if (!is_object($order_item)) {
-			$order_item = new \WC_Order_Item_Product($order_item);
-		} elseif (!$order_item instanceof \WC_Order_Item_Product) {
-			return false;
+		if ($product === null) {
+			$product = $order_item->get_product();
 		}
-
-		if (!$order_item->get_id() || !$order_item->get_product_id()) {
-			return false;
-		}
-
-		$attributes = [];
 
 		// get product attributes
-		if ($product = $order_item->get_product()) {
-			if ($product->get_type() === 'variation') {
-				$attributes = $product->get_attributes();
-			} else {
-				$attributes = [];
-
-				/** @var \WC_Product_Attribute $attribute */
-				foreach ($product->get_attributes() as $attribute) {
-					if ($term_ids = $attribute->get_options()) {
-						$attributes[$attribute->get_taxonomy()] = $term_ids;
-					}
-				}
-			}
+		if ($product) {
+			$attributes = Products::get_product_attributes($product, false, true);
+		} else {
+			$attributes = [];
 		}
 
 		// merge order item attributes
 		foreach ($order_item->get_meta_data() as $meta) {
-		    if (strpos($key = $meta->key, 'pa_') === 0) {
-		    	$value = $meta->value;
-
-		    	if (!isset($attributes[$key])) {
-				    $attributes[$key] = $value;
-		    	}
-		    	elseif ($value !== '') {
-		    		if (!is_array($attributes[$key])) {
-					    $attributes[$key] = $value;
-		    		} elseif (!in_array($value, $attributes[$key])) {
-					    $attributes[$key][] = $value;
-		    		}
-		    	}
-		    }
+			if (strpos($key = $meta->key, 'pa_') === 0) {
+				$attributes[substr($key, 3)] = $meta->value;
+			}
 		}
 
-		return apply_filters('mewz_wcas_order_item_attributes', $attributes, $order_item);
+		return apply_filters('mewz_wcas_order_item_attributes', $attributes, $order_item, $product);
 	}
 
+	/**
+	 * @param \WC_Order_Item $order_item
+	 *
+	 * @return float
+	 */
 	public static function get_effective_order_item_quantity(\WC_Order_Item $order_item)
 	{
 		$refunded_qty = $order_item->get_order()->get_qty_refunded_for_item($order_item->get_id()); // returns a negative number

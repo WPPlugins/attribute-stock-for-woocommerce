@@ -108,10 +108,11 @@ class MatchSets
 	 *
 	 * @param array $attribute_data Key/value pairs where key is an attribute id/name/taxonomy
 	 *                              and value is a term id/slug or an array of term ids and/or slugs
+	 * @param \WC_Product $product The product being matched, if available (passed to filter)
 	 *
 	 * @return array|false
 	 */
-	public static function match_stock($attribute_data)
+	public static function match_stock($attribute_data, \WC_Product $product = null)
 	{
 		global $wpdb;
 
@@ -140,7 +141,7 @@ class MatchSets
 
 			$conditions = implode("\nOR ", $conditions);
 
-			$attributes_table = $wpdb->prefix . self::ROWS_TABLE;
+			$rows_table = $wpdb->prefix . self::ROWS_TABLE;
 			$sets_table = $wpdb->prefix . self::SETS_TABLE;
 
 			// not using query builder here to save a little bit on performance as it's a fairly complex query
@@ -150,11 +151,11 @@ class MatchSets
 				FROM (
 					SELECT s.stock_id, r.set_id, s.multiplier
 					FROM {$sets_table} s
-					JOIN {$attributes_table} r ON r.set_id = s.id
+					JOIN {$rows_table} r ON r.set_id = s.id
 					WHERE {$conditions}
 					GROUP BY r.set_id
 					HAVING COUNT(r.id) = (
-						SELECT COUNT(*) FROM {$attributes_table} r2
+						SELECT COUNT(*) FROM {$rows_table} r2
 						WHERE r2.set_id = r.set_id
 					)
 					ORDER BY s.priority
@@ -178,12 +179,9 @@ class MatchSets
 		/**
 		 * IMPORTANT: Attribute stock match results are cached by {@see Limits::get_stock_limits()}.
 		 * Ensure that 'product_stock_limits' cache is cleared/invalidated accordingly if modifying
-		 * these results with external data source(s).
-		 *
-		 * By default 'product_stock_limits' cache is refreshed when either attribute stock, match sets,
-		 * or the specific product is modified using appropriate methods.
+		 * these results with additional data source(s).
 		 */
-		$matches = apply_filters('mewz_wcas_stock_matches', $matches, $attribute_data);
+		$matches = apply_filters('mewz_wcas_stock_matches', $matches, $attribute_data, $product);
 
 		return $matches;
 	}

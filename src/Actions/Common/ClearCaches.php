@@ -9,7 +9,6 @@ class ClearCaches extends Action
 	{
 		add_action('clean_post_cache', [$this, 'clear_post'], 10, 2);
 		add_action('mewz_attribute_stock_saved', [$this, 'clear_attribute_stock']);
-		add_action('mewz_attribute_stock_saved', [$this, 'clear_attribute_stock']);
 	}
 
 	public function clear_post($post_id, \WP_Post $post)

@@ -10,7 +10,7 @@ class UpdateOrderStock extends Action
 	{
 	    add_action('woocommerce_reduce_order_stock', [$this, 'reduce_order_stock']);
 	    add_action('woocommerce_restore_order_stock', [$this, 'restore_order_stock']);
-	    add_action('woocommerce_ajax_order_items_added', [$this, 'ajax_order_items_added'], 10, 2);
+	    add_action('woocommerce_ajax_order_items_added', [$this, 'ajax_order_items_added']);
 	    add_action('woocommerce_before_delete_order_item', [$this, 'before_delete_order_item']);
 	    add_action('woocommerce_before_save_order_items', [$this, 'before_save_order_items'], 10, 2);
 	    add_action('woocommerce_refund_created', [$this, 'refund_created'], 10, 2);
@@ -27,11 +27,9 @@ class UpdateOrderStock extends Action
 		Orders::update_order_attribute_stock($order, 'restore');
 	}
 
-	public function ajax_order_items_added($added_items, \WC_Order $order)
+	public function ajax_order_items_added($added_items)
 	{
-		if (!$added_items || !apply_filters('mewz_wcas_update_order_attribute_stock', true, $order->get_id())) {
-			return;
-		}
+		if (!$added_items) return;
 
 		/** @var \WC_Order_Item_Product $added_item */
 		foreach ($added_items as $added_item) {
@@ -46,7 +44,7 @@ class UpdateOrderStock extends Action
 
 	public function before_save_order_items($order_id, $item_data)
 	{
-		if (empty($item_data['order_item_id']) || !apply_filters('mewz_wcas_update_order_attribute_stock', true, $order_id)) {
+		if (empty($item_data['order_item_id'])) {
 			return;
 		}
 
@@ -71,10 +69,6 @@ class UpdateOrderStock extends Action
 	{
 	    if (!$refund_id || empty($args['restock_items']) || empty($args['line_items']) || !$order = wc_get_order($args['order_id'])) {
 		    return;
-	    }
-
-	    if (!apply_filters('mewz_wcas_update_order_attribute_stock', true, $order->get_id())) {
-	    	return;
 	    }
 
 	    $refunded_items = $args['line_items'];
