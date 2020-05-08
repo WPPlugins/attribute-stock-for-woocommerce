@@ -8,19 +8,14 @@ class Loader extends ServiceProxy
 {
 	public function load()
 	{
-		$this->load_textdomain();
+		load_plugin_textdomain('mewz-framework', false, $this->plugin->dirname . '/vendor/mewz/framework/languages');
+		load_plugin_textdomain($this->plugin->slug, false, $this->plugin->dirname . '/languages');
 
 		if ($this->plugin->db_version && version_compare($this->plugin->version, $this->plugin->db_version, '>')) {
 			$this->plugin->installer->update();
 		}
 
 		add_action('init', [$this, 'init'], 0);
-	}
-
-	public function load_textdomain()
-	{
-	    load_plugin_textdomain('mewz-framework', false, $this->plugin->dirname . '/vendor/mewz/framework/languages');
-	    load_plugin_textdomain($this->plugin->slug, false, $this->plugin->dirname . '/languages');
 	}
 
 	public function init()

@@ -1073,7 +1073,7 @@ abstract class PostModel extends Model
 	public static function find(array $args = [], $context = null, $return = 'object')
 	{
 		$args['posts_per_page'] = 1;
-		$results = static::query($args, $context);
+		$results = static::query($args, $context, $return);
 
 		if ($results) {
 			return $results[0];

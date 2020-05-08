@@ -85,7 +85,9 @@ class Products
 			}
 
 			// merge variation attributes
-			$attributes = $product->get_attributes() + $attributes;
+			foreach ($product->get_attributes() as $key => $value) {
+				$attributes[substr($key, 3)] = $value;
+			}
 
 			// get variation attribute data attached to product object
 			if ($variation === null && property_exists($product, 'mewz_wcas_variation') && $product->mewz_wcas_variation) {

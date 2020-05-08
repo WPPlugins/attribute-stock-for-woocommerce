@@ -8,13 +8,21 @@ class UpdateOrderStock extends Action
 {
 	public function __hooks()
 	{
+		add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hidden_order_itemmeta']);
+
 	    add_action('woocommerce_reduce_order_stock', [$this, 'reduce_order_stock']);
 	    add_action('woocommerce_restore_order_stock', [$this, 'restore_order_stock']);
 	    add_action('woocommerce_ajax_order_items_added', [$this, 'ajax_order_items_added']);
 	    add_action('woocommerce_before_delete_order_item', [$this, 'before_delete_order_item']);
 	    add_action('woocommerce_before_save_order_items', [$this, 'before_save_order_items'], 10, 2);
 	    add_action('woocommerce_refund_created', [$this, 'refund_created'], 10, 2);
-		add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hidden_order_itemmeta']);
+	}
+
+	public function hidden_order_itemmeta($meta_keys)
+	{
+		$meta_keys[] = Orders::REDUCED_STOCK_META;
+
+		return $meta_keys;
 	}
 
 	public function reduce_order_stock($order)
@@ -81,12 +89,5 @@ class UpdateOrderStock extends Action
 
 			Orders::update_order_item_attribute_stock($item, 'restore', (float)$refunded_items[$item_id]['qty']);
 		}
-	}
-
-	public function hidden_order_itemmeta($meta_keys)
-	{
-		$meta_keys[] = Orders::REDUCED_STOCK_META;
-
-		return $meta_keys;
 	}
 }

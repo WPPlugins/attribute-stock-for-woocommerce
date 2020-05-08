@@ -48,7 +48,7 @@ class Context
 
 	protected function front()
 	{
-		return !$this->admin && !$this->rest && !$this->cron;
+		return !$this->admin && !$this->rest && !$this->cron && !$this->cli;
 	}
 
 	protected function ajax()

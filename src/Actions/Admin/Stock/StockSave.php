@@ -31,7 +31,7 @@ class StockSave extends Action
 			$data['product_types'] = [];
 		}
 
-		if (!$this->plugin->is_lite()) {
+		if (!MEWZ_WCAS_LITE) {
 			$data['limit_products'] = !empty($data['limit_products']);
 		}
 

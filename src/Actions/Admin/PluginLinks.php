@@ -26,7 +26,7 @@ class PluginLinks extends Action
 		if ($plugin_basename === $this->plugin->basename) {
 			$meta_links[] = '<a href="' . esc_url($this->plugin->docs_url()) . '" target="_blank">' . esc_html__('Documentation', 'woocommerce-attribute-stock') . '</a>';
 
-			if ($this->plugin->is_lite()) {
+			if (MEWZ_WCAS_LITE) {
 				$meta_links[] = '<a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . esc_html__('Purchase', 'woocommerce-attribute-stock') . '</a>';
 			}
 		}

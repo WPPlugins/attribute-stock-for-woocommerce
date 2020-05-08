@@ -41,17 +41,8 @@ woocommerce_wp_checkbox([
 	'label' => __('Limit product stock', 'woocommerce'),
 	'id' => 'mewz_wcas_limit_products',
 	'name' => 'mewz_wcas[limit_products]',
-	'description' => __('Limits available stock quantity of associated products.', 'woocommerce-attribute-stock') . ' <a href="' . esc_url($this->plugin->docs_url('advanced-usage.html#limit-available-product-stock')) . '" target="_blank">' . esc_html__('Learn more', 'woocommerce-attribute-stock') . '</a>',
+	'description' => __('Constrain and display effective available stock on the frontend.', 'woocommerce-attribute-stock') . ' <a href="' . esc_url($this->plugin->docs_url('advanced-usage.html#limit-available-product-stock')) . '" target="_blank">' . esc_html__('Learn more', 'woocommerce-attribute-stock') . '</a>' . (MEWZ_WCAS_LITE ? '</span><span class="buytip">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : ''),
 	'cbvalue' => 1,
-	'value' => $this->plugin->is_lite() ? 0 : (int)$stock->limit_products(),
-	'custom_attributes' => $this->plugin->is_lite() ? ['disabled' => 'disabled'] : [],
+	'value' => MEWZ_WCAS_LITE ? 0 : (int)$stock->limit_products(),
+	'custom_attributes' => MEWZ_WCAS_LITE ? ['disabled' => 'disabled'] : [],
 ]);
-
-?>
-
-<?php if ($this->plugin->is_lite()): ?>
-	<div class="upgrade-hint">
-		<span class="text"><?= esc_html__('Need to limit frontend product stock and prevent over-purchasing?', 'attribute-stock-for-woocommerce') ?></span>
-		<span class="cta"><a href="<?= esc_url($this->plugin->sale_url()) ?>" class="button buy-button" target="_blank"><?= esc_html__('Buy Now', 'attribute-stock-for-woocommerce') ?></a></span>
-	</div>
-<?php endif; ?>

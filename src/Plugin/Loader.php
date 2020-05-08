@@ -25,7 +25,7 @@ class Loader extends Plugin\Loader
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
 			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
-		elseif (!$this->plugin->is_lite()) {
+		elseif (!MEWZ_WCAS_LITE) {
 			add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
 			add_action('template_redirect', [$this, 'template_redirect'], 0);
 			add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
@@ -64,7 +64,7 @@ class Loader extends Plugin\Loader
 
 			$this->scripts->register_css('@admin/reports');
 		}
-		elseif (!$this->plugin->is_lite()) {
+		elseif (!MEWZ_WCAS_LITE) {
 			$this->scripts->register_js('@front/variable-stock');
 		}
 	}
@@ -76,8 +76,8 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
 
-		// limit product stock everywhere except in admin
-		if (!$this->context->admin && !$this->plugin->is_lite()) {
+		// only limit product stock on the frontend by default
+		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
 			$this->action(Actions\Common\ProductLimits::class);
 		}
 	}

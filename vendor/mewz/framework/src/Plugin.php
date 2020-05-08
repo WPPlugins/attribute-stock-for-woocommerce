@@ -66,10 +66,6 @@ class Plugin implements Base\ServiceAccess
 
 	public function __load()
 	{
-		if ($this->db_version && version_compare($this->version, $this->db_version, '>')) {
-			$this->installer->update();
-		}
-
 		$this->loader->load();
 	}
 

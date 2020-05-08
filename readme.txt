@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -113,6 +113,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.1 =
+* WooCommerce 4.1 compatibility.
+* Fixed backorders not working when attribute stock is 0.
+* Fixed 'Allow backorders' not inheriting from variable parent product.
+* Product stock will now ONLY be "limited" on the frontend (filterable with 'mewz_wcas_limit_product_stock').
+* Some other minor fixes and improvements.
 
 = 1.3.0 =
 * WooCommerce 4.0 compatibility.

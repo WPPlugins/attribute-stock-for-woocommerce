@@ -5,7 +5,7 @@ use Mewz\Framework\Base\Action;
 
 class PluginHelp extends Action
 {
-	public function __run()
+	public function __hooks()
 	{
 		add_action('current_screen', [$this, 'add_help_tab'], 60);
 		add_action('load-edit.php', [$this, 'remove_yoast_help_tab'], 20);
