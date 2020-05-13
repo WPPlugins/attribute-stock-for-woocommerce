@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,7 +16,7 @@ Share stock between multiple products or variations. Easily track shared stock, 
 
 Easily track and manage shared stock, linked stock, variable stock, multiple product stock, product addons, parts, ingredients, combos, or anything else you can think of!
 
-> Please note this is the **LITE version** with limited functionality. The full version can be purchased on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
+> Please note the **LITE version** does not limit product stock on the frontend. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
 **A simple example:**
 
@@ -40,7 +40,7 @@ Set how much attribute stock is reduced per purchase. Decimal values are also al
 **Multi-attribute stock**
 Assign any number or combination of attributes to a single stock item.
 
-**Limit product stock**
+**Limit product stock** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
 Display the effective product stock available on the frontend and prevent over-purchasing.
 
 **Stock reports**
@@ -113,6 +113,9 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.2 =
+* Fixed a packaging error in v1.3.1.
 
 = 1.3.1 =
 * WooCommerce 4.1 compatibility.
