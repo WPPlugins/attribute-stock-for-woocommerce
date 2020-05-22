@@ -10,7 +10,7 @@ class StockSave extends Action
 	public function __hooks()
 	{
 		add_action('save_post_mewz_attribute_stock', [$this, 'save_attribute_stock'], 10, 2);
-		add_action('post_updated', [$this, 'post_updated'], 10, 3);
+		add_action('post_updated', [$this, 'post_updated'], 15, 3);
 	}
 
 	public function save_attribute_stock($post_id, $post)
@@ -43,12 +43,9 @@ class StockSave extends Action
 		$stock->bind($data);
 		$stock->save(true);
 
-		if (isset($_POST['mewz_wcas_attributes'])) {
+		if (isset($_POST['mewz_wcas_attributes']) && empty($_POST['mewz_wcas_attributes_noupdate'])) {
 			MatchSets::save_sets($stock->id(), $_POST['mewz_wcas_attributes']);
 		}
-
-		// clean up old slugs since they're not needed for attribute stock
-		$stock->delete_meta('_wp_old_slug');
 
 		add_filter('redirect_post_location', [$this, 'redirect_post_location'], 10, 2);
 	}
@@ -65,8 +62,8 @@ class StockSave extends Action
 	public function post_updated($post_id, $post_after, $post_before)
 	{
 		if ($post_after->post_type === 'mewz_attribute_stock') {
-			// disable saving '_wp_old_slug' meta as it's not needed for attribute stock posts
-			remove_action('post_updated', 'wp_check_for_changed_slugs', 12);
+			// remove '_wp_old_slug' meta as it's not needed for attribute stock posts
+			delete_post_meta($post_id, '_wp_old_slug');
 		}
 	}
 }

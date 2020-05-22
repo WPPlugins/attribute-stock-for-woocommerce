@@ -2,7 +2,6 @@
 namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
-use Mewz\Framework\Util\Admin;
 use Mewz\WCAS\Models\AttributeStock;
 
 class StockList extends Action

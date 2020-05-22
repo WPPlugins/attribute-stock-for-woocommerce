@@ -18,10 +18,12 @@ class Installer extends Plugin\Installer
 			CREATE TABLE " . $wpdb->prefix . MatchSets::SETS_TABLE . " (
 			  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			  stock_id BIGINT UNSIGNED NOT NULL,
-			  multiplier varchar(100) NOT NULL DEFAULT '',
-			  priority int(11) NOT NULL,
+			  multiplier VARCHAR(100) NOT NULL,
+			  priority INT(11) NOT NULL,
 			  PRIMARY KEY  (id),
-			  KEY stock_id (stock_id)
+			  KEY stock_id (stock_id),
+			  KEY multiplier (multiplier),
+			  KEY priority (priority)
 			) {$collate};
 
 			CREATE TABLE " . $wpdb->prefix . MatchSets::ROWS_TABLE . " (

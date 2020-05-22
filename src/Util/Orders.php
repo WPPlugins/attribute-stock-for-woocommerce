@@ -84,9 +84,8 @@ class Orders
 		if (!$update_allowed) return false;
 
 		$attributes = self::get_order_item_attributes($order_item, $product);
-		if (!$attributes) return false;
+		$matches = MatchSets::match_stock($attributes, $product) ?: [];
 
-		$matches = MatchSets::match_stock($attributes, $product);
 		$matches = apply_filters('mewz_wcas_order_item_stock_matches', $matches, $order_item, $attributes, $product, $operation, $quantity);
 		if (!$matches) return false;
 
@@ -147,16 +146,12 @@ class Orders
 		}
 
 		// get product attributes
-		if ($product) {
-			$attributes = Products::get_product_attributes($product, false, true);
-		} else {
-			$attributes = [];
-		}
+		$attributes = $product ? Products::get_product_attributes($product, false, true) : [];
 
 		// merge order item attributes
 		foreach ($order_item->get_meta_data() as $meta) {
 			if (strpos($key = $meta->key, 'pa_') === 0) {
-				$attributes[substr($key, 3)] = $meta->value;
+				$attributes[$key] = $meta->value;
 			}
 		}
 

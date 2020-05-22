@@ -23,6 +23,8 @@ class MatchSets
 	}
 
 	/**
+	 * Query stock for a specified attribute and optional term. Primarily for admin usage.
+	 *
 	 * @param int|string $attribute
 	 * @param int $term_id
 	 * @param string $context 'view' or 'edit'
@@ -43,6 +45,7 @@ class MatchSets
 			$query = DB::table(DB::$wpdb->posts, 'p')
 				->left_join(self::SETS_TABLE, 's')->on('s.stock_id = p.ID')
 				->left_join(self::ROWS_TABLE, 'r')->on('r.set_id = s.id')
+				->where("s.multiplier != '0'")
 				->asc('p.post_title')
 				->distinct();
 
@@ -152,7 +155,7 @@ class MatchSets
 					SELECT s.stock_id, r.set_id, s.multiplier
 					FROM {$sets_table} s
 					JOIN {$rows_table} r ON r.set_id = s.id
-					WHERE {$conditions}
+					WHERE s.multiplier != '0' AND {$conditions}
 					GROUP BY r.set_id
 					HAVING COUNT(r.id) = (
 						SELECT COUNT(*) FROM {$rows_table} r2
@@ -270,6 +273,8 @@ class MatchSets
 	 */
 	public static function save_sets($stock_id, $sets)
 	{
+		DB::transaction();
+
 		self::delete_sets($stock_id, false);
 
 		$priority = 0;
@@ -308,6 +313,8 @@ class MatchSets
 
 			DB::insert(self::ROWS_TABLE, $attribute_rows);
 		}
+
+		DB::commit();
 
 		Mewz_WCAS()->cache->invalidate('match_sets');
 

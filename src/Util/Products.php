@@ -10,6 +10,25 @@ class Products
 	public static $attributes = [];
 
 	/**
+	 * Rudimentary check for if a product is valid for attribute stock
+	 *
+	 * @param \WC_Product $product
+	 * @param bool $allow_variable
+	 *
+	 * @return bool
+	 */
+	public static function is_product_valid(\WC_Product $product, $allow_variable = false)
+	{
+		if ($allow_variable) {
+			$valid = !in_array($product->get_type(), ['grouped', 'external']);
+		} else {
+			$valid = !in_array($product->get_type(), ['variable', 'grouped', 'external']);
+		}
+
+	    return $valid && !self::is_product_excluded($product);
+	}
+
+	/**
 	 * Check if a product is excluded from attribute stock
 	 *
 	 * @param \WC_Product|int $product
@@ -86,7 +105,7 @@ class Products
 
 			// merge variation attributes
 			foreach ($product->get_attributes() as $key => $value) {
-				$attributes[substr($key, 3)] = $value;
+				$attributes[$key] = $value;
 			}
 
 			// get variation attribute data attached to product object
@@ -96,8 +115,7 @@ class Products
 
 			// merge additional variation attribute data
 			if (is_array($variation) && $variation) {
-				$variation = Attributes::strip_attribute_prefix($variation);
-				$attributes = $variation + $attributes;
+				$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
 			}
 		} else {
 			// get all attributes assigned to the product

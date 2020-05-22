@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,7 +26,7 @@ Since WooCommerce can only track stock at the **product level**, you would not b
 
 **WooCommerce Attribute Stock** solves this problem in a simple yet effective way. By managing stock at the **attribute level**, you can easily track any type of shared stock and assign it to multiple products in an instant. Product stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
 
-### ✨ Plugin Features
+### ✨Plugin Features
 
 **Attribute-based stock**
 Assign and manage stock at the attribute level or attribute term level. Share stock between all products with the assigned attributes.
@@ -55,17 +55,21 @@ Almost anything that can't already be configured can be added or changed with ac
 **Translation ready**
 Fully compatible with translation files and language packs.
 
-### 🧩 More Examples
+### 🧩More Examples
 
 **Example #1:**
 
-With attribute-level stock it's also possible to track variable stock (different amounts per item). Let's say your shop sells **Tea** per grams. You would simply set your total Tea stock on an attribute **Tea** and add attribute terms such as **25g**, **50g**, **100g**, etc. Each term can then be set to deduct the respective amount from the total **Tea** stock. This works the same for lengths, quantities, or combo packs.
+With attribute-level stock it's possible to track variable stock (different amounts per item). Let's say your shop sells **Tea** by the gram. Simply set your total stock on an attribute **Tea** and add terms such as **25g**, **50g**, **100g**, etc. By setting a *quantity multiplier*, each deducts the respective amount from your total stock. This works the same for lengths, quantities, or combo packs.
 
 **Example #2:**
 
-Another case where WooCommerce stock management falls short is if you sold **necklace pendants** with various **chains**. Separate products would be listed for each pendant with options for the chain such as **type** and **length**. With attribute stock you can accurately track multiple chain inventories shared between each of your pendants and ensure items are not over-purchased.
+Multiple attributes per stock item can also be managed. Imagine you sold **necklace pendants** with various **chains**. Each chain has a **type** and a **length**. With attribute stock you can accurately track multiple chain inventories shared between each of your pendants and ensure items are not over-purchased.
 
-### 📖 Documentation
+**Example #3:**
+
+Attribute stock can be used in so many more case. For example, event **tickets** can be sold with a limited number of seats, days, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
+
+### 📖Documentation
 
 The **WooCommerce Attribute Stock** online documentation can be [viewed here](https://wcas.mewz.dev/).
 
@@ -75,11 +79,11 @@ Download the plugin and upload it to your site via **Plugins** > **Add New** > *
 
 Alternatively, unzip the plugin ZIP file and upload the resulting folder to your site's **/wp-content/plugins/** directory. Don't forget to activate it through the **Plugins** menu in WordPress.
 
-### ⭐ Upgrading to the Full Version
+### ⭐Upgrading to the Full Version
 
 Make sure to uninstall the Lite version before installing the Full version. Your attribute stock data will not be deleted.
 
-### 🗑️ Deleting Data
+### 🗑️Deleting Data
 
 By default, when you uninstall **WooCommerce Attribute Stock**, all of the attribute stock data you've added will remain in your database. This safeguards against accidental data loss.
 
@@ -113,6 +117,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fixed "any" variations being allowed to add more to cart than available.
+* Setting a quantity multiplier of 0 will now disable the match completely.
+* Modified several filters for better compatibility with other plugins.
+* Modified singular "insufficient stock" notice text.
+* Performance optimisations.
 
 = 1.3.2 =
 * Fixed a packaging error in v1.3.1.
@@ -164,5 +175,4 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Fixed Freemius opt-in plugin icon image.
 
 = 1.0.0 =
-
 * Initial release.
