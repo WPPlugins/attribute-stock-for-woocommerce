@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -117,6 +117,10 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.4 =
+* Fixed incorrect matching of "any" variations in certain cases.
+* More performance optimisations.
 
 = 1.3.3 =
 * Fixed "any" variations being allowed to add more to cart than available.

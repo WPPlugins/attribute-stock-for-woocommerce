@@ -47,16 +47,12 @@ abstract class PostModel extends Model
 	 */
 	public function __construct($id = null, $context = 'view')
 	{
-		if ($context === 'object' && $id instanceof \WP_Post) {
-			$id = $id->ID;
-		}
-
 		$this->context = $context;
 		$this->set_valid_props();
 
 		if ($id) {
 			if ($context === 'object') {
-				$this->id = (int)$id;
+				$this->load_data($id, false, false);
 			} else {
 				$this->load_data($id);
 			}
@@ -115,14 +111,20 @@ abstract class PostModel extends Model
 
 	/**
 	 * @param int|\WP_Post $post The post ID or WP_Post object
+	 * @param bool $load_post Load post data if $post is an ID
 	 * @param bool $load_meta Load meta prop data along with the post data
 	 *
 	 * @return int|null The post ID on success, null on failure
 	 */
-	protected function load_data($post, $load_meta = true)
+	protected function load_data($post, $load_post = true, $load_meta = true)
 	{
 		if (!$post instanceof \WP_Post) {
-			$post = \WP_Post::get_instance($post);
+			if ($load_post) {
+				$post = \WP_Post::get_instance($post);
+			} else {
+				$this->id = (int)$post;
+				return null;
+			}
 		}
 
 		if (!$post || $post->post_type !== static::POST_TYPE) {
@@ -168,7 +170,7 @@ abstract class PostModel extends Model
 	public function reload($reload_meta = true)
 	{
 		if ($this->id) {
-			$this->load_data($this->id, $reload_meta);
+			$this->load_data($this->id, true, $reload_meta);
 		}
 	}
 

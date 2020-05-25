@@ -19,7 +19,7 @@ class StockSave extends Action
 			return;
 		}
 
-		$stock = new AttributeStock($post, 'edit');
+		$stock = new AttributeStock($post, 'object');
 		if (!$stock->exists()) return;
 
 		$data = wp_unslash($_POST['mewz_wcas']);
