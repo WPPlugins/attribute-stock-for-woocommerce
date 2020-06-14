@@ -3,19 +3,19 @@
  * Plugin Name: WooCommerce Attribute Stock (Lite)
  * Plugin URI:  https://codecanyon.net/item/woocommerce-attribute-stock/25796765
  * Description: Share stock between multiple products or variations. Easily track shared stock, variable stock, product addons, ingredients, and more!
- * Version:     1.3.4
+ * Version:     1.3.5
  * Author:      Mewz
  * Author URI:  https://mewz.dev/
  * License:     GPLv3
  * Domain Path: /languages
  *
  * WC requires at least: 3.2
- * WC tested up to: 4.1
+ * WC tested up to: 4.2
  */
 
 defined('ABSPATH') or die;
 
-const MEWZ_WCAS_VERSION = '1.3.4';
+const MEWZ_WCAS_VERSION = '1.3.5';
 const MEWZ_WCAS_SLUG = 'woocommerce-attribute-stock';
 const MEWZ_WCAS_PREFIX = 'mewz_wcas';
 const MEWZ_WCAS_FILE = __FILE__;

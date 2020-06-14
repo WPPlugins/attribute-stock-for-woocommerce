@@ -19,7 +19,7 @@ class StockSave extends Action
 			return;
 		}
 
-		$stock = new AttributeStock($post, 'object');
+		$stock = new AttributeStock($post, 'edit');
 		if (!$stock->exists()) return;
 
 		$data = wp_unslash($_POST['mewz_wcas']);
@@ -41,11 +41,12 @@ class StockSave extends Action
 		}
 
 		$stock->bind($data);
-		$stock->save(true);
 
 		if (isset($_POST['mewz_wcas_attributes']) && empty($_POST['mewz_wcas_attributes_noupdate'])) {
 			MatchSets::save_sets($stock->id(), $_POST['mewz_wcas_attributes']);
 		}
+
+		$stock->save(true);
 
 		add_filter('redirect_post_location', [$this, 'redirect_post_location'], 10, 2);
 	}

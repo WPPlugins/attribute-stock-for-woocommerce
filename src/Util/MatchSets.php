@@ -43,9 +43,6 @@ class MatchSets
 
 		if ($stock_ids === null) {
 			$query = DB::table(DB::$wpdb->posts, 'p')
-				->left_join(self::SETS_TABLE, 's')->on('s.stock_id = p.ID')
-				->left_join(self::ROWS_TABLE, 'r')->on('r.set_id = s.id')
-				->where("s.multiplier != '0'")
 				->asc('p.post_title')
 				->distinct();
 
@@ -53,7 +50,10 @@ class MatchSets
 				$query->left_join(DB::$wpdb->postmeta, 'pm_al')->on('pm_al.post_id = p.ID AND pm_al.meta_key = ?', 'attribute_level')
 					->where('pm_al.meta_value', $attribute_id);
 			} else {
-				$query->where('r.attribute_id', $attribute_id)
+				$query->left_join(self::SETS_TABLE, 's')->on('s.stock_id = p.ID')
+					->left_join(self::ROWS_TABLE, 'r')->on('r.set_id = s.id')
+					->where("s.multiplier != '0'")
+					->where('r.attribute_id', $attribute_id)
 					->where('r.term_id', $term_id);
 
 				if ($context === 'edit') {
@@ -275,7 +275,7 @@ class MatchSets
 	{
 		DB::transaction();
 
-		self::delete_sets($stock_id, false);
+		self::delete_sets($stock_id, null, false);
 
 		$priority = 0;
 
@@ -325,10 +325,11 @@ class MatchSets
 	 * @param int $stock_id
 	 * @param int|string $attribute
 	 * @param int $term_id
+	 * @param string|float $multiplier
 	 *
 	 * @return int The new set ID
 	 */
-	public static function add_set($stock_id, $attribute, $term_id)
+	public static function add_set($stock_id, $attribute, $term_id = 0, $multiplier = '')
 	{
 		$attribute_id = Attributes::get_attribute_id($attribute);
 
@@ -336,11 +337,12 @@ class MatchSets
 			->where('stock_id', $stock_id)
 			->val('MAX(priority) priority');
 
-		$priority =  $max_priority ? $max_priority + 1 : 1;
+		$priority = $max_priority ? $max_priority + 1 : 1;
+		$multiplier = (string)$multiplier === '' ? (string)$multiplier : (string)(float)$multiplier;
 
 		$set_id = DB::insert(self::SETS_TABLE, [
 			'stock_id' => $stock_id,
-			'multiplier' => '',
+			'multiplier' => $multiplier,
 			'priority' => $priority,
 		]);
 
@@ -350,16 +352,27 @@ class MatchSets
 			'term_id' => $term_id,
 		]);
 
+		Mewz_WCAS()->cache->invalidate('match_sets');
+
 		return compact('set_id', 'row_id');
 	}
 
 	/**
 	 * @param int $stock_id
+	 * @param int $set_id
 	 * @param bool $invalidate_cache
 	 */
-	public static function delete_sets($stock_id, $invalidate_cache = true)
+	public static function delete_sets($stock_id, $set_id = null, $invalidate_cache = true)
 	{
-		self::query()->table('r', true)->where('s.stock_id', $stock_id)->delete();
+		$query = self::query()
+			->table('r', true)
+			->where('s.stock_id', $stock_id);
+
+		if ($set_id !== null) {
+			$query->where('s.id', $set_id);
+		}
+
+		$query->delete();
 
 		// reset id auto increments to next highest values
 		DB::table(self::SETS_TABLE)->alter('AUTO_INCREMENT = 1');
@@ -369,10 +382,10 @@ class MatchSets
 			Mewz_WCAS()->cache->invalidate('match_sets');
 		}
 
-		do_action('mewz_wcas_match_sets_deleted', $stock_id);
+		do_action('mewz_wcas_match_sets_deleted', $stock_id, $set_id);
 	}
 
-	public static function delete_rows($attribute, $term_id = null, $trash_stock = false)
+	public static function delete_rows($attribute, $term_id = null, $trash_attribute_level = false)
 	{
 		$attribute_id = Attributes::get_attribute_id($attribute);
 
@@ -413,25 +426,24 @@ class MatchSets
 
 		DB::table(self::SETS_TABLE)->alter('AUTO_INCREMENT = 1');
 
-		// trash empty stocks remaining
-		if ($trash_stock) {
-			$remaining_stock_ids = DB::table(self::SETS_TABLE)
-				->where('stock_id', $stock_ids)
-				->distinct()
-				->col('stock_id');
+		// handle empty stocks remaining
+		$remaining_stock_ids = DB::table(self::SETS_TABLE)
+			->where('stock_id', $stock_ids)
+			->distinct()
+			->col('stock_id');
 
-			if ($remaining_stock_ids) {
-				$empty_stock_ids = array_diff($stock_ids, $remaining_stock_ids);
-			} else {
-				$empty_stock_ids = $stock_ids;
-			}
+		if ($remaining_stock_ids) {
+			$empty_stock_ids = array_diff($stock_ids, $remaining_stock_ids);
+		} else {
+			$empty_stock_ids = $stock_ids;
+		}
 
-			if ($empty_stock_ids) {
-				foreach ($empty_stock_ids as $stock_id) {
-					// only trash stock if not associated with any other attributes
-					if (!metadata_exists('post', $stock_id, 'attribute_level')) {
-						(new AttributeStock($stock_id, 'object'))->trash();
-					}
+		if ($empty_stock_ids) {
+			foreach ($empty_stock_ids as $stock_id) {
+				if (!$trash_attribute_level && $attribute_level_id = get_post_meta($stock_id, 'attribute_level', true)) {
+					self::add_set($stock_id, $attribute_level_id);
+				} else {
+					(new AttributeStock($stock_id, 'object'))->trash();
 				}
 			}
 		}

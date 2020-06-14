@@ -559,7 +559,7 @@ abstract class PostModel extends Model
 	 */
 	public function url()
 	{
-	    return get_permalink($this->post);
+	    return get_permalink($this->post ?: $this->id);
 	}
 
 	/**
@@ -629,11 +629,6 @@ abstract class PostModel extends Model
 			$operation = 'update';
 		}
 		else return null;
-
-		// reload the post object after update
-		if ($this->context !== 'object') {
-			$this->reload(false);
-		}
 
 		do_action(static::hook_name('saved'), $this, $operation, isset($changes) ? $changes : []);
 

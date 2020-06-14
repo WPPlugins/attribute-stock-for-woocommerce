@@ -12,7 +12,7 @@ namespace Mewz\Framework;
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.1.0';
+	public $fw_version = '1.1.1';
 
 	public $version;
 	public $slug;

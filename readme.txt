@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,7 +26,7 @@ Since WooCommerce can only track stock at the **product level**, you would not b
 
 **WooCommerce Attribute Stock** solves this problem in a simple yet effective way. By managing stock at the **attribute level**, you can easily track any type of shared stock and assign it to multiple products in an instant. Product stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
 
-### ✨Plugin Features
+### ✨ Plugin Features
 
 **Attribute-based stock**
 Assign and manage stock at the attribute level or attribute term level. Share stock between all products with the assigned attributes.
@@ -55,7 +55,7 @@ Almost anything that can't already be configured can be added or changed with ac
 **Translation ready**
 Fully compatible with translation files and language packs.
 
-### 🧩More Examples
+### 🧩 More Examples
 
 **Example #1:**
 
@@ -69,7 +69,7 @@ Multiple attributes per stock item can also be managed. Imagine you sold **neckl
 
 Attribute stock can be used in so many more case. For example, event **tickets** can be sold with a limited number of seats, days, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
 
-### 📖Documentation
+### 📖 Documentation
 
 The **WooCommerce Attribute Stock** online documentation can be [viewed here](https://wcas.mewz.dev/).
 
@@ -79,11 +79,11 @@ Download the plugin and upload it to your site via **Plugins** > **Add New** > *
 
 Alternatively, unzip the plugin ZIP file and upload the resulting folder to your site's **/wp-content/plugins/** directory. Don't forget to activate it through the **Plugins** menu in WordPress.
 
-### ⭐Upgrading to the Full Version
+### ⭐ Upgrading to the Full Version
 
 Make sure to uninstall the Lite version before installing the Full version. Your attribute stock data will not be deleted.
 
-### 🗑️Deleting Data
+### 🗑️ Deleting Data
 
 By default, when you uninstall **WooCommerce Attribute Stock**, all of the attribute stock data you've added will remain in your database. This safeguards against accidental data loss.
 
@@ -117,6 +117,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.5 =
+* WooCommerce 4.2 compatibility.
+* Fixed attribute-level stock not displaying on the Attributes screen.
+* Added duplicate action for attribute matches.
+* Frontend JavaScript will now only load when needed (for "any" variations).
+* General optimisations and improvements.
 
 = 1.3.4 =
 * Fixed incorrect matching of "any" variations in certain cases.
@@ -179,4 +186,5 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Fixed Freemius opt-in plugin icon image.
 
 = 1.0.0 =
+
 * Initial release.

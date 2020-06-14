@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
+use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Util\MatchSets;
 
 class DeleteMatchSets extends Action
@@ -17,13 +18,17 @@ class DeleteMatchSets extends Action
 	{
 		if (strpos($taxonomy, 'pa_') !== 0) return;
 
-		MatchSets::delete_rows($taxonomy, $term_id, true);
+		DB::transaction();
+		MatchSets::delete_rows($taxonomy, $term_id);
+		DB::commit();
 	}
 
 	public function deleted_attribute($attribute_id)
 	{
+		DB::transaction();
 		MatchSets::delete_rows($attribute_id, null, true);
 		MatchSets::delete_empty_attribute_level_stocks($attribute_id);
+		DB::commit();
 	}
 
 	public function delete_post($post_id)

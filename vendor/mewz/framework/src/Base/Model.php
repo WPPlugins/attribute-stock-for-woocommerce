@@ -157,7 +157,7 @@ abstract class Model
 			$this->changes = [];
 
 			foreach ($this->prev_data as $prop => $value) {
-				if (is_numeric($value) ? $this->data[$prop] != $value : $this->data[$prop] !== $value) {
+				if (is_numeric($value) ? ($this->data[$prop] != $value) : ($this->data[$prop] !== $value)) {
 					$this->changes[$prop] = $this->data[$prop];
 				}
 			}

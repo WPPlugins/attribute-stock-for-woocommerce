@@ -16,13 +16,11 @@ class AttributeTermSave extends Action
 
 	public function created_term($term_id, $tt_id, $taxonomy)
 	{
-		if (strpos($taxonomy, 'pa_') !== 0) return;
-
-		if (empty($_REQUEST['mewz_wcas']['manage_stock'])) {
-			$this->add_parent_stock_row($taxonomy, $term_id);
-		} else {
-			$this->save_attribute_stock('added', $taxonomy, $term_id, $_REQUEST['mewz_wcas']);
+		if (empty($_REQUEST['mewz_wcas']['manage_stock']) || strpos($taxonomy, 'pa_') !== 0) {
+			return;
 		}
+
+		$this->save_attribute_stock('added', $taxonomy, $term_id, $_REQUEST['mewz_wcas']);
 	}
 
 	public function edited_term($term_id, $tt_id, $taxonomy)
@@ -75,6 +73,8 @@ class AttributeTermSave extends Action
 						$stock->add_meta('attribute_level', $attribute_id);
 						$this->cache->invalidate('attribute_level');
 					}
+
+					MatchSets::add_set($stock->id(), $attribute_id);
 				} else {
 					MatchSets::add_set($stock->id(), $attribute_id, $term_id);
 				}
@@ -82,17 +82,6 @@ class AttributeTermSave extends Action
 		} elseif (!$new) {
 			$stock->set_enabled(false);
 			$stock->save();
-		}
-	}
-
-	public function add_parent_stock_row($attribute, $term_id)
-	{
-		$parent_ids = MatchSets::query_stock($attribute, null, 'view', 'id');
-
-		if (count($parent_ids) === 1) {
-			return MatchSets::add_set($parent_ids[0], $attribute, $term_id);
-		} else {
-			return false;
 		}
 	}
 }
