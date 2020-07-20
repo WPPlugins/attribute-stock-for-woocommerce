@@ -1,1 +1,68 @@
-!function(t){var e={};function n(o){if(e[o])return e[o].exports;var r=e[o]={i:o,l:!1,exports:{}};return t[o].call(r.exports,r,r.exports,n),r.l=!0,r.exports}n.m=t,n.c=e,n.d=function(t,e,o){n.o(t,e)||Object.defineProperty(t,e,{enumerable:!0,get:o})},n.r=function(t){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(t,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(t,"__esModule",{value:!0})},n.t=function(t,e){if(1&e&&(t=n(t)),8&e)return t;if(4&e&&"object"==typeof t&&t&&t.__esModule)return t;var o=Object.create(null);if(n.r(o),Object.defineProperty(o,"default",{enumerable:!0,value:t}),2&e&&"string"!=typeof t)for(var r in t)n.d(o,r,function(e){return t[e]}.bind(null,r));return o},n.n=function(t){var e=t&&t.__esModule?function(){return t.default}:function(){return t};return n.d(e,"a",e),e},n.o=function(t,e){return Object.prototype.hasOwnProperty.call(t,e)},n.p="",n(n.s=3)}([,,,function(t,e,n){"use strict";n.r(e);n(4);var o=jQuery,r=mewz.i18n.__,a={init:function(){a.$manageStock=o("#mewz_wcas_manage_stock"),a.$form=a.$manageStock.closest("form"),a.hooks()},hooks:function(){a.$manageStock.on("change",a.toggleManageStock),setTimeout(a.toggleManageStock),"addtag"===a.$form.attr("id")&&a.$form.find("#submit").on("click",a.clearAddFieldValues)},toggleManageStock:function(){o(".mewz-wcas-attribute-fields").toggleClass("show",a.$manageStock.prop("checked"))},clearAddFieldValues:function(){var t=o(".mewz-wcas-attribute-fields");t.length&&setTimeout((function(){a.$form.find(".form-invalid").length||(a.$manageStock.prop("checked",!1),t.removeClass("show"),t.find("input").val(""))}))},addAttributesTableStockColumn:function(){if(window.hasOwnProperty("mewz_wcas_attributes_table_stock")){var t=window.mewz_wcas_attributes_table_stock,e=a.$attributesTable.find("> thead > tr"),n=e.find("th:first-child").clone().text(r("Stock","woocommerce-attribute-stock"));e.find("th:nth-child(2)").after(n),a.$attributesTable.find("> tbody > tr").each((function(){var e=o(this),n=parseInt(e.find(".edit a").attr("href").match(/&edit=(\d+)/)[1]);e.find("td:nth-child(2)").after(o("<td/>").html(t[n]))}))}}};window.hasOwnProperty("mewz_wcas_attributes_table_stock")&&(a.$attributesTable=o(".attributes-table"),a.$attributesTable.length&&a.addAttributesTableStockColumn()),jQuery(a.init)},function(t,e,n){}]);
+/******/ (function() { // webpackBootstrap
+/******/ 	/************************************************************************/
+!function() {
+var $ = jQuery;
+var __ = mewz.i18n.__;
+var a = {
+  init: function init() {
+    a.$manageStock = $('#mewz_wcas_manage_stock');
+    a.$form = a.$manageStock.closest('form');
+    a.hooks();
+  },
+  hooks: function hooks() {
+    a.$manageStock.on('change', a.toggleManageStock);
+    setTimeout(a.toggleManageStock);
+
+    if (a.$form.attr('id') === 'addtag') {
+      // WP uses the same "click" hook, and it works for submitting with "enter" too
+      a.$form.find('#submit').on('click', a.clearAddFieldValues);
+    }
+  },
+  toggleManageStock: function toggleManageStock() {
+    $('.mewz-wcas-attribute-fields').toggleClass('show', a.$manageStock.prop('checked'));
+  },
+  clearAddFieldValues: function clearAddFieldValues() {
+    var $fields = $('.mewz-wcas-attribute-fields');
+    if (!$fields.length) return;
+    setTimeout(function () {
+      if (a.$form.find('.form-invalid').length) {
+        return;
+      }
+
+      a.$manageStock.prop('checked', false);
+      $fields.removeClass('show');
+      $fields.find('input').val('');
+    });
+  },
+  addAttributesTableStockColumn: function addAttributesTableStockColumn() {
+    if (!window.hasOwnProperty('mewz_wcas_attributes_table_stock')) {
+      return;
+    }
+
+    var stocks = window.mewz_wcas_attributes_table_stock;
+    var $headRow = a.$attributesTable.find('> thead > tr');
+    var $th = $headRow.find('th:first-child').clone().text(__('Stock', 'woocommerce-attribute-stock'));
+    $headRow.find('th:nth-child(2)').after($th);
+    a.$attributesTable.find('> tbody > tr').each(function () {
+      var $tr = $(this);
+      var attrId = parseInt($tr.find('.edit a').attr('href').match(/&edit=(\d+)/)[1]);
+      $tr.find('td:nth-child(2)').after($('<td/>').html(stocks[attrId]));
+    });
+  }
+}; // add stock column to attributes table as early as possible
+
+if (window.hasOwnProperty('mewz_wcas_attributes_table_stock')) {
+  a.$attributesTable = $('.attributes-table');
+
+  if (a.$attributesTable.length) {
+    a.addAttributesTableStockColumn();
+  }
+}
+
+jQuery(a.init);
+}();
+!function() {
+// extracted by mini-css-extract-plugin
+}();
+/******/ })()
+;

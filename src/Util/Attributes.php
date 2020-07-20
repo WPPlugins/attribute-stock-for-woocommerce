@@ -101,7 +101,7 @@ class Attributes
 			foreach ((array)$terms as $term) {
 				if (!$term) {
 					$term_id = 0;
-				} elseif (is_string($term) && $term !== (string)(int)$term) {
+				} elseif (is_string($term)) {
 					if (!isset($taxonomy)) {
 						$taxonomy = self::get_attribute_name($attribute_id, true);
 					}

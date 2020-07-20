@@ -18,9 +18,9 @@ function Mewz_WCAS()
  * @param int|\WP_Post $id The attribute stock ID or post object
  * @param string $context 'view' or 'edit
  *
- * @return AttributeStock|false
+ * @return AttributeStock
  */
-function mewz_wcas_get_stock($id, $context = 'view')
+function mewz_wcas_get_stock($id = null, $context = 'view')
 {
 	return AttributeStock::instance($id, $context);
 }

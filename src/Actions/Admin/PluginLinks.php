@@ -28,6 +28,8 @@ class PluginLinks extends Action
 
 			if (MEWZ_WCAS_LITE) {
 				$meta_links[] = '<a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . esc_html__('Purchase', 'woocommerce-attribute-stock') . '</a>';
+			} else {
+				$meta_links[] = '<a href="' . esc_url($this->plugin->support_url()) . '" target="_blank">' . esc_html__('Support', 'woocommerce-attribute-stock') . '</a>';
 			}
 		}
 

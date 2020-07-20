@@ -855,13 +855,13 @@ abstract class PostModel extends Model
 		$copy = new static(null, $context);
 		$copy->data = $this->data;
 
-		if (!isset($data['title'])) {
-			$copy->set_title($this->title() . ' (' . __('Copy', 'mewz-framework') . ')');
-		}
-
 		if (!isset($data['slug'])) {
 			$copy->set_slug('');
 		}
+
+		$now = current_time('mysql');
+		$copy->set_created($now);
+		$copy->set_modified($now);
 
 		if ($data) {
 			$copy->bind($data);

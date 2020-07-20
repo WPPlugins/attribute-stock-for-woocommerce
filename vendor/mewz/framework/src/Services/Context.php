@@ -46,11 +46,6 @@ class Context
 		return is_admin();
 	}
 
-	protected function front()
-	{
-		return !$this->admin && !$this->rest && !$this->cron && !$this->cli;
-	}
-
 	protected function ajax()
 	{
 		return wp_doing_ajax();
@@ -69,6 +64,21 @@ class Context
 	protected function cli()
 	{
 		return defined('WP_CLI') && WP_CLI;
+	}
+
+	protected function front()
+	{
+		$is_front = !$this->admin;
+
+		if ($is_front) {
+			return $is_front && !$this->rest && !$this->cron && !$this->cli;
+		}
+		elseif ($this->ajax) {
+			$referer = wp_get_raw_referer();
+			return strpos($referer, admin_url()) === 0 || strpos($referer, wp_login_url()) === 0;
+		}
+
+		return false;
 	}
 
 	protected function page()

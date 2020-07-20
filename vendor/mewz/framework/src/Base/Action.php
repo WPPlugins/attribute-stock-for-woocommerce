@@ -5,8 +5,14 @@ use Mewz\Framework\Plugin;
 
 abstract class Action extends ServiceProxy
 {
+	/** @var static[] */
 	protected static $instance = [];
 
+	/**
+	 * @param Plugin $plugin
+	 *
+	 * @return static
+	 */
 	public static function run(Plugin $plugin)
 	{
 		$action = self::$instance[static::class] = new static($plugin);
@@ -18,6 +24,9 @@ abstract class Action extends ServiceProxy
 		return $action;
 	}
 
+	/**
+	 * @return static|null
+	 */
 	public static function instance()
 	{
 		return isset(self::$instance[static::class]) ? self::$instance[static::class] : null;

@@ -280,8 +280,7 @@ class Scripts
 			'path' => null,
 			'deps' => [],
 			'ver' => null,
-			//'min' => '.min', // we don't currently use separate min and debug versions
-			'min' => false,
+			'min' => '.min',
 		];
 
 		if ($type === 'css') {
@@ -304,7 +303,7 @@ class Scripts
 
 			if ($args['path'] !== null) {
 				if (SCRIPT_DEBUG && $args['min']) {
-					$args['path'] = str_replace($args['min'], '', $args['path']);
+					$args['path'] = str_replace($args['min'] . '.', '.', $args['path']);
 				}
 
 				if (strpos($args['path'], '//') === false) {

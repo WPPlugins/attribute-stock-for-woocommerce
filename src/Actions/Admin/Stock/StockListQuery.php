@@ -19,6 +19,10 @@ class StockListQuery extends Action
 			return;
 		}
 
+		// remove any stray meta queries added before this point
+		// (we need our meta queries to be first to allow sorting by meta_value)
+		$query->set('meta_query', []);
+
 		$this->query_orderby($query);
 		$this->query_filter_attribute($query);
 	}
@@ -28,13 +32,16 @@ class StockListQuery extends Action
 		$orderby = $query->get('orderby');
 
 		if (!$orderby) {
-			$query->set('orderby', 'title');
-			$query->set('order', 'asc');
+			$query->set('orderby', [
+				'title' => 'asc',
+				'date' => 'desc',
+			]);
 		}
 		elseif ($post_prop = AttributeStock::get_post_prop($orderby)) {
 			$query->set('orderby', $post_prop);
 
-			add_filter('posts_orderby', [$this, 'query_orderby_clause'], 10, 2); // sort by not-allowed post columns
+			// sort by not-allowed post columns
+			add_filter('posts_orderby', [$this, 'query_orderby_clause'], 10, 2);
 		}
 		else {
 			$meta_key = '_' . $orderby;
@@ -47,11 +54,13 @@ class StockListQuery extends Action
 
 			$this->add_meta_query($query, $meta_query);
 
-			if ($orderby === 'quantity') {
-				$query->set('orderby', 'meta_value_num');
-			} else {
-				$query->set('orderby', 'meta_value');
-			}
+			$orderby = $orderby === 'quantity' ? 'meta_value_num' : 'meta_value';
+
+			$query->set('orderby', [
+				$orderby => $query->get('order'),
+				'title' => 'asc',
+				'date' => 'desc',
+			]);
 		}
 	}
 
@@ -64,6 +73,14 @@ class StockListQuery extends Action
 			$order = $query->get('order');
 
 			$clause = "$wpdb->posts.$orderby $order";
+
+			if ($orderby !== 'post_title') {
+				$clause .= ", $wpdb->posts.post_title ASC";
+			}
+
+			if ($orderby !== 'post_date') {
+				$clause .= ", $wpdb->posts.post_date DESC";
+			}
 		}
 
 		return $clause;

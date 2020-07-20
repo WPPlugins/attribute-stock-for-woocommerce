@@ -44,7 +44,7 @@ class Loader extends ServiceProxy
 		$dist_url = $this->plugin->base_url . 'vendor/mewz/framework/assets/dist/';
 		$i18n_deps = Compatibility\I18n::native_js_i18n() ? 'wp-i18n' : [];
 
-		$this->scripts->register_js('mewz-i18n', $dist_url . 'mewz-i18n.js', ['deps' => $i18n_deps, 'ver' => $this->plugin->fw_version]);
+		$this->scripts->register_js('mewz-i18n', $dist_url . 'mewz-i18n.min.js', ['deps' => $i18n_deps, 'ver' => $this->plugin->fw_version]);
 	}
 
 	protected function register_scripts() {}

@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,30 +18,29 @@ Easily track and manage shared stock, linked stock, variable stock, multiple pro
 
 > Please note the **LITE version** does not limit product stock on the frontend. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
-**A simple example:**
+#### The Problem
+Imagine you have an online store that sells **custom printed t-shirts**. Ideally you'd list each **t-shirt print** as a product on your site. Simple enough, right? Not exactly...
 
-Imagine you have an online store that sells **custom printed t-shirts**. Ideally you’d list each **t-shirt print** as a product on your site. Simple enough, right? Not exactly…
+Since WooCommerce can only track stock at the **product level**, you would not be able to track the total number of **blank t-shirts** you have in stock because they need to be *shared* between each of your products. Your stock levels would quickly go out of sync and your customers would be able to purchase 10 different prints even if you only had 1 t-shirt left in stock!
 
-Since WooCommerce can only track stock at the **product level**, you would not be able to track the total number of **blank t-shirts** you have in stock because they are *shared* between each of your products. Your stock levels would quickly go out of sync and your customers would be able to order 10 different prints even if you only had 1 t-shirt in stock!
-
+#### The Solution
 **WooCommerce Attribute Stock** solves this problem in a simple yet effective way. By managing stock at the **attribute level**, you can easily track any type of shared stock and assign it to multiple products in an instant. Product stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
+
+See the examples section below for more scenarios attribute stock can help you with.
 
 ### ✨ Plugin Features
 
 **Attribute-based stock**
-Assign and manage stock at the attribute level or attribute term level. Share stock between all products with the assigned attributes.
+Manage stock at the attribute level. Share stock between all products with one or more assigned attributes.
 
-**Management interface**
-Admin page for advanced management of attribute stock items. Set SKUs, internal notes, product types, low stock threshold, and more.
+**Limit product stock** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
+Display the effective product stock available on the frontend and prevent over-purchasing.
 
 **Quantity multiplier**
 Set how much attribute stock is reduced per purchase. Decimal values are also allowed.
 
-**Multi-attribute stock**
-Assign any number or combination of attributes to a single stock item.
-
-**Limit product stock** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
-Display the effective product stock available on the frontend and prevent over-purchasing.
+**Management interface**
+Admin page for advanced management of attribute stock items. Set SKUs, internal notes, product types, low stock threshold, and more.
 
 **Stock reports**
 Keep track of your attribute stock with WooCommerce stock reports.
@@ -52,22 +51,19 @@ Email notifications for low stock and out of stock attributes.
 **Fully-extensible codebase**
 Almost anything that can't already be configured can be added or changed with actions and filters.
 
-**Translation ready**
-Fully compatible with translation files and language packs.
-
 ### 🧩 More Examples
 
-**Example #1:**
+#### Example #1
 
 With attribute-level stock it's possible to track variable stock (different amounts per item). Let's say your shop sells **Tea** by the gram. Simply set your total stock on an attribute **Tea** and add terms such as **25g**, **50g**, **100g**, etc. By setting a *quantity multiplier*, each deducts the respective amount from your total stock. This works the same for lengths, quantities, or combo packs.
 
-**Example #2:**
+#### Example #2
 
 Multiple attributes per stock item can also be managed. Imagine you sold **necklace pendants** with various **chains**. Each chain has a **type** and a **length**. With attribute stock you can accurately track multiple chain inventories shared between each of your pendants and ensure items are not over-purchased.
 
-**Example #3:**
+#### Example #3
 
-Attribute stock can be used in so many more case. For example, event **tickets** can be sold with a limited number of seats, days, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
+Attribute stock can be used in many more cases. For example, event **tickets** can be sold with a limited number of seats, days, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
 
 ### 📖 Documentation
 
@@ -117,6 +113,16 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.6 =
+* WooCommerce 4.3 compatibility.
+* Fixed attribute terms with numeric slugs not being matched.
+* Fixed created date not updating when duplicating attribute stock.
+* Product stock will now also be limited for frontend admin-ajax.php requests (by default).
+* Improved attribute stock admin list sorting.
+* Minified and unminified CSS and JS assets are now used accordingly.
+* Added hooks for add to cart validation.
+* Added filter for modifying frontend stock limits.
 
 = 1.3.5 =
 * WooCommerce 4.2 compatibility.
