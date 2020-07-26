@@ -29,6 +29,7 @@ class StockList extends Action
 		$columns['quantity'] = __('Stock', 'woocommerce-attribute-stock');
 		$columns['notes'] = __('Notes', 'woocommerce-attribute-stock');
 		$columns['created'] = __('Created', 'woocommerce-attribute-stock');
+		$columns['modified'] = __('Modified', 'woocommerce-attribute-stock');
 
 		return $columns;
 	}
@@ -77,6 +78,10 @@ class StockList extends Action
 
 			case 'created':
 				echo '<abbr title="' . $stock->created(false, 'admin-full') . '">' . esc_html($stock->created(false, 'admin-date')) . '</abbr>';
+				break;
+
+			case 'modified':
+				echo '<abbr title="' . $stock->modified(false, 'admin-full') . '">' . esc_html($stock->modified(false, 'admin-date')) . '</abbr>';
 				break;
 		}
 	}

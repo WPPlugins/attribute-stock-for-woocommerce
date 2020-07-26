@@ -21,6 +21,11 @@ defined('ABSPATH') or die;
 				<div class="row-label"><?= esc_html__('Created', 'woocommerce-attribute-stock') ?></div>
 				<div class="row-content"><?= esc_html($stock->created(false, 'admin-full')) ?></div>
 			</div>
+
+			<div class="status-row row-date row-modified">
+				<div class="row-label"><?= esc_html__('Modified', 'woocommerce-attribute-stock') ?></div>
+				<div class="row-content"><?= esc_html($stock->modified(false, 'admin-full')) ?></div>
+			</div>
 		<?php endif; ?>
 
 		<?php do_action('mewz_wcas_stock_status_metabox_body'); ?>

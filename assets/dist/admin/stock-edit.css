@@ -57,7 +57,8 @@
   border-radius: 100em;
   background-color: #fff;
   background-clip: border-box;
-  transition: 0.15s;
+  transition-property: background-color, border-color;
+  transition-duration: 0.15s;
 }
 .mewz-wcas-stock-status-metabox .toggle-switch .switch:before {
   content: '';
@@ -71,7 +72,8 @@
   top: -2px;
   border-radius: 100em;
   background-color: #6c7781;
-  transition: inherit;
+  transition-property: left, background-color;
+  transition-duration: inherit;
 }
 .mewz-wcas-stock-status-metabox .toggle-switch .checkbox:checked ~ .switch {
   background-color: #11a0d2;
@@ -589,11 +591,14 @@
   white-space: nowrap;
   width: 1%;
 }
-.mewz-wcas-stock-status-metabox .row-date .row-label:before {
-  content: '\f145';
-}
 .mewz-wcas-stock-status-metabox .row-date .row-content {
   width: 100%;
+}
+.mewz-wcas-stock-status-metabox .row-created .row-label::before {
+  content: '\f145';
+}
+.mewz-wcas-stock-status-metabox .row-modified .row-label::before {
+  content: '\f469';
 }
 .mewz-wcas-stock-status-metabox .stock-status-foot {
   display: table;

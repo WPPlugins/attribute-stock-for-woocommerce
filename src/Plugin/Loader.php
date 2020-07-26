@@ -14,11 +14,13 @@ class Loader extends Plugin\Loader
 
 	    parent::init();
 
-		$this->load_common_actions();
-
 		add_action('init', [$this, 'register_post_types'], 5);
 
+		// load sitewide actions
+		$this->load_common_actions();
+
 		if ($this->context->admin) {
+			// load admin actions
 			add_action('admin_init', [$this, 'admin_init'], 0);
 			add_action('current_screen', [$this, 'current_screen'], 0);
 			add_action('load-product_page_product_attributes', [$this, 'load_product_attributes'], 0);
@@ -26,9 +28,21 @@ class Loader extends Plugin\Loader
 			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
 		elseif (!MEWZ_WCAS_LITE) {
+			// load frontend actions
 			add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
 			add_action('template_redirect', [$this, 'template_redirect'], 0);
 			add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
+		}
+
+		// limit product stock based on context (defaults to frontend requests only)
+		if (!MEWZ_WCAS_LITE) {
+			if ($this->context->admin || $this->context->cron || $this->context->cli) {
+				// immediately load products limits action since 'parse_request' isn't available in these contexts
+				$this->load_product_limits();
+			} else {
+				// load only after request has been parsed so we can check for frontend Rest API requests
+				add_action('parse_request', [$this, 'load_product_limits'], 0);
+			}
 		}
 	}
 
@@ -75,9 +89,11 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\UpdateOrderStock::class);
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
+	}
 
-		// only limit product stock on the frontend by default
-		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
+	public function load_product_limits()
+	{
+		if (apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
 			$this->action(Actions\Common\ProductLimits::class);
 		}
 	}

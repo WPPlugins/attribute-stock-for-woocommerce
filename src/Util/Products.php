@@ -59,8 +59,10 @@ class Products
 			$excluded = false;
 		}
 
-		if (!$excluded && $product && $product->get_type() === 'variation') {
-			$excluded = self::is_product_excluded($parent ?: $product->get_parent_id());
+		if (!$product) return false;
+
+		if (!$excluded && $product->get_type() === 'variation' && $parent = $parent ?: $product->get_parent_id()) {
+			$excluded = self::is_product_excluded($parent);
 		}
 
 		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product);
@@ -84,23 +86,22 @@ class Products
 		$attributes = [];
 
 		if ($product->get_type() === 'variation') {
-			$parent_id = $product->get_parent_id();
-
-			// temporarily cache parent attributes to avoid excessive `wc_get_product()` calls
-			if (isset(self::$attributes[$parent_id])) {
-				$attributes = self::$attributes[$parent_id];
-			} else {
-				$parent = wc_get_product($parent_id);
-
-				// get non-variation attributes from parent product
-				/** @var \WC_Product_Attribute $attr */
-				foreach ($parent->get_attributes() as $attr) {
-					if ($attr->get_id() && !$attr->get_variation() && $terms = $attr->get_options()) {
-						$attributes[$attr->get_name()] = $terms;
-					}
+			if ($parent_id = $product->get_parent_id()) {
+				// temporarily cache parent attributes to avoid excessive `wc_get_product()` calls
+				if (isset(self::$attributes[$parent_id])) {
+					$attributes = self::$attributes[$parent_id];
 				}
+				elseif ($parent = wc_get_product($parent_id)) {
+					// get non-variation attributes from parent product
+					/** @var \WC_Product_Attribute $attr */
+					foreach ($parent->get_attributes() as $attr) {
+						if ($attr->get_id() && !$attr->get_variation() && $terms = $attr->get_options()) {
+							$attributes[$attr->get_name()] = $terms;
+						}
+					}
 
-				self::$attributes[$parent_id] = $attributes;
+					self::$attributes[$parent_id] = $attributes;
+				}
 			}
 
 			// merge variation attributes

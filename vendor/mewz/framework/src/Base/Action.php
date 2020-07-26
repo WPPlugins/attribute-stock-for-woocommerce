@@ -15,6 +15,10 @@ abstract class Action extends ServiceProxy
 	 */
 	public static function run(Plugin $plugin)
 	{
+		if (isset(self::$instance[static::class])) {
+			return self::$instance[static::class];
+		}
+
 		$action = self::$instance[static::class] = new static($plugin);
 
 		$action->__run();

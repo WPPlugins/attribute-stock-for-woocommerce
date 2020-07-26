@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -113,6 +113,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.3.7 =
+* Fixed incorrect detection of frontend admin-ajax.php requests.
+* Fixed situations where orphaned variations were looking for their parent :(
+* Enabled product stock limiting for frontend REST API requests (by default).
+* Improved handling of 3rd party queries in the attribute stock admin list.
+* Added modified date to attribute stock list and edit screen.
 
 = 1.3.6 =
 * WooCommerce 4.3 compatibility.
