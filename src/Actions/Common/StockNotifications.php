@@ -15,7 +15,10 @@ class StockNotifications extends Action
 
 	public function trigger_stock_notification(AttributeStock $stock, $prev_quantity)
 	{
-		$stock->set_context('view');
+		if ($stock->context() !== 'view') {
+			// get a new stock instance with 'view' context
+			$stock = AttributeStock::instance($stock);
+		}
 
 		$quantity = $stock->quantity();
 		$low_stock = $stock->low_stock();
@@ -34,8 +37,6 @@ class StockNotifications extends Action
 				}
 			}
 		}
-
-		$stock->reset_context();
 	}
 
 	public function send_no_stock_email(AttributeStock $stock)

@@ -4,7 +4,7 @@ namespace Mewz\WCAS\Actions\Admin\Attributes;
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class AttributeTermList extends Action
 {
@@ -52,7 +52,7 @@ class AttributeTermList extends Action
 
 		$attribute_id = Attributes::get_attribute_id($this->context->taxonomy);
 
-		$stock_ids = MatchSets::query_stock($attribute_id, $term_id, 'view', 'id');
+		$stock_ids = Matches::query_stock($attribute_id, $term_id, 'view', 'id');
 		$stock_count = count($stock_ids);
 
 		if ($stock_count === 1) {
@@ -60,12 +60,12 @@ class AttributeTermList extends Action
 
 			$edit_url = $stock->edit_url(['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])]);
 			$title = in_array($attribute_id, $stock->meta('attribute_level', false)) ? __('Edit attribute-level stock', 'woocommerce-attribute-stock') : __('Edit stock', 'woocommerce-attribute-stock');
-			$quantity = MatchSets::get_term_display_quantity($stock, $attribute_id, $term_id);
+			$quantity = Matches::get_term_display_quantity($stock, $attribute_id, $term_id);
 
 			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr($title) . '">' . $quantity . '</a>';
 		}
 		elseif ($stock_count > 1) {
-			$qty_range = MatchSets::get_quantity_range($stock_ids, $attribute_id, $term_id);
+			$qty_range = Matches::get_quantity_range($stock_ids, $attribute_id, $term_id);
 			$url = admin_url('edit.php?post_type=mewz_attribute_stock&attribute=' . $attribute_id . '&term=' . $term_id);
 
 			$output = '<a href="' . esc_url($url) . '" class="mewz-wcas-stock-link mewz-wcas-stock-range" title="' . esc_attr__('List stock items', 'woocommerce-attribute-stock') . '">' . $qty_range . '</a>';

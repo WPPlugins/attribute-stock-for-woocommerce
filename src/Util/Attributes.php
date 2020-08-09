@@ -97,12 +97,11 @@ class Attributes
 
 		foreach ($attribute_data as $attribute => $terms) {
 			$attribute_id = self::get_attribute_id($attribute);
+			$taxonomy = null;
 
 			foreach ((array)$terms as $term) {
-				if (!$term) {
-					$term_id = 0;
-				} elseif (is_string($term)) {
-					if (!isset($taxonomy)) {
+				if (is_string($term)) {
+					if ($taxonomy === null) {
 						$taxonomy = self::get_attribute_name($attribute_id, true);
 					}
 
@@ -116,8 +115,6 @@ class Attributes
 			}
 
 			sort($sets[$attribute_id]);
-
-			$taxonomy = null;
 		}
 
 		ksort($sets);

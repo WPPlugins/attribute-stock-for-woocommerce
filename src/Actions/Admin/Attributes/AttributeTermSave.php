@@ -4,7 +4,7 @@ namespace Mewz\WCAS\Actions\Admin\Attributes;
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class AttributeTermSave extends Action
 {
@@ -74,9 +74,9 @@ class AttributeTermSave extends Action
 						$this->cache->invalidate('attribute_level');
 					}
 
-					MatchSets::add_set($stock->id(), $attribute_id);
+					Matches::add_set($stock->id(), $attribute_id);
 				} else {
-					MatchSets::add_set($stock->id(), $attribute_id, $term_id);
+					Matches::add_set($stock->id(), $attribute_id, $term_id);
 				}
 			}
 		} elseif (!$new) {

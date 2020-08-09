@@ -1,7 +1,7 @@
 <?php
 namespace Mewz\WCAS\Actions\Admin\Attributes;
 
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class AttributeEdit extends AttributeTermEdit
 {
@@ -18,7 +18,7 @@ class AttributeEdit extends AttributeTermEdit
 
 	public function display_edit_attribute_fields()
 	{
-		$stocks = MatchSets::query_stock($_GET['edit'], null, 'edit');
+		$stocks = Matches::query_stock($_GET['edit'], null, 'edit');
 
 		$this->display_edit_fields($stocks, [
 			'term' => null,

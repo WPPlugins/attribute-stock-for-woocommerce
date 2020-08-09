@@ -12,7 +12,7 @@ abstract class PostModel extends Model
 	/** @var \WP_Post The post object */
 	protected $post;
 
-	/** @var static[] PostModel instances */
+	/** @var static[][] PostModel instances by context */
 	protected static $instance = [];
 
 	/** @var array Post object property mappings */
@@ -42,7 +42,7 @@ abstract class PostModel extends Model
 	];
 
 	/**
-	 * @param int|\WP_Post $id The post ID or WP_Post object
+	 * @param int|static|\WP_Post $id The post ID or WP_Post object
 	 * @param string $context Context for accessing data ('view' = filtered values, 'edit' = raw values, 'object' = raw values + no load)
 	 */
 	public function __construct($id = null, $context = 'view')
@@ -62,26 +62,29 @@ abstract class PostModel extends Model
 	/**
 	 * @inheritDoc
 	 *
-	 * @param int|\WP_Post $id The post ID or WP_Post object
+	 * @param int|static|\WP_Post $id The post ID, model object, or WP_Post object
 	 * @param string $context Context for accessing the object
 	 *                        ('view' = filtered values, 'edit' = raw values, 'object' should not be used here)
 	 */
 	public static function instance($id = null, $context = 'view')
 	{
-		if (!$id) {
+		if ($id instanceof \WP_Post) {
+			$post_id = $id->ID;
+		} elseif ($id instanceof static) {
+			$post_id = $id->id;
+		} else {
+			$post_id = $id;
+		}
+
+		if (!$post_id) {
 			return new static(null, $context);
 		}
 
-		$post_id = $id instanceof \WP_Post ? $id->ID : $id;
-
-		if (!isset(self::$instance[$post_id])) {
-			return self::$instance[$post_id] = new static($id, $context);
+		if (isset(self::$instance[$context][$post_id])) {
+			return self::$instance[$context][$post_id];
 		}
 
-		$instance = self::$instance[$post_id];
-		$instance->context = $context;
-
-		return $instance;
+		return self::$instance[$context][$post_id] = new static($id, $context);
 	}
 
 	public static function get_post_prop($prop)
@@ -110,21 +113,25 @@ abstract class PostModel extends Model
 	}
 
 	/**
-	 * @param int|\WP_Post $post The post ID or WP_Post object
+	 * @param int|static|\WP_Post $post The post ID or WP_Post object
 	 * @param bool $load_post Load post data if $post is an ID
 	 * @param bool $load_meta Load meta prop data along with the post data
 	 *
-	 * @return int|null The post ID on success, null on failure
+	 * @return int|null The post ID on success, null on invalid post object
 	 */
 	protected function load_data($post, $load_post = true, $load_meta = true)
 	{
-		if (!$post instanceof \WP_Post) {
+		if (!is_object($post)) {
 			if ($load_post) {
 				$post = \WP_Post::get_instance($post);
 			} else {
 				$this->id = (int)$post;
 				return null;
 			}
+		}
+
+		if ($post instanceof static) {
+			$post = $post->get_post();
 		}
 
 		if (!$post || $post->post_type !== static::POST_TYPE) {
@@ -180,14 +187,6 @@ abstract class PostModel extends Model
 	public function get_post()
 	{
 		return $this->post;
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function exists()
-	{
-		return $this->id > 0 && $this->post !== null;
 	}
 
 	/**
@@ -565,37 +564,21 @@ abstract class PostModel extends Model
 	/**
 	 * @see get_edit_post_link()
 	 *
-	 * @param array $add_query_args
+	 * @param array $params
 	 *
 	 * @return string|null
 	 */
-	public function edit_url($add_query_args = [])
+	public function edit_url($params = [])
 	{
 		$url = get_edit_post_link($this->post ?: $this->id, 'raw');
 
-		if ($add_query_args) {
-			$url = add_query_arg($add_query_args, $url);
+		if ($params) {
+			foreach ($params as &$value) {
+				$value = urlencode($value);
+			}
+
+			$url = add_query_arg($params, $url);
 		}
-
-		return $url;
-	}
-
-	/**
-	 * @param string $action
-	 * @param string|false $cap
-	 *
-	 * @return string|false
-	 */
-	public function action_url($action, $cap = 'edit_post')
-	{
-		$post_type_object = get_post_type_object(static::POST_TYPE);
-
-		if (!$post_type_object || !$post_type_object->_edit_link || ($cap && !current_user_can($cap, $this->id))) {
-			return false;
-		}
-
-		$url = admin_url(sprintf($post_type_object->_edit_link . '&action=' . $action, $this->id));
-		$url = add_query_arg('_wpnonce', wp_create_nonce($action . '|' . static::POST_TYPE . '|' . $this->id), $url);
 
 		return $url;
 	}
@@ -1021,9 +1004,9 @@ abstract class PostModel extends Model
 	/**
 	 * @param array $args
 	 * @param string $context 'view' or 'edit'
-	 * @param string $return 'object' or 'id'
+	 * @param string $return 'object', 'id' or 'query'
 	 *
-	 * @return static[]|int[]
+	 * @return static[]|int[]|\WP_Query
 	 */
 	public static function query(array $args = [], $context = 'view', $return = 'object')
 	{
@@ -1032,6 +1015,7 @@ abstract class PostModel extends Model
 			'post_status' => $context === 'view' ? 'publish' : ['publish', 'draft'],
 			'posts_per_page' => -1,
 			'no_found_rows' => true,
+			'ignore_sticky_posts' => true,
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,
 		];
@@ -1041,10 +1025,17 @@ abstract class PostModel extends Model
 		}
 
 		if ($args) {
-			$query_args = array_merge($query_args, $args);
+			foreach ($args as $key => $value) {
+				$query_args[$key] = $value;
+			}
 		}
 
 		$query = new \WP_Query($query_args);
+
+		if ($return === 'query') {
+			return $query;
+		}
+
 		if (!$query->posts) return [];
 
 		if (isset($query_args['fields'])) {
@@ -1067,7 +1058,7 @@ abstract class PostModel extends Model
 	 *
 	 * @return static|int
 	 */
-	public static function find(array $args = [], $context = null, $return = 'object')
+	public static function find(array $args = [], $context = 'view', $return = 'object')
 	{
 		$args['posts_per_page'] = 1;
 		$results = static::query($args, $context, $return);

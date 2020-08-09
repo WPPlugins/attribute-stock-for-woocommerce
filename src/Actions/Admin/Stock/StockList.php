@@ -3,6 +3,9 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
+use Mewz\WCAS\Util\Attributes;
+use Mewz\WCAS\Util\Matches;
+use Mewz\WCAS\Util\Products;
 
 class StockList extends Action
 {
@@ -18,6 +21,16 @@ class StockList extends Action
 	public function __scripts()
 	{
 		$this->scripts->enqueue_bundle('@admin/stock-list');
+
+		add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts'], 100);
+	}
+
+	public function enqueue_scripts()
+	{
+		$this->scripts->export_js('@admin/stock-list', 'mewz_wcas_stock_list_data', [
+			'rest_url' => rest_url('mewz/wcas'),
+			'rest_nonce' => wp_create_nonce('wp_rest'),
+		]);
 	}
 
 	public function columns($columns)
@@ -28,6 +41,8 @@ class StockList extends Action
 		$columns['sku'] = __('SKU', 'woocommerce-attribute-stock');
 		$columns['quantity'] = __('Stock', 'woocommerce-attribute-stock');
 		$columns['notes'] = __('Notes', 'woocommerce-attribute-stock');
+		$columns['attributes'] = __('Attributes', 'woocommerce-attribute-stock');
+		$columns['filters'] = __('Filters', 'woocommerce-attribute-stock');
 		$columns['created'] = __('Created', 'woocommerce-attribute-stock');
 		$columns['modified'] = __('Modified', 'woocommerce-attribute-stock');
 
@@ -69,11 +84,19 @@ class StockList extends Action
 				break;
 
 			case 'quantity':
-				$this->render_row_quantity($stock);
+				$this->output_quantity_column($stock);
 				break;
 
 			case 'notes':
 				echo esc_html($stock->notes());
+				break;
+
+			case 'attributes':
+				$this->output_attributes_column($stock);
+				break;
+
+			case 'filters':
+				$this->output_filters_column($stock);
 				break;
 
 			case 'created':
@@ -86,22 +109,195 @@ class StockList extends Action
 		}
 	}
 
-	public function render_row_quantity(AttributeStock $stock)
+	public function output_quantity_column(AttributeStock $stock)
 	{
-		$quantity = $stock->quantity();
-		$low_stock = $quantity <= $stock->low_stock() ? ' low-stock' : '';
+		echo $stock->formatted_quantity();
 
-		echo '<span class="stock-quantity' . $low_stock . '">';
+		echo '<button type="button" class="action-button action-inline-edit inline-edit-quantity" data-stock-id="' . $stock->id() . '" data-value="' . $stock->quantity() . '" title="' . esc_attr__('Edit Stock', 'woocommerce-attribute-stock') . '"></button>';
+	}
 
-		$parts = explode('.', $quantity, 2);
+	public function output_attributes_column(AttributeStock $stock)
+	{
+		$match_sets = Matches::get_sets($stock->id());
+		if (!$match_sets) return;
 
-		echo '<span class="quantity-int">' . number_format($parts[0]) . '</span>';
+		$attributes = [];
+		$terms = [];
+		$all_term_ids = [];
 
-		if (isset($parts[1])) {
-			echo '<span class="quantity-dec">.' . $parts[1] . '</span>';
+		foreach ($match_sets as $set) {
+		    foreach ($set['rows'] as $row) {
+		    	$attr_id = $row['attribute'];
+		    	$term_id = $row['term'];
+
+		    	if (!isset($attributes[$attr_id])) {
+				    $attributes[$attr_id] = '';
+		    	}
+
+			    if (!isset($terms[$attr_id][$term_id])) {
+				    $terms[$attr_id][$term_id] = '';
+			    }
+
+			    if ($term_id > 0) {
+				    $all_term_ids[] = $term_id;
+			    }
+		    }
 		}
 
-		echo '</span>';
+		if (!$attributes) return;
+
+		$attribute_list = Attributes::get_attributes();
+
+		foreach ($attributes as $attr_id => $attr_label) {
+			if (isset($attribute_list[$attr_id])) {
+				$attributes[$attr_id] = $attribute_list[$attr_id]['label'];
+			} else {
+				unset($attributes[$attr_id]);
+			}
+		}
+
+		if (!$attributes) return;
+
+		asort($attributes);
+
+		$taxonomies = [];
+
+		foreach ($attributes as $attr_id => $attr_label) {
+			$taxonomies[] = 'pa_' . $attribute_list[$attr_id]['name'];
+		}
+
+		$all_term_labels = $all_term_ids ? get_terms([
+			'include' => $all_term_ids,
+			'taxonomy' => $taxonomies,
+			'fields' => 'id=>name',
+			'orderby' => 'none',
+			'hide_empty' => false,
+			'update_term_meta_cache' => false,
+		]) : [];
+
+		$tags = [];
+
+		foreach ($attributes as $attr_id => $attr_label) {
+			$term_labels = [];
+
+			foreach ($terms[$attr_id] as $term_id => $_) {
+				if ($term_id === 0) {
+					$term_labels[$term_id] = __('Any', 'woocommerce-attribute-stock');
+				} elseif (isset($all_term_labels[$term_id])) {
+					$term_labels[$term_id] = $all_term_labels[$term_id];
+				}
+			}
+
+			if (count($term_labels) > 1 || key($term_labels) === 0) {
+				$url = 'edit-tags.php?taxonomy=pa_' . $attribute_list[$attr_id]['name'] . '&amp;post_type=product';
+			} else {
+				$url = 'term.php?taxonomy=pa_' . $attribute_list[$attr_id]['name'] . '&amp;tag_ID=' . key($term_labels) . '&amp;post_type=product&amp;wp_http_referer=%2Fwp-admin%2Fedit-tags.php%3Ftaxonomy%3Dpa_' . $attribute_list[$attr_id]['name'] . '%26post_type%3Dproduct';
+			}
+
+			$tag = '<a href="' . $url . '" class="mewz-wcas-label mewz-wcas-label-attribute">';
+
+			if ($term_labels) {
+				$tag .= '<span class="attribute">' . esc_html($attr_label) . ':</span>';
+				$tag .= ' <span class="terms">' . implode(', ', $term_labels) . '</span>';
+			} else {
+				$tag .= '<span class="attribute">' . esc_html($attr_label) . '</span>';
+			}
+
+			$tags[] = $tag . '</a>';
+		}
+
+		echo implode(' ', $tags);
+	}
+
+	public function output_filters_column(AttributeStock $stock)
+	{
+		$labels = [
+			$this->build_product_filter_label($stock->products()),
+			$this->build_product_filter_label($stock->exclude_products(), 'exclude'),
+			$this->build_category_filter_label($stock->categories()),
+			$this->build_category_filter_label($stock->exclude_categories(), 'exclude'),
+			$this->build_product_types_filter_label($stock->product_types()),
+		];
+
+		echo implode(' ', array_filter($labels));
+	}
+
+	public function build_category_filter_label($category_ids, $class = '')
+	{
+		$count = count($category_ids);
+		if ($count === 0) return false;
+
+		$label = '';
+		$url = '';
+
+		foreach ($category_ids as $category_id) {
+			$category_label = Products::get_category_tree_label($category_id, ' > ', true);
+			$count--;
+
+			if ($category_label && !is_wp_error($category_label)) {
+				$label .= $category_label;
+				$url = 'term.php?taxonomy=product_cat&tag_ID=' . $category_id . '&post_type=product';
+				break;
+			}
+		}
+
+		if ($count) {
+			$label .= ', <span class="more">+' . $count . '</span>';
+		}
+
+		if (!$label) return false;
+
+		if (!$url) {
+			$url = 'edit-tags.php?taxonomy=product_cat&post_type=product';
+		}
+
+		return '<a href="' . $url . '" class="mewz-wcas-label mewz-wcas-label-categories' . ($class ? " $class" : '') . '">' . $label . '</a>';
+	}
+
+	public function build_product_filter_label($product_ids, $class = '')
+	{
+		$count = count($product_ids);
+		if ($count === 0) return false;
+
+		$label = '';
+		$url = '';
+
+		foreach ($product_ids as $product_id) {
+			$product = wc_get_product($product_id);
+			$count--;
+
+			if ($product) {
+				$label .= Products::get_formatted_product_name($product);
+				$url = get_edit_post_link($product->get_parent_id() ?: $product->get_id());
+				break;
+			}
+		}
+
+		if ($count) {
+			$label .= ', <span class="more">+' . $count . '</span>';
+		}
+
+		if (!$label) return false;
+
+		if (!$url) {
+			$url = 'edit.php?post_type=product';
+		}
+
+		return '<a href="' . $url . '" class="mewz-wcas-label mewz-wcas-label-products' . ($class ? " $class" : '') . '">' . $label . '</a>';
+	}
+
+	public function build_product_types_filter_label($product_types)
+	{
+		if (!$product_types) return false;
+
+		$product_types = array_intersect_key(Products::get_product_types(), array_flip($product_types));
+
+		if (!$product_types) return false;
+
+		$label = implode(', ', $product_types);
+		$url = 'edit.php?post_type=product&product_type=' . implode(',', array_keys($product_types));
+
+		return '<a href="' . $url . '" class="mewz-wcas-label mewz-wcas-label-product-types">' . $label . '</a>';
 	}
 
 	public function display_post_states($post_states, $post)

@@ -2,19 +2,70 @@
 namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Util\Admin;
 use Mewz\WCAS\Models\AttributeStock;
 
 class StockActions extends Action
 {
+	protected $notices = [];
 	protected $row_actions;
+
+	public function __run()
+	{
+		// gather all notices to show before the $_GET vars are unset by WP
+	    $this->prepare_notices();
+	}
 
 	public function __hooks()
 	{
+		// show action notices on list screen
+		add_action('admin_notices', [$this, 'admin_notices']);
+		add_filter('removable_query_args', [$this, 'removable_query_args']);
+
+		// add header action buttons
+		add_action('admin_print_footer_scripts', [$this, 'export_js_header_actions'], 0);
+
+		// replace default row actions with our own
 		add_filter('post_row_actions', [$this, 'post_row_actions'], 10, 2);
 		add_action('mewz_wcas_stock_row_actions_output', [$this, 'stock_row_actions_output']);
 
 		// custom actions
-		add_action('post_action_duplicate', [$this, 'action_duplicate']);
+		add_action('post_action_mewz_wcas_duplicate', [$this, 'action_duplicate']);
+	}
+
+	public function prepare_notices()
+	{
+		foreach (['success', 'error', 'warning', 'info'] as $type) {
+			if (!empty($_GET[$type])) {
+				$this->notices[$type] = stripslashes($_GET[$type]);
+			}
+		}
+	}
+
+	public function admin_notices()
+	{
+		foreach ($this->notices as $type => $message) {
+			Admin::display_notice($type, $message);
+		}
+	}
+
+	public function removable_query_args($query_args)
+	{
+		$query_args[] = 'success';
+		$query_args[] = 'warning';
+		$query_args[] = 'info';
+		$query_args[] = 'back';
+
+		return $query_args;
+	}
+
+	public function export_js_header_actions()
+	{
+		if ($this->context->screen_id === 'edit-mewz_attribute_stock') {
+			$this->scripts->export_js('@admin/stock-list', 'mewz_wcas_header_actions', [
+				'html' => trim($this->view->render('admin/stock/header-actions', [], true)),
+			]);
+		}
 	}
 
 	public function post_row_actions($actions, $post)
@@ -36,7 +87,7 @@ class StockActions extends Action
 
 		if (!$stock->trashed()) {
 			$actions['duplicate'] = [
-				'url' => $stock->action_url('duplicate'),
+				'url' => $this->get_action_url($stock->id(), 'duplicate'),
 				'title' => __('Duplicate', 'woocommerce-attribute-stock'),
 			];
 		}
@@ -55,13 +106,6 @@ class StockActions extends Action
 			];
 		}
 
-		if (isset($this->row_actions['delete'])) {
-			$actions['delete'] = [
-				'url' => get_delete_post_link($stock->id(), '', true),
-				'title' => __('Delete Permanently'),
-			];
-		}
-
 		$actions = apply_filters('mewz_wcas_stock_list_actions', $actions, $stock, $this->row_actions);
 
 		if ($actions) {
@@ -77,35 +121,39 @@ class StockActions extends Action
 		}
 	}
 
-	public function validate_action($action, $post_id, $cap = 'edit_post')
-	{
-		global $post, $post_type_object;
-
-		if (!$post_type_object) {
-			wp_die(__('Invalid post type.'));
-		}
-
-		check_admin_referer("$action|$post_type_object->name|$post_id");
-
-		if (!$post) {
-			wp_die(sprintf(__('Sorry, this attribute stock item does not exist. Perhaps it was deleted?', 'woocommerce-attribute-stock'), $action));
-		}
-
-		if (!current_user_can($cap, $post_id)) {
-			wp_die(__('Sorry, you are not allowed to do that.', 'woocommerce-attribute-stock'));
-		}
-	}
-
 	public function action_duplicate($post_id)
 	{
 		$this->validate_action('duplicate', $post_id);
 
 		$stock = AttributeStock::instance($post_id, 'edit');
-		$stock_copy = $stock->duplicate();
+		$copy = $stock->duplicate();
 
-		$message = sprintf(__('%s has been duplicated.', 'woocommerce-attribute-stock'), $stock->title());
+		$message = sprintf(__('Attribute stock "%s" has been duplicated.', 'woocommerce-attribute-stock'), $stock->title());
 
-		wp_redirect(add_query_arg('success', $message, $stock_copy->edit_url()));
-		die;
+		Admin::redirect($copy->edit_url(), ['success' => $message]);
+	}
+
+	public function get_action_url($stock_id, $action, $cap = 'edit_product')
+	{
+		$post_type_object = get_post_type_object(AttributeStock::POST_TYPE);
+
+		if (!$post_type_object || !$post_type_object->_edit_link || ($cap && !current_user_can($cap, $stock_id))) {
+			return false;
+		}
+
+		$action = MEWZ_WCAS_PREFIX . '_' . $action;
+		$nonce = wp_create_nonce($action . '_' . $stock_id);
+		$params = ['action' => $action, '_wpnonce' => $nonce];
+
+		return add_query_arg($params, sprintf($post_type_object->_edit_link, $stock_id));
+	}
+
+	public function validate_action($action, $post_id, $cap = 'edit_product')
+	{
+		check_admin_referer(MEWZ_WCAS_PREFIX . '_' . $action . '_' . $post_id);
+
+		if (!current_user_can($cap, $post_id)) {
+			wp_die(__('Sorry, you are not allowed to do that.', 'woocommerce-attribute-stock'));
+		}
 	}
 }

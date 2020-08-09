@@ -4,13 +4,13 @@ defined('ABSPATH') or die;
 /** @var Mewz\WCAS\Models\AttributeStock $stock */
 ?>
 
-<div class="mewz-wcas-stock-status-metabox submitbox">
-	<section class="stock-status-body">
+<div class="mewz-wcas-status-metabox submitbox">
+	<section class="status-metabox-body">
 		<div class="status-row row-enabled">
 			<label class="row-label"  for="mewz_wcas_enabled"><?= esc_html__('Enabled', 'woocommerce-attribute-stock') ?></label>
 			<div class="row-content">
 				<label class="toggle-switch">
-					<input type="checkbox" name="mewz_wcas[enabled]" id="mewz_wcas_enabled" class="checkbox" value="1" <?php checked(!$stock->exists() || $stock->enabled()) ?>>
+					<input type="checkbox" name="mewz_wcas[enabled]" id="mewz_wcas_enabled" class="checkbox" value="1" <?php checked($stock->is_new() || $stock->enabled()) ?>>
 					<span class="switch"></span>
 				</label>
 			</div>
@@ -30,7 +30,7 @@ defined('ABSPATH') or die;
 
 		<?php do_action('mewz_wcas_stock_status_metabox_body'); ?>
 	</section>
-	<section class="stock-status-foot">
+	<section class="status-metabox-foot">
 		<div class="foot-left">
 			<a class="submitdelete deletion" href="<?= esc_url(get_delete_post_link($stock->id())) ?>"><?= esc_html__('Move to Trash') ?></a>
 		</div>

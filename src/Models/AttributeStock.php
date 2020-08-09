@@ -2,23 +2,28 @@
 namespace Mewz\WCAS\Models;
 
 use Mewz\Framework\Base\PostModel;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class AttributeStock extends PostModel
 {
 	const MODEL_TYPE = 'attribute_stock';
 	const POST_TYPE = 'mewz_attribute_stock';
 
-	protected $data = [
-		'quantity' => null,
-		'product_types' => [],
-		'low_stock' => null,
-		'limit_products' => true,
-	];
-
 	protected static $alias_props = [
 		'sku' => 'excerpt',
 		'notes' => 'content',
+	];
+
+	protected $data = [
+		'quantity' => null,
+		'low_stock' => null,
+		'limit_products' => true,
+		'match_all' => false,
+		'products' => [],
+		'exclude_products' => [],
+		'categories' => [],
+		'exclude_categories' => [],
+		'product_types' => [],
 	];
 
 	/**
@@ -92,23 +97,9 @@ class AttributeStock extends PostModel
 	 *
 	 * @return float New quantity
 	 */
-	public function increase_quantity($amount = 1)
+	public function adjust_quantity($amount)
 	{
 		$quantity = (float)$this->get('quantity') + (float)$amount;
-
-		$this->set('quantity', $quantity);
-
-		return $quantity;
-	}
-
-	/**
-	 * @param int|float $amount
-	 *
-	 * @return float New quantity
-	 */
-	public function decrease_quantity($amount = 1)
-	{
-		$quantity = (float)$this->get('quantity') - (float)$amount;
 
 		$this->set('quantity', $quantity);
 
@@ -129,37 +120,6 @@ class AttributeStock extends PostModel
 	public function set_notes($value)
 	{
 		$this->set('notes', trim($value));
-	}
-
-	/**
-	 * @return array
-	 */
-	public function product_types()
-	{
-		$value = $this->get('product_types');
-
-		return $value ? (array)$value : [];
-	}
-
-	/**
-	 * @param string $type Product type
-	 *
-	 * @return bool
-	 */
-	public function has_product_type($type)
-	{
-		$types = $this->product_types();
-		$has_type = !$types || in_array($type === 'variation' ? 'variable' : $type, $types);
-
-		return apply_filters(self::hook_name('has_product_type'), $has_type, $type, $types, $this);
-	}
-
-	/**
-	 * @param array $value
-	 */
-	public function set_product_types($value)
-	{
-		$this->set('product_types', $value);
 	}
 
 	/**
@@ -213,6 +173,112 @@ class AttributeStock extends PostModel
 	}
 
 	/**
+	 * @return bool
+	 */
+	public function match_all()
+	{
+		return (bool)$this->get('match_all');
+	}
+
+	/**
+	 * @param bool
+	 */
+	public function set_match_all($value)
+	{
+		$this->set('match_all', (bool)$value);
+	}
+
+	/**
+	 * @return array A list of product IDs
+	 */
+	public function products()
+	{
+		$value = $this->get('products');
+
+		return $value ? (array)$value : [];
+	}
+
+	/**
+	 * @param array $value A list of product IDs
+	 */
+	public function set_products($value)
+	{
+		$this->set('products', array_map('intval', $value));
+	}
+
+	/**
+	 * @return array A list of product IDs
+	 */
+	public function exclude_products()
+	{
+		$value = $this->get('exclude_products');
+
+		return $value ? (array)$value : [];
+	}
+
+	/**
+	 * @param array $value A list of product IDs
+	 */
+	public function set_exclude_products($value)
+	{
+		$this->set('exclude_products', array_map('intval', $value));
+	}
+
+	/**
+	 * @return array A list of product category IDs
+	 */
+	public function categories()
+	{
+		$value = $this->get('categories');
+
+		return $value ? (array)$value : [];
+	}
+
+	/**
+	 * @param array $value A list of product category IDs
+	 */
+	public function set_categories($value)
+	{
+		$this->set('categories', array_map('intval', $value));
+	}
+
+	/**
+	 * @return array A list of product category IDs
+	 */
+	public function exclude_categories()
+	{
+		$value = $this->get('exclude_categories');
+
+		return $value ? (array)$value : [];
+	}
+
+	/**
+	 * @param array $value A list of product category IDs
+	 */
+	public function set_exclude_categories($value)
+	{
+		$this->set('exclude_categories', array_map('intval', $value));
+	}
+
+	/**
+	 * @return array
+	 */
+	public function product_types()
+	{
+		$value = $this->get('product_types');
+
+		return $value ? (array)$value : [];
+	}
+
+	/**
+	 * @param array $value
+	 */
+	public function set_product_types($value)
+	{
+		$this->set('product_types', $value);
+	}
+
+	/**
 	 * @inheritDoc
 	 */
 	public function duplicate($data = [], $context = 'view')
@@ -220,8 +286,8 @@ class AttributeStock extends PostModel
 		$copy = parent::duplicate($data, $context);
 
 		if ($copy) {
-			$match_sets = MatchSets::get_sets($this->id, 'edit');
-			MatchSets::save_sets($copy->id, $match_sets);
+			$match_sets = Matches::get_sets($this->id, 'edit');
+			Matches::save_sets($copy->id(), $match_sets);
 
 			foreach ($this->meta('attribute_level', false) as $attribute_id) {
 				$copy->add_meta('attribute_level', $attribute_id);
@@ -231,5 +297,29 @@ class AttributeStock extends PostModel
 		do_action(static::hook_name('duplicated_attributes'), $copy, $this, $data);
 
 		return $copy;
+	}
+
+	public function formatted_quantity()
+	{
+		$quantity = $this->quantity();
+		$parts = explode('.', $quantity, 2);
+
+		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';
+
+		if (isset($parts[1])) {
+			$html .= '<span class="qty-dec">.' . $parts[1] . '</span>';
+		}
+
+		$html = apply_filters(static::hook_name('formatted_quantity'), $html, $this);
+
+		$classes = [];
+
+		if ($quantity <= $this->low_stock()) {
+			$classes[] = 'low-stock';
+		}
+
+		$classes = apply_filters(static::hook_name('formatted_quantity_classes'), $classes, $this);
+
+		return '<span class="stock-quantity' . ($classes ? ' ' . implode(' ', $classes) : '') . '">' . $html . '</span>';
 	}
 }

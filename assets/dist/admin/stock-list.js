@@ -1,57 +1,184 @@
 /******/ (function() { // webpackBootstrap
 /******/ 	/************************************************************************/
 !function() {
-function _createForOfIteratorHelper(o, allowArrayLike) { var it; if (typeof Symbol === "undefined" || o[Symbol.iterator] == null) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = o[Symbol.iterator](); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }
+"use strict";
 
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
-
+// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
 var $ = jQuery;
-var attr_options = window.mewz_wcas_attribute_options || {};
-var s = {
-  init: function init() {
-    s.$attrFilter = $('#filter_attribute');
-    s.$termFilter = $('#filter_term');
-    s.hooks();
-  },
-  hooks: function hooks() {
-    s.$attrFilter.on('change', s.populateTermOptions);
-  },
-  populateTermOptions: function populateTermOptions() {
-    var attrId = parseInt(s.$attrFilter.val());
-    s.$termFilter.find('option:not([value=""])').remove();
-    s.$termFilter.append(s.getTermOptions(attrId));
-    s.$termFilter.val('');
-  },
-  getTermOptions: function getTermOptions(attributeId) {
-    var options = [];
+var headerActions = window.mewz_wcas_header_actions || {};
+var $importFileInput;
+function load() {
+  var $actions = $(headerActions.html);
+  $actions.insertAfter('.wrap > .page-title-action');
+  $('#mewz-wcas-import-button').on('click', handleImportAction);
+}
 
-    if (!attr_options.hasOwnProperty(attributeId)) {
+function handleImportAction() {
+  var $button = $(this);
+
+  if (!$importFileInput) {
+    var $form = $("<form action=\"".concat($button.data('action'), "\" method=\"post\" enctype=\"multipart/form-data\" style=\"display: none;\"></form>"));
+    $importFileInput = $('<input type="file" name="import_file" />');
+    $importFileInput.on('change', function () {
+      return $form.submit();
+    });
+    $('body').append($form.append($importFileInput));
+  }
+
+  $importFileInput[0].click();
+}
+// CONCATENATED MODULE: ./admin/stock-list/modules/filters.js
+var filters_$ = jQuery;
+var attrData = window.mewz_wcas_attribute_options || {};
+var $attrFilter, $termFilter;
+function filters_load() {
+  $attrFilter = filters_$('#filter_attribute');
+  $termFilter = filters_$('#filter_term');
+  $attrFilter.on('change', populateTermOptions);
+}
+
+function populateTermOptions() {
+  var attrId = +$attrFilter.val();
+  $termFilter.find('option:not([value=""])').remove();
+  $termFilter.append(getTermOptions(attrId));
+  $termFilter.val('');
+}
+
+function getTermOptions(attributeId) {
+  if (!attrData.hasOwnProperty(attributeId)) {
+    return [];
+  }
+
+  var options = [];
+  var terms = attrData[attributeId].terms;
+
+  for (var i = 0; i < terms.length; i++) {
+    options.push(filters_$('<option/>', {
+      value: terms[i][0],
+      text: terms[i][1]
+    }));
+  }
+
+  return options;
+}
+// CONCATENATED MODULE: ./admin/stock-list/modules/inline-edit.js
+var inline_edit_$ = jQuery;
+var _window$mewz_wcas_sto = window.mewz_wcas_stock_list_data,
+    rest_url = _window$mewz_wcas_sto.rest_url,
+    rest_nonce = _window$mewz_wcas_sto.rest_nonce;
+var qtyInputPlaceholder = 0 .toLocaleString(undefined, {
+  minimumFractionDigits: 2
+});
+var localeStringParams = {
+  maximumSignificantDigits: 20,
+  maximumFractionDigits: 20
+};
+var $table;
+function inline_edit_load() {
+  $table = inline_edit_$('#the-list');
+  $table.on('click', '.inline-edit-quantity', inlineEditQuantity);
+}
+
+function inlineEditQuantity(e) {
+  var $button = inline_edit_$(this);
+  var $td = $button.closest('td');
+  var currentQty = +$button.data('value');
+  var $input = makeInput('number', currentQty);
+  $td.append($input);
+  $input.select();
+  $td.addClass('inline-editing');
+  $input.on('blur', handleUpdateStock);
+  $input.on('keydown', function (e) {
+    if (e.key === 'Escape') {
+      $input.remove();
+      $td.removeClass('inline-editing');
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      $input.off('blur', handleUpdateStock);
+      handleUpdateStock();
+    } else if (e.key === 'Tab') {
+      if (e.shiftKey) {
+        var $prevEditButton = $td.parent('tr').prev('tr').find('.inline-edit-quantity');
+
+        if ($prevEditButton.length) {
+          e.preventDefault();
+          $prevEditButton.click();
+        }
+      } else {
+        var $nextEditButton = $td.parent('tr').next('tr').find('.inline-edit-quantity');
+
+        if ($nextEditButton.length) {
+          e.preventDefault();
+          $nextEditButton.click();
+        }
+      }
+    }
+  });
+  var $stockQuantity, origStockQtyHtml;
+
+  function handleUpdateStock() {
+    var newQty = +$input.val();
+    $input.remove();
+    $td.removeClass('inline-editing');
+
+    if (newQty === currentQty) {
       return;
     }
 
-    var _iterator = _createForOfIteratorHelper(attr_options[attributeId].terms),
-        _step;
+    $stockQuantity = $td.find('.stock-quantity');
+    origStockQtyHtml = $stockQuantity.html();
+    $td.addClass('inline-edit-pending');
+    $stockQuantity.text(newQty.toLocaleString(undefined, localeStringParams));
+    ajaxUpdateStock($button.data('stock-id'), {
+      quantity: newQty
+    }).done(onSuccess).error(onError).always(function () {
+      return $td.removeClass('inline-edit-pending');
+    });
+  }
 
-    try {
-      for (_iterator.s(); !(_step = _iterator.n()).done;) {
-        var term = _step.value;
-        options.push($('<option/>', {
-          value: term[0],
-          text: term[1]
-        }));
-      }
-    } catch (err) {
-      _iterator.e(err);
-    } finally {
-      _iterator.f();
+  function onSuccess(changes) {
+    if (!changes || !('quantity' in changes) || !('formatted_quantity' in changes)) {
+      return onError();
     }
 
-    return options;
+    $td.find('.stock-quantity').replaceWith(changes.formatted_quantity);
+    $button.data('value', changes.quantity);
   }
-};
-jQuery(s.init);
+
+  function onError() {
+    $stockQuantity.html(origStockQtyHtml);
+  }
+}
+
+function makeInput(type, value) {
+  return inline_edit_$('<input/>', {
+    type: type,
+    value: value,
+    class: 'inline-edit-input',
+    step: 'any',
+    placeholder: qtyInputPlaceholder
+  });
+}
+
+function ajaxUpdateStock(stockId, data) {
+  return inline_edit_$.ajax({
+    url: rest_url + '/stock/' + stockId,
+    method: 'POST',
+    data: data,
+    beforeSend: function beforeSend(xhr) {
+      xhr.setRequestHeader('X-WP-Nonce', rest_nonce);
+    }
+  });
+}
+// CONCATENATED MODULE: ./admin/stock-list/index.js
+
+
+
+jQuery(function () {
+  load();
+  filters_load();
+  inline_edit_load();
+});
 }();
 !function() {
 // extracted by mini-css-extract-plugin

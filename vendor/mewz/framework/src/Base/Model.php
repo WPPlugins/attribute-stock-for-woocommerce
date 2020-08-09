@@ -12,9 +12,6 @@ abstract class Model
 	/** @var string Context for accessing the object and object data */
 	protected $context;
 
-	/** @var string Stores the previous context when setting context via set_context() */
-	protected $prev_context;
-
 	/** @var array Mutable object data */
 	protected $data = [];
 
@@ -30,7 +27,7 @@ abstract class Model
 	/** @var \WP_Error Stores a WP error instance, e.g. if insert operation fails */
 	protected $error;
 
-	/** @var static[][] Model instances */
+	/** @var static[][] Model instances by context */
 	protected static $instance = [];
 
 	/** @var array Alias object property mappings */
@@ -60,7 +57,10 @@ abstract class Model
 	/**
 	 * Gets a previous instance or creates a new instance if one doesn't exist.
 	 *
-	 * @param int $id Unique ID of the object
+	 * Note: This should only be used when reading properties. For writing/saving,
+	 * a new instance should be created with the `new` keyword.
+	 *
+	 * @param int|static $id Unique ID of the object
 	 * @param string $context Context for accessing the object
 	 *                        ('view' = filtered values, 'edit' = raw values)
 	 *
@@ -68,16 +68,19 @@ abstract class Model
 	 */
 	public static function instance($id, $context = 'view')
 	{
-		if (!$id) {
-			return new static(null, $context);
-		} elseif (!isset(self::$instance[static::MODEL_TYPE][$id])) {
-			return self::$instance[static::MODEL_TYPE][$id] = new static($id, $context);
+		if ($id instanceof static) {
+			$id = $id->id;
 		}
 
-		$instance = self::$instance[static::MODEL_TYPE][$id];
-		$instance->context = $context;
+		if (!$id) {
+			return new static(null, $context);
+		}
 
-		return $instance;
+		if (isset(self::$instance[$context][static::MODEL_TYPE][$id])) {
+			return self::$instance[$context][static::MODEL_TYPE][$id];
+		}
+
+		return self::$instance[$context][static::MODEL_TYPE][$id] = new static($id, $context);
 	}
 
 	public static function hook_name($suffix)
@@ -103,6 +106,11 @@ abstract class Model
 		}
 	}
 
+	public function get_valid_props()
+	{
+	    return $this->valid_props;
+	}
+
 	public function id()
 	{
 		return $this->id;
@@ -118,24 +126,6 @@ abstract class Model
 		return $this->context;
 	}
 
-	public function set_context($value)
-	{
-		if ($value !== $this->context) {
-			$this->prev_context = $this->context;
-		}
-
-		return $this->context = $value;
-	}
-
-	public function reset_context()
-	{
-		if ($this->prev_context !== null) {
-			$this->context = $this->prev_context;
-		}
-
-		return $this->context;
-	}
-
 	public function get_data($raw = false)
 	{
 		if ($raw) {
@@ -145,7 +135,9 @@ abstract class Model
 		$data = [];
 
 		foreach ($this->valid_props as $prop) {
-			$data[$prop] = $this->$prop();
+			if (method_exists($this, $prop)) {
+				$data[$prop] = $this->$prop();
+			}
 		}
 
 		return $data;
@@ -241,6 +233,18 @@ abstract class Model
 				$this->$method($value);
 			}
 		}
+	}
+
+	public function get_contextual($prop, $context = 'view')
+	{
+		$prev_context = $this->context;
+		$this->context = $context;
+
+		$value = $this->$prop();
+
+		$this->context = $prev_context;
+
+		return $value;
 	}
 
 	/**

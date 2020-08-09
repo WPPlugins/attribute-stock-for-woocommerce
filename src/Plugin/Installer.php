@@ -4,7 +4,7 @@ namespace Mewz\WCAS\Plugin;
 use Mewz\Framework\Plugin;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class Installer extends Plugin\Installer
 {
@@ -15,7 +15,7 @@ class Installer extends Plugin\Installer
 		$collate = $wpdb->get_charset_collate();
 
 		return "
-			CREATE TABLE " . $wpdb->prefix . MatchSets::SETS_TABLE . " (
+			CREATE TABLE " . $wpdb->prefix . Matches::SETS_TABLE . " (
 			  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			  stock_id BIGINT UNSIGNED NOT NULL,
 			  multiplier VARCHAR(100) NOT NULL,
@@ -26,7 +26,7 @@ class Installer extends Plugin\Installer
 			  KEY priority (priority)
 			) {$collate};
 
-			CREATE TABLE " . $wpdb->prefix . MatchSets::ROWS_TABLE . " (
+			CREATE TABLE " . $wpdb->prefix . Matches::ROWS_TABLE . " (
 			  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			  set_id BIGINT UNSIGNED NOT NULL,
 			  attribute_id BIGINT UNSIGNED NOT NULL,
@@ -37,6 +37,13 @@ class Installer extends Plugin\Installer
 			  KEY term_id (term_id)
 			) {$collate};
 		";
+	}
+
+	public function update()
+	{
+	    parent::update();
+
+		$this->plugin->cache->invalidate(['match_sets', 'stock', 'attribute_level']);
 	}
 
 	public function uninstall()
@@ -74,7 +81,7 @@ class Installer extends Plugin\Installer
 
 	public static function drop_tables()
 	{
-		DB::table(MatchSets::SETS_TABLE)->drop();
-		DB::table(MatchSets::ROWS_TABLE)->drop();
+		DB::table(Matches::SETS_TABLE)->drop();
+		DB::table(Matches::ROWS_TABLE)->drop();
 	}
 }

@@ -4,8 +4,18 @@ table.mewz-wcas-associated-table {
 table.mewz-wcas-associated-table thead th {
   padding: 8px 10px;
 }
+table.mewz-wcas-associated-table th + th,
+table.mewz-wcas-associated-table td + td {
+  padding-left: 0 !important;
+}
+table.mewz-wcas-associated-table input {
+  margin: 0;
+}
 table.mewz-wcas-associated-table .column-title {
   width: auto;
+}
+table.mewz-wcas-associated-table tbody .column-title {
+  font-weight: 600;
 }
 table.mewz-wcas-associated-table .column-sku {
   width: 33%;
@@ -13,13 +23,6 @@ table.mewz-wcas-associated-table .column-sku {
 table.mewz-wcas-associated-table .column-quantity {
   width: 28%;
   white-space: nowrap;
-}
-table.mewz-wcas-associated-table tbody .column-title {
-  font-weight: 600;
-}
-table.mewz-wcas-associated-table th + th,
-table.mewz-wcas-associated-table td + td {
-  padding-left: 0 !important;
 }
 .product_page_product_attributes table.mewz-wcas-associated-table {
   width: 400px;

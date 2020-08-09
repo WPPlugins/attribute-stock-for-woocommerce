@@ -33,7 +33,7 @@ defined('WPINC') or die;
 		<label for="mewz_wcas_quantity">
 			<?= esc_html__('Stock quantity', 'woocommerce') ?>
 		</label>
-		<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="" step="any" placeholder="0.00">
+		<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
 		<p class="description">
 			<?php if (!empty($attribute_level)): ?>
 				<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>

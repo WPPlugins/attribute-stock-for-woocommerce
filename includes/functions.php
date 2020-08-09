@@ -16,7 +16,7 @@ function Mewz_WCAS()
  * Gets a new or existing attribute stock object.
  *
  * @param int|\WP_Post $id The attribute stock ID or post object
- * @param string $context 'view' or 'edit
+ * @param string $context 'view', 'edit' or 'object'
  *
  * @return AttributeStock
  */

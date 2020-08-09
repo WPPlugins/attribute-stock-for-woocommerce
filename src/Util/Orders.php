@@ -23,12 +23,28 @@ class Orders
 			return false;
 		}
 
+		$changes = [];
+
 		/** @var \WC_Order_Item_Product $item */
 		foreach ($order->get_items() as $item) {
-			self::update_order_item_attribute_stock($item, $operation);
+			$item_changes = self::update_order_item_attribute_stock($item, $operation);
+
+			if ($item_changes) {
+				foreach ($item_changes as $stock_id => $qty) {
+					if (!isset($changes[$stock_id])) {
+						$changes[$stock_id] = $qty;
+					} else {
+						$changes[$stock_id] += $qty;
+					}
+				}
+			}
 		}
 
-		do_action('mewz_wcas_order_attribute_stock_updated', $order, $operation);
+		if ($changes) {
+			self::add_stock_change_order_note($order, $operation, $changes);
+		}
+
+		do_action('mewz_wcas_order_attribute_stock_updated', $order, $operation, $changes);
 
 		return true;
 	}
@@ -84,7 +100,7 @@ class Orders
 		if (!$update_allowed) return false;
 
 		$attributes = self::get_order_item_attributes($order_item, $product);
-		$matches = MatchSets::match_stock($attributes, $product) ?: [];
+		$matches = Matches::match_product_stock($product, $attributes);
 
 		$matches = apply_filters('mewz_wcas_order_item_stock_matches', $matches, $order_item, $attributes, $product, $operation, $quantity);
 		if (!$matches) return false;
@@ -93,25 +109,27 @@ class Orders
 			$quantity = $reduce ? self::get_effective_order_item_quantity($order_item) : $reduced_qty;
 		}
 
-		$product_type = $product->get_type();
+		if (!$quantity) return false;
+
+		$changes = [];
+		$reduce_sign = $reduce ? -1 : 1;
 
 		foreach ($matches as $match) {
+			$adjust_amount = $quantity * $match['multiplier'] * $reduce_sign;
+
+			if ($adjust_amount == 0) continue;
+
 			$stock = AttributeStock::instance($match['stock_id'], 'edit');
 
-			if (!$stock->exists() || !$stock->enabled() || !$stock->has_product_type($product_type)) {
-				continue;
-			}
-
-			$update_quantity = $quantity * $match['multiplier'];
 			$prev_quantity = $stock->quantity();
-
-			if ($reduce) {
-				$stock->decrease_quantity($update_quantity);
-			} else {
-				$stock->increase_quantity($update_quantity);
-			}
+			$new_quantity = $stock->adjust_quantity($adjust_amount);
 
 			$stock->save();
+
+			$changes[$stock->id()] = [
+				'from' => $prev_quantity,
+				'to' => $new_quantity,
+			];
 
 			if ($reduce) {
 				do_action('mewz_wcas_trigger_stock_notification', $stock, $prev_quantity);
@@ -128,9 +146,9 @@ class Orders
 
 		$order_item->save_meta_data();
 
-		do_action('mewz_wcas_order_item_attribute_stock_updated', $order_item, $operation, $reduced_qty);
+		do_action('mewz_wcas_order_item_attribute_stock_updated', $order_item, $operation, $reduced_qty, $changes);
 
-		return $matches;
+		return $changes;
 	}
 
 	/**
@@ -168,5 +186,42 @@ class Orders
 		$refunded_qty = $order_item->get_order()->get_qty_refunded_for_item($order_item->get_id()); // returns a negative number
 
 		return wc_stock_amount($order_item->get_quantity() + $refunded_qty);
+	}
+
+	/**
+	 * @param \WC_Order|int $order
+	 * @param string $operation
+	 * @param array $changes
+	 */
+	public static function add_stock_change_order_note($order, $operation, array $changes)
+	{
+		if (!$changes) return;
+
+		if (!$order instanceof \WC_Order) {
+			$order = wc_get_order($order);
+		}
+
+		if (!$order) return;
+
+		$lines = [];
+
+		foreach ($changes as $stock_id => $change) {
+		    $stock = AttributeStock::instance($stock_id);
+
+		    $sku = $stock->sku();
+		    $title = $stock->title() . ($sku != '' ? " ($sku)" : '');
+
+			$lines[] = sprintf('%s %s &rarr; %s', $title, $change['from'], $change['to']);
+		}
+
+		if ($operation === 'reduce') {
+			$title = __('Attribute stock reduced', 'woocommerce-attribute-stock');
+		} elseif ($operation === 'restore') {
+			$title = __('Attribute stock increased', 'woocommerce-attribute-stock');
+		} else {
+			$title = __('Attribute stock adjusted', 'woocommerce-attribute-stock');
+		}
+
+		$order->add_order_note($title . ":\n" . implode("\n", $lines));
 	}
 }

@@ -7,6 +7,9 @@ class Products
 	public static $excluded = [];
 
 	/** @var array */
+	public static $categories = [];
+
+	/** @var array */
 	public static $attributes = [];
 
 	/**
@@ -17,7 +20,7 @@ class Products
 	 *
 	 * @return bool
 	 */
-	public static function is_product_valid(\WC_Product $product, $allow_variable = false)
+	public static function is_product_allowed(\WC_Product $product, $allow_variable = false)
 	{
 		if ($allow_variable) {
 			$valid = !in_array($product->get_type(), ['grouped', 'external']);
@@ -73,11 +76,11 @@ class Products
 	}
 
 	/**
-	 * Get a list of product attribute data to pass to {@see MatchSets::match_stock()}.
+	 * Get a complete list of product attribute data.
 	 *
 	 * @param \WC_Product $product
 	 * @param array $variation Variation attribute data to merge
-	 * @param bool $assoc Key by attribute name instead of ID
+	 * @param bool $assoc Key by attribute name instead of ID for non-variations
 	 *
 	 * @return array
 	 */
@@ -115,7 +118,7 @@ class Products
 			}
 
 			// merge additional variation attribute data
-			if (is_array($variation) && $variation) {
+			if (is_array($variation) && !empty($variation)) {
 				$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
 			}
 		} else {
@@ -132,5 +135,146 @@ class Products
 		}
 
 		return apply_filters('mewz_wcas_product_attributes', $attributes, $product, $variation, $assoc);
+	}
+
+	/**
+	 * @param \WC_Product $product
+	 *
+	 * @return array
+	 */
+	public static function get_all_product_category_ids(\WC_Product $product)
+	{
+		$product_id = $product->get_parent_id() ?: $product->get_id();
+
+		if (!isset(self::$categories[$product_id])) {
+			$categories = wc_get_product_term_ids($product_id, 'product_cat');
+			if (!$categories) return $categories;
+
+			$ancestors = [];
+
+			foreach ($categories as $cat_id) {
+				$ancestors[] = get_ancestors($cat_id, 'product_cat');
+			}
+
+			self::$categories[$product_id] = array_merge($categories, ...$ancestors);
+		}
+
+		return self::$categories[$product_id];
+	}
+
+	/**
+	 * @param \WP_Term|int $category
+	 *
+	 * @return \WP_Term[]|\WP_Error|null
+	 */
+	public static function get_category_ancestry($category)
+	{
+		if (!$category instanceof \WP_Term) {
+			$category = get_term($category, 'product_cat');
+		}
+
+		if (!$category || is_wp_error($category)) {
+			return $category;
+		}
+
+		$tree[] = $category;
+
+		while ($category->parent > 0 && ($category = get_term($category->parent, 'product_cat')) && !is_wp_error($category)) {
+			$tree[] = $category;
+		}
+
+		return $tree;
+	}
+
+	/**
+	 * @param \WP_Term|int $category
+	 * @param string $sep
+	 * @param bool|string $compress
+	 *
+	 * @return string|\WP_Error|null
+	 */
+	public static function get_category_tree_label($category, $sep = ' > ', $compress = false)
+	{
+		$ancestry = self::get_category_ancestry($category);
+
+		if (!$ancestry || is_wp_error($ancestry)) {
+			return $ancestry;
+		}
+
+		$count = count($ancestry);
+
+		if ($count === 1) {
+			$label = $ancestry[0]->name;
+		} elseif ($count === 2) {
+			$label = $ancestry[1]->name . $sep . $ancestry[0]->name;
+		} elseif ($compress) {
+			if (is_string($compress)) {
+				$sep = $compress;
+			}
+
+			$label = end($ancestry)->name . $sep . $ancestry[0]->name;
+		} else {
+			$label = [];
+
+			foreach (array_reverse($ancestry) as $category) {
+				$label[] = $category->name;
+			}
+
+			$label = implode($sep, $label);
+		}
+
+		return $label;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public static function get_product_types()
+	{
+		static $product_types;
+
+		if ($product_types === null) {
+			$product_types = wc_get_product_types();
+
+			unset($product_types['grouped'], $product_types['external']);
+
+			// remove "product" from product type label (at least for English)
+			foreach ($product_types as &$product_type) {
+				$product_type = trim(str_replace('product', '', $product_type));
+			}
+		}
+
+		return $product_types;
+	}
+
+	/**
+	 * @param \WC_Product $product
+	 *
+	 * @return string
+	 */
+	public static function get_formatted_product_name($product)
+	{
+		$name = $product->get_name();
+
+		if ($product->get_type() !== 'variation') {
+			return $name;
+		}
+
+		$sku = $product->get_sku('edit');
+
+		if ($sku != '') {
+			$name .= " ($sku)";
+		} else {
+			/** @var \WC_Product_Variation $product */
+			$variation = wc_get_formatted_variation($product, true, true, true);
+
+			if ($variation != '') {
+				$name .= " ($variation)";
+			} else {
+				$name .= ' (Variation #' . $product->get_id() . ')';
+			}
+		}
+
+		return $name;
 	}
 }

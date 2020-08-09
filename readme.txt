@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.3.7
+Stable tag: 1.4.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -31,7 +31,7 @@ See the examples section below for more scenarios attribute stock can help you w
 ### ✨ Plugin Features
 
 **Attribute-based stock**
-Manage stock at the attribute level. Share stock between all products with one or more assigned attributes.
+Manage stock at the attribute level. Share stock between all products/variations with one or more assigned attributes.
 
 **Limit product stock** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
 Display the effective product stock available on the frontend and prevent over-purchasing.
@@ -40,7 +40,7 @@ Display the effective product stock available on the frontend and prevent over-p
 Set how much attribute stock is reduced per purchase. Decimal values are also allowed.
 
 **Management interface**
-Admin page for advanced management of attribute stock items. Set SKUs, internal notes, product types, low stock threshold, and more.
+Admin page for advanced management of attribute stock items. Set SKUs, internal notes, low stock threshold, product filters, and more.
 
 **Stock reports**
 Keep track of your attribute stock with WooCommerce stock reports.
@@ -48,7 +48,7 @@ Keep track of your attribute stock with WooCommerce stock reports.
 **Low stock emails**
 Email notifications for low stock and out of stock attributes.
 
-**Fully-extensible codebase**
+**Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
 
 ### 🧩 More Examples
@@ -101,18 +101,26 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 == Screenshots ==
 
 1. Example of over-purchase prevention of stock shared between two products.
-2. Add stock to an attribute term. Easily view stock for each term in the list.
-3. Manage attribute term stock directly from the attribute term edit page.
-4. Manage stock at the attribute level the same way as attribute terms.
-5. Each term now reduces a variable stock amount from the attribute level stock instead of per term.
-6. Attributes can be assigned to as many stock items as you need.
+2. Admin page for advanced management of attribute stock items.
+3. Manage your stock items with SKUs and internal notes. Add matches for one or more groups of attributes.
+4. Configure your stock items exactly the way you need with advanced options and filters.
+5. Add and view stock directly from the product attributes screen.
+6. Easily update attribute term stock for individual attributes.
 7. Keep track of your attribute stock with WooCommerce stock reports.
-8. Admin page for advanced management of attribute stock items.
-9. Efficiently manage your stock with SKUs, internal notes, and more.
-10. Manage associated attributes, terms, or combinations of each. Set a quantity multiplier to deduct variable stock amounts.
-11. Set valid product types, low stock threshold, and even limit frontend product stock to prevent over-purchasing.
 
 == Changelog ==
+
+= 1.4.0 =
+* WordPress 5.5 compatibility.
+* WooCommerce 4.4 compatibility.
+* Added CSV importing and exporting.
+* Added new options for filtering matches by products/categories.
+* Added a new "Match all" option for multi-match stock reduction.
+* Added list table columns for attributes and filters.
+* Added inline stock quantity editing from the attribute stock list.
+* Added a bulk action to duplicate multiple stock items at once.
+* Added order notes for attribute stock movements.
+* Many more tweaks, bug fixes, and optimisations.
 
 = 1.3.7 =
 * Fixed incorrect detection of frontend admin-ajax.php requests.

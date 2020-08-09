@@ -18,7 +18,7 @@ woocommerce_wp_text_input([
 	'name' => 'mewz_wcas[quantity]',
 	'type' => 'number',
 	'data_type' => 'decimal',
-	'placeholder' => '0.00',
+	'placeholder' => number_format_i18n(0, 2),
 	'custom_attributes' => ['step' => 'any'],
 	'description' => __('Current stock quantity of this attribute stock item.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,

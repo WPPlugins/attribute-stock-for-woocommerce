@@ -8,7 +8,7 @@ defined('ABSPATH') or die;
  */
 ?>
 
-<div id="mewz_wcas_stock_details" class="panel-wrap stock-details">
+<div id="woocommerce-product-data" class="mewz-wcas-status-metabox panel-wrap woocommerce">
 	<div class="wc-tabs-back"></div>
 
 	<ul class="wc-tabs product_data_tabs stock-details-tabs">

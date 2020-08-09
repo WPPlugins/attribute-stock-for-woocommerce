@@ -4,7 +4,7 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 use Mewz\Framework\Base\Action;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class StockListQuery extends Action
 {
@@ -103,7 +103,7 @@ class StockListQuery extends Action
 		if (!empty($_REQUEST['attribute'])) {
 			$filter_term = isset($_REQUEST['term']) && $_REQUEST['term'] !== '';
 
-			$db_query = MatchSets::query()->where('r.attribute_id', (int)$_REQUEST['attribute']);
+			$db_query = Matches::query()->where('r.attribute_id', (int)$_REQUEST['attribute']);
 
 			if ($filter_term) {
 				$db_query->where('r.term_id', (int)$_REQUEST['term']);
@@ -128,7 +128,7 @@ class StockListQuery extends Action
 			if ($stock_ids) {
 				$query->set('post__in', $stock_ids);
 			} else {
-				add_filter('posts_where', [$this, 'query_where_none'], 10, 2);
+				$query->set('p', -1);
 			}
 		}
 		elseif (!empty($_REQUEST['attribute_level'])) {
@@ -137,15 +137,6 @@ class StockListQuery extends Action
 				'value' => (int)$_REQUEST['attribute_level'],
 			]);
 		}
-	}
-
-	public function query_where_none($clause, \WP_Query $query)
-	{
-		if ($query->is_main_query() && $query->get('post_type') === 'mewz_attribute_stock') {
-			return 'AND 0=1';
-		}
-
-		return $clause;
 	}
 
 	public function add_meta_query(\WP_Query $query, array $meta_query)

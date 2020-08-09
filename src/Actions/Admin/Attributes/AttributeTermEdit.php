@@ -3,7 +3,7 @@ namespace Mewz\WCAS\Actions\Admin\Attributes;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class AttributeTermEdit extends Action
 {
@@ -28,7 +28,7 @@ class AttributeTermEdit extends Action
 	 */
 	public function display_edit_term_fields($term = null)
 	{
-		$stocks = MatchSets::query_stock($term->taxonomy, $term->term_id, 'edit');
+		$stocks = Matches::query_stock($term->taxonomy, $term->term_id, 'edit');
 
 		$this->display_edit_fields($stocks, ['term' => $term]);
 	}

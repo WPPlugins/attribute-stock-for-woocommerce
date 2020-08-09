@@ -3,7 +3,7 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class StockSave extends Action
 {
@@ -24,26 +24,31 @@ class StockSave extends Action
 
 		$data = wp_unslash($_POST['mewz_wcas']);
 
-		// empty field values
-		$data['enabled'] = !empty($data['enabled']);
-
-		if (empty($data['product_types'])) {
-			$data['product_types'] = [];
-		}
-
-		if (!MEWZ_WCAS_LITE) {
-			$data['limit_products'] = !empty($data['limit_products']);
-		}
-
 		// reset slug to title
 		if ($stock->slug() !== ($slug = sanitize_title($post->post_title))) {
 			$data['slug'] = wp_unique_post_slug($slug, $post->ID, $post->post_status, $post->post_type, $post->post_parent);
 		}
 
+		// save checkboxes/switches
+		$data['enabled'] = !empty($data['enabled']);
+		$data['match_all'] = !empty($data['match_all']);
+
+		// only save limit product stock option in full version
+		if (!MEWZ_WCAS_LITE) {
+			$data['limit_products'] = !empty($data['limit_products']);
+		}
+
+		// save empty mutliselect lists
+		empty($data['products']) && $data['products'] = [];
+		empty($data['exclude_products']) && $data['exclude_products'] = [];
+		empty($data['categories']) && $data['categories'] = [];
+		empty($data['exclude_categories']) && $data['exclude_categories'] = [];
+		empty($data['product_types']) && $data['product_types'] = [];
+
 		$stock->bind($data);
 
 		if (isset($_POST['mewz_wcas_attributes']) && empty($_POST['mewz_wcas_attributes_noupdate'])) {
-			MatchSets::save_sets($stock->id(), $_POST['mewz_wcas_attributes']);
+			Matches::save_sets($stock->id(), $_POST['mewz_wcas_attributes']);
 		}
 
 		$stock->save(true);

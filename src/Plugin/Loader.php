@@ -15,6 +15,7 @@ class Loader extends Plugin\Loader
 	    parent::init();
 
 		add_action('init', [$this, 'register_post_types'], 5);
+		add_action('rest_api_init', [$this, 'load_rest_api']);
 
 		// load sitewide actions
 		$this->load_common_actions();
@@ -40,7 +41,7 @@ class Loader extends Plugin\Loader
 				// immediately load products limits action since 'parse_request' isn't available in these contexts
 				$this->load_product_limits();
 			} else {
-				// load only after request has been parsed so we can check for frontend Rest API requests
+				// load only after request has been parsed so we can check for REST API requests
 				add_action('parse_request', [$this, 'load_product_limits'], 0);
 			}
 		}
@@ -85,10 +86,16 @@ class Loader extends Plugin\Loader
 
 	public function load_common_actions()
 	{
-		$this->action(Actions\Common\DeleteMatchSets::class);
+		$this->action(Actions\Common\DeleteMatches::class);
 		$this->action(Actions\Common\UpdateOrderStock::class);
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
+		$this->action(Actions\Common\WooCommerce::class);
+	}
+
+	public function load_rest_api()
+	{
+		$this->action(Actions\Admin\Stock\StockAjax::class);
 	}
 
 	public function load_product_limits()
@@ -107,6 +114,8 @@ class Loader extends Plugin\Loader
 		}
 
 		$this->action(Actions\Admin\Products\ProductVariationOptions::class);
+
+		$this->action(Actions\Admin\Stock\StockExport::class);
 	}
 
 	public function current_screen()

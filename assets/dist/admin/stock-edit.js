@@ -8976,12 +8976,12 @@ if (inBrowser) {
 
 /* harmony default export */ var vue_runtime_esm = (Vue);
 
-// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=60235de9&
-var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"mewz-wcas-attribute-matcher"},[_c('div',{staticClass:"main-toolbar"},[_c('div',{staticClass:"toolbar-left"},[_c('button',{staticClass:"button add-button",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSet()}}},[_vm._v(_vm._s(_vm.__('Add match', 'woocommerce-attribute-stock')))]),_vm._v(" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__('Any number or combination of attributes can be added as matches for this stock item. Matches are processed from top to bottom in order. Only the first successful match will be used, the rest will be skipped (OR relationship). A product must have all attributes in a set to be matched (AND relationship).', 'woocommerce-attribute-stock')}})]),_vm._v(" "),_c('div',{staticClass:"toolbar-right"},[_c('button',{staticClass:"button toggle-button",class:_vm.toggleButtonClass,attrs:{"type":"button"},on:{"click":_vm.toggleAllOpen}},[_vm._v(_vm._s(_vm.toggleButtonText))])])]),_vm._v(" "),_c('SlickList',{staticClass:"match-sets",attrs:{"lockAxis":"y","useDragHandle":true,"helperClass":"dragging"},model:{value:(_vm.sets),callback:function ($$v) {_vm.sets=$$v},expression:"sets"}},_vm._l((_vm.sets),function(set,setIndex){return _c('SlickItem',{key:setIndex,staticClass:"mewz-wcas-match-set",class:{open: set.open},attrs:{"index":setIndex}},[_c('div',{staticClass:"match-set-toolbar",on:{"click":function($event){return _vm.toggleSetOpen(setIndex, $event)}}},[_c('h3',{staticClass:"toolbar-title"},[_vm._v("\n\t\t\t\t\t"+_vm._s(_vm.getSetTitle(setIndex))+"\n\t\t\t\t\t"),_c('span',{staticClass:"multiplier"},[_vm._v(_vm._s(_vm.getMultiplierText(setIndex)))])]),_vm._v(" "),_c('span',{staticClass:"match-set-toolbar-actions"},[_c('span',{staticClass:"toolbar-action icon-button expand-button"}),_vm._v(" "),_c('span',{directives:[{name:"drag-handle",rawName:"v-drag-handle"}],staticClass:"toolbar-action icon-button drag-button",attrs:{"title":_vm.__('Drag to re-order', 'woocommerce-attribute-stock')}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button duplicate-button",attrs:{"type":"button","title":_vm.__('Duplicate match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.duplicateSet(setIndex)}}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button set-remove-button",attrs:{"type":"button","title":_vm.__('Remove match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeSet(setIndex)}}})])]),_vm._v(" "),_c('div',{staticClass:"match-set-inner"},[_c('table',{staticClass:"match-rows"},_vm._l((set.rows),function(row,rowIndex){return _c('tr',{key:rowIndex},[_c('td',{staticClass:"match-field"},[_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.attribute),expression:"row.attribute",modifiers:{"number":true}}],staticClass:"select-attribute",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'attribute')},on:{"change":[function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "attribute", $event.target.multiple ? $$selectedVal : $$selectedVal[0])},function($event){row.term = 0}]}},[_c('option',{attrs:{"value":""}},[_vm._v(_vm._s(_vm.__('Attribute...', 'woocommerce-attribute-stock')))]),_vm._v(" "),_vm._l((_vm.attributeOptions),function(option){return _c('option',{key:option.value,attrs:{"disabled":_vm.isAttributeSelected(option.value, setIndex, rowIndex)},domProps:{"value":option.value}},[_vm._v(_vm._s(option.label))])})],2)]),_vm._v(" "),_c('td',{staticClass:"term-field"},[(row.attribute)?_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.term),expression:"row.term",modifiers:{"number":true}}],staticClass:"select-term",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'term')},on:{"change":function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "term", $event.target.multiple ? $$selectedVal : $$selectedVal[0])}}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.sprintf(_vm.__('Any %s', 'woocommerce-attribute-stock'), _vm.getAttributeLabel(row.attribute))))]),_vm._v(" "),_vm._l((_vm.getTerms(row.attribute)),function(term){return _c('option',{key:term[0],domProps:{"value":term[0]}},[_vm._v(_vm._s(term[1]))])})],2):_vm._e(),_vm._v(" "),_c('select',{directives:[{name:"show",rawName:"v-show",value:(!row.attribute),expression:"!row.attribute"}],staticClass:"select-term",attrs:{"disabled":""}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.__('Term...', 'woocommerce-attribute-stock')))])])]),_vm._v(" "),_c('td',{staticClass:"match-row-actions"},[_c('button',{staticClass:"icon-button row-remove-button",attrs:{"type":"button","disabled":set.rows.length === 1 && !row.attribute,"title":_vm.__('Remove attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeRow(setIndex, rowIndex)}}}),_vm._v(" "),(rowIndex === 0)?_c('button',{staticClass:"icon-button row-add-button",attrs:{"type":"button","disabled":set.rows.length >= _vm.attributesLength,"title":_vm.__('Add attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.addRow(setIndex)}}}):_vm._e()])])}),0),_vm._v(" "),_c('div',{staticClass:"match-set-options"},[_c('div',{staticClass:"option option-quantity"},[_c('label',[_vm._v(_vm._s(_vm.__('Quantity multiplier', 'woocommerce-attribute-stock'))+" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__('The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely.', 'woocommerce-attribute-stock')}})]),_vm._v(" "),_c('input',{directives:[{name:"model",rawName:"v-model.number",value:(set.multiplier),expression:"set.multiplier",modifiers:{"number":true}}],attrs:{"type":"number","name":_vm.getSetFieldName(setIndex, 'multiplier'),"step":"any","min":"0","placeholder":"1.00"},domProps:{"value":(set.multiplier)},on:{"input":function($event){if($event.target.composing){ return; }_vm.$set(set, "multiplier", _vm._n($event.target.value))},"blur":function($event){return _vm.$forceUpdate()}}})])])])])}),1),_vm._v(" "),(!_vm.changed)?_c('input',{attrs:{"type":"hidden","name":_vm.name + '_noupdate',"value":"1"}}):_vm._e()],1)}
+// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=33cd6b43&
+var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"mewz-wcas-attribute-matcher"},[_c('div',{staticClass:"main-toolbar"},[_c('div',{staticClass:"toolbar-left"},[_c('button',{staticClass:"button add-button",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSet()}}},[_vm._v(_vm._s(_vm.__('Add group', 'woocommerce-attribute-stock')))]),_vm._v(" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__("Any combination of attributes can be added as matches for this stock item. Matches are processed from top to bottom in order. Unless \"match all\" is enabled, only the first successful match will be used (OR relation). A product must have all attributes in a group to be matched (AND relation).", "woocommerce-attribute-stock")}})]),_vm._v(" "),_c('div',{staticClass:"toolbar-right"},[_c('button',{staticClass:"button toggle-button",class:_vm.toggleButtonClass,attrs:{"type":"button"},on:{"click":_vm.toggleAllOpen}},[_vm._v(_vm._s(_vm.toggleButtonText))])])]),_vm._v(" "),_c('SlickList',{staticClass:"match-sets",attrs:{"lockAxis":"y","useDragHandle":true,"helperClass":"dragging"},model:{value:(_vm.sets),callback:function ($$v) {_vm.sets=$$v},expression:"sets"}},_vm._l((_vm.sets),function(set,setIndex){return _c('SlickItem',{key:setIndex,staticClass:"mewz-wcas-match-set",class:{open: set.open, disabled: set.multiplier !== '' && +set.multiplier === 0},attrs:{"index":setIndex}},[_c('div',{staticClass:"match-set-toolbar",on:{"click":function($event){return _vm.toggleSetOpen(setIndex, $event)}}},[_c('div',{staticClass:"toolbar-labels"},_vm._l((_vm.getSelectedRowLabels(set)),function(label){return _c('span',{class:'toolbar-label toolbar-label-' + label.type},[(label.name)?_c('span',{staticClass:"name"},[_vm._v(_vm._s(label.name))]):_vm._e(),_vm._v(" "),_c('span',{staticClass:"value"},[_vm._v(_vm._s(label.value))])])}),0),_vm._v(" "),_c('span',{staticClass:"match-set-toolbar-actions"},[_c('span',{staticClass:"toolbar-action icon-button expand-button"}),_vm._v(" "),_c('span',{directives:[{name:"drag-handle",rawName:"v-drag-handle"}],staticClass:"toolbar-action icon-button drag-button",attrs:{"title":_vm.__('Drag to re-order', 'woocommerce-attribute-stock')}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button duplicate-button",attrs:{"type":"button","title":_vm.__('Duplicate match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.duplicateSet(setIndex)}}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button set-remove-button",attrs:{"type":"button","title":_vm.__('Remove match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeSet(setIndex)}}})])]),_vm._v(" "),_c('div',{staticClass:"match-set-inner"},[_c('table',{staticClass:"match-rows"},_vm._l((set.rows),function(row,rowIndex){return _c('tr',{key:rowIndex},[_c('td',{staticClass:"match-field"},[_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.attribute),expression:"row.attribute",modifiers:{"number":true}}],staticClass:"select-attribute",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'attribute')},on:{"change":[function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "attribute", $event.target.multiple ? $$selectedVal : $$selectedVal[0])},function($event){row.term = 0}]}},[_c('option',{attrs:{"value":""}},[_vm._v(_vm._s(_vm.__('Attribute...', 'woocommerce-attribute-stock')))]),_vm._v(" "),_vm._l((_vm.attributeOptions),function(option){return _c('option',{key:option.value,attrs:{"disabled":_vm.isAttributeSelected(option.value, setIndex, rowIndex)},domProps:{"value":option.value}},[_vm._v(_vm._s(option.label))])})],2)]),_vm._v(" "),_c('td',{staticClass:"term-field"},[(row.attribute)?_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.term),expression:"row.term",modifiers:{"number":true}}],staticClass:"select-term",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'term')},on:{"change":function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "term", $event.target.multiple ? $$selectedVal : $$selectedVal[0])}}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.sprintf(_vm.__('Any %s', 'woocommerce-attribute-stock'), _vm.getAttributeLabel(row.attribute))))]),_vm._v(" "),_vm._l((_vm.getTerms(row.attribute)),function(term){return _c('option',{key:term[0],domProps:{"value":term[0]}},[_vm._v(_vm._s(term[1]))])})],2):_vm._e(),_vm._v(" "),_c('select',{directives:[{name:"show",rawName:"v-show",value:(!row.attribute),expression:"!row.attribute"}],staticClass:"select-term",attrs:{"disabled":""}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.__('Term...', 'woocommerce-attribute-stock')))])])]),_vm._v(" "),_c('td',{staticClass:"match-row-actions"},[_c('button',{staticClass:"icon-button row-remove-button",attrs:{"type":"button","disabled":set.rows.length === 1 && !row.attribute,"title":_vm.__('Remove attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeRow(setIndex, rowIndex)}}}),_vm._v(" "),(rowIndex === 0)?_c('button',{staticClass:"icon-button row-add-button",attrs:{"type":"button","disabled":set.rows.length >= _vm.attributesLength,"title":_vm.__('Add attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.addRow(setIndex)}}}):_vm._e()])])}),0),_vm._v(" "),_c('div',{staticClass:"match-set-options"},[_c('div',{staticClass:"option option-quantity"},[_c('label',[_vm._v(_vm._s(_vm.__('Quantity multiplier', 'woocommerce-attribute-stock'))+" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__('The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely.', 'woocommerce-attribute-stock')}})]),_vm._v(" "),_c('input',{directives:[{name:"model",rawName:"v-model.number",value:(set.multiplier),expression:"set.multiplier",modifiers:{"number":true}}],attrs:{"type":"number","name":_vm.getSetFieldName(setIndex, 'multiplier'),"step":"any","min":"0","placeholder":(1).toLocaleString(undefined, { minimumFractionDigits: 2 })},domProps:{"value":(set.multiplier)},on:{"input":function($event){if($event.target.composing){ return; }_vm.$set(set, "multiplier", _vm._n($event.target.value))},"blur":function($event){return _vm.$forceUpdate()}}})])])])])}),1),_vm._v(" "),(!_vm.changed)?_c('input',{attrs:{"type":"hidden","name":_vm.name + '_noupdate',"value":"1"}}):_vm._e()],1)}
 var staticRenderFns = []
 
 
-// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=60235de9&
+// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=33cd6b43&
 
 // EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
 var vue_slicksort_umd = __webpack_require__(971);
@@ -8993,6 +8993,8 @@ function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o =
 
 function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
 
+//
+//
 //
 //
 //
@@ -9197,24 +9199,25 @@ var _mewz$i18n = mewz.i18n,
       };
       set.rows.push(row);
     },
-    getSetTitle: function getSetTitle(setIndex) {
-      var set = this.sets[setIndex];
-      var attributes = [];
+    getSelectedRows: function getSelectedRows(set) {
+      return set.rows.filter(function (row) {
+        return row.attribute && row.term >= 0;
+      });
+    },
+    getSelectedRowLabels: function getSelectedRowLabels(set) {
+      var labels = [];
 
-      var _iterator2 = _createForOfIteratorHelper(set.rows),
+      var _iterator2 = _createForOfIteratorHelper(this.getSelectedRows(set)),
           _step2;
 
       try {
         for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
           var row = _step2.value;
-
-          if (!row.attribute || row.term < 0) {
-            continue;
-          }
-
-          var attribute = this.getAttributeLabel(row.attribute);
-          var term = row.term ? this.getTermLabel(row.term) : __('Any', 'woocommerce-attribute-stock');
-          attributes.push("".concat(attribute, ": ").concat(term));
+          labels.push({
+            type: 'attribute',
+            name: this.getAttributeLabel(row.attribute),
+            value: row.term ? this.getTermLabel(row.term) : __('Any', 'woocommerce-attribute-stock')
+          });
         }
       } catch (err) {
         _iterator2.e(err);
@@ -9222,20 +9225,31 @@ var _mewz$i18n = mewz.i18n,
         _iterator2.f();
       }
 
-      return attributes.length ? attributes.join(', ') : '...';
-    },
-    getMultiplierText: function getMultiplierText(setIndex) {
-      var set = this.sets[setIndex];
+      if (!labels.length) {
+        labels.push({
+          type: 'attribute',
+          value: '...'
+        });
+      }
 
-      if (set.multiplier !== '') {
-        var multiplier = parseFloat(set.multiplier);
-
-        if (multiplier !== 1.00) {
-          return "\xD7".concat(multiplier);
+      if (set.multiplier !== '' && +set.multiplier !== 1) {
+        if (+set.multiplier === 0) {
+          labels.push({
+            type: 'disabled',
+            value: '— ' + __('Disabled', 'woocommerce-attribute-stock')
+          });
+        } else {
+          labels.push({
+            type: 'multiplier',
+            value: "\xD7" + (+set.multiplier).toLocaleString(undefined, {
+              maximumSignificantDigits: 20,
+              maximumFractionDigits: 20
+            })
+          });
         }
       }
 
-      return '';
+      return labels;
     },
     getSetFieldName: function getSetFieldName(setIndex, name) {
       return "".concat(this.name, "[").concat(setIndex, "][").concat(name, "]");
@@ -9500,26 +9514,21 @@ var component = normalizeComponent(
 
 
 var $ = jQuery;
-var s = {
-  init: function init() {
-    s.initAttributes();
-    $('#post').on('submit', s.submit);
-  },
-  initAttributes: function initAttributes() {
-    new vue_runtime_esm({
-      el: '#mewz_wcas_attribute_matcher',
-      render: function render(h) {
-        return h(AttributeMatcher);
-      }
-    });
-  },
-  submit: function submit() {
-    var $statusBox = $('#mewz-wcas-stock-status');
-    $statusBox.find('.spinner').addClass('is-active');
-    $statusBox.find('#submit').prop('disabled', true);
-  }
-};
-jQuery(s.init);
+jQuery(function () {
+  new vue_runtime_esm({
+    el: '#mewz_wcas_attribute_matcher',
+    render: function render(h) {
+      return h(AttributeMatcher);
+    }
+  });
+  $('#post').on('submit', stock_edit_submit);
+});
+
+function stock_edit_submit() {
+  var $statusBox = $('#mewz-wcas-stock-status');
+  $statusBox.find('.spinner').addClass('is-active');
+  $statusBox.find('#submit').prop('disabled', true);
+}
 }();
 !function() {
 // extracted by mini-css-extract-plugin

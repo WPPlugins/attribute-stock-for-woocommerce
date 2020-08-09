@@ -3,7 +3,7 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Util\Attributes;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 class StockListFilters extends Action
 {
@@ -52,7 +52,7 @@ class StockListFilters extends Action
 
 		$this->view->render('admin/stock/list-filter', [
 			'name' => 'attribute',
-			'placeholder' => __('All Attributes'),
+			'placeholder' => __('All Attributes', 'woocommerce-attribute-stock'),
 			'options' => $options,
 		]);
 
@@ -73,7 +73,7 @@ class StockListFilters extends Action
 
 		$this->view->render('admin/stock/list-filter', [
 			'name' => 'term',
-			'placeholder' => __('All Terms'),
+			'placeholder' => __('All Terms', 'woocommerce-attribute-stock'),
 			'options' => $options,
 		]);
 	}
@@ -84,7 +84,7 @@ class StockListFilters extends Action
 
 		if ($options === null) {
 			$post_status = isset($_REQUEST['post_status']) ? $_REQUEST['post_status'] : 'all';
-			$stock_attributes = MatchSets::get_stock_attributes($post_status);
+			$stock_attributes = Matches::get_stock_attributes($post_status);
 			$attributes = Attributes::get_attributes();
 			$options = [];
 
@@ -96,20 +96,21 @@ class StockListFilters extends Action
 				$terms = [];
 
 				if ($term_ids) {
-					$term_data = get_terms([
-						'include' => $term_ids,
+					$term_labels = get_terms([
+						'include' => array_filter($term_ids),
 						'taxonomy' => 'pa_' . $attributes[$attr_id]['name'],
 						'fields' => 'id=>name',
+						'orderby' => 'none',
 						'hide_empty' => false,
 						'update_term_meta_cache' => false,
 					]);
 
-					foreach ($term_data as $term_id => $term_label) {
+					foreach ($term_labels as $term_id => $term_label) {
 						$terms[] = [$term_id, $term_label];
 					}
 
 					if (isset($term_ids[0])) {
-						$terms[] = [0, sprintf(__('"Any"', 'woocommerce-attribute-stock'), $attributes[$attr_id]['label'])];
+						$terms[] = [0, '"' . __('Any', 'woocommerce-attribute-stock') . '"'];
 					}
 				}
 

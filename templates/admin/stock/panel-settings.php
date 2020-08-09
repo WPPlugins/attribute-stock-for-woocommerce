@@ -4,23 +4,9 @@ defined('ABSPATH') or die;
 /**
  * @var Mewz\Framework\Services\View $this
  * @var Mewz\WCAS\Models\AttributeStock $stock
- * @var array $product_types
  */
 
-woocommerce_wp_select([
-	'label' => __('Product type(s)', 'woocommerce'),
-	'id' => 'mewz_wcas_product_types',
-	'name' => 'mewz_wcas[product_types][]',
-	'class' => 'wc-enhanced-select',
-	'description' => __('Product type(s) to match against. All other product types will be ignored by this attribute stock. Leave blank to match all valid product types.', 'woocommerce-attribute-stock'),
-	'desc_tip' => true,
-	'value' => $stock->product_types(),
-	'options' => $product_types,
-	'custom_attributes' => [
-		'multiple' => 'multiple',
-		'data-placeholder' => __('All product types', 'woocommerce-attribute-stock'),
-	],
-]);
+$upgrade_hint = MEWZ_WCAS_LITE ? '</span> <span class="upgrade-hint">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : '';
 
 woocommerce_wp_text_input([
 	'label' => __('Low stock threshold', 'woocommerce'),
@@ -38,10 +24,19 @@ woocommerce_wp_text_input([
 ]);
 
 woocommerce_wp_checkbox([
+	'label' => __('Match all', 'woocommerce'),
+	'id' => 'mewz_wcas_match_all',
+	'name' => 'mewz_wcas[match_all]',
+	'description' => __('Reduce stock for all matching attribute groups (not just the first match)', 'woocommerce-attribute-stock'),
+	'cbvalue' => 1,
+	'value' => (int)$stock->match_all(),
+]);
+
+woocommerce_wp_checkbox([
 	'label' => __('Limit product stock', 'woocommerce'),
 	'id' => 'mewz_wcas_limit_products',
 	'name' => 'mewz_wcas[limit_products]',
-	'description' => __('Constrain and display effective available stock on the frontend.', 'woocommerce-attribute-stock') . ' <a href="' . esc_url($this->plugin->docs_url('advanced-usage.html#limit-available-product-stock')) . '" target="_blank">' . esc_html__('Learn more', 'woocommerce-attribute-stock') . '</a>' . (MEWZ_WCAS_LITE ? '</span><span class="buytip">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : ''),
+	'description' => __('Restrict available stock for matching products and prevent over-purchasing', 'woocommerce-attribute-stock') . ' <a class="help-icon-link" href="' . esc_url($this->plugin->docs_url('advanced-usage.html#how-product-stock-limiting-works')) . '" target="_blank" title="' . esc_attr__('Learn more', 'woocommerce-attribute-stock') . '"></a>' . $upgrade_hint,
 	'cbvalue' => 1,
 	'value' => MEWZ_WCAS_LITE ? 0 : (int)$stock->limit_products(),
 	'custom_attributes' => MEWZ_WCAS_LITE ? ['disabled' => 'disabled'] : [],

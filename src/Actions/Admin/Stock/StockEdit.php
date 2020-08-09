@@ -5,7 +5,8 @@ use Mewz\Framework\Base\Action;
 use Mewz\Framework\Util\Admin;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
+use Mewz\WCAS\Util\Products;
 
 class StockEdit extends Action
 {
@@ -16,13 +17,12 @@ class StockEdit extends Action
 
 	public function __hooks()
 	{
-		add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
 		add_filter('woocommerce_screen_ids', [$this, 'woocommerce_screen_ids']);
+
+		add_action('admin_enqueue_scripts', [$this, 'admin_enqueue_scripts']);
 		add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
 
 		add_filter('post_updated_messages', [$this, 'post_updated_messages']);
-		add_filter('removable_query_args', [$this, 'removable_query_args']);
-		add_action('admin_notices', [$this, 'admin_notices']);
 
 		add_filter('admin_body_class', [$this, 'admin_body_class'], 100);
 	}
@@ -33,41 +33,43 @@ class StockEdit extends Action
 		$this->scripts->enqueue_js('wc-admin-meta-boxes');
 	}
 
+	public function woocommerce_screen_ids($screen_ids)
+	{
+		$screen_ids[] = 'mewz_attribute_stock';
+
+		return $screen_ids;
+	}
+
 	public function admin_enqueue_scripts()
 	{
 		wp_dequeue_script('autosave');
 	}
 
-	public function woocommerce_screen_ids($screen_ids)
-	{
-		$screen_ids[] = 'mewz_attribute_stock';
-
-	    return $screen_ids;
-	}
-
 	public function add_meta_boxes()
 	{
-		add_meta_box('mewz-wcas-stock-status', __('Status', 'woocommerce-attribute-stock'), [$this, 'display_status_meta_box'], 'mewz_attribute_stock', 'side', 'high');
-		add_meta_box('woocommerce-product-data', __('Stock details', 'woocommerce-attribute-stock'), [$this, 'display_details_meta_box'], 'mewz_attribute_stock', 'normal', 'high');
+		add_meta_box('mewz-wcas-status-metabox', __('Status', 'woocommerce-attribute-stock'), [$this, 'display_status_metabox'], 'mewz_attribute_stock', 'side', 'high');
+
+		add_meta_box('mewz-wcas-details-metabox', __('Stock details', 'woocommerce-attribute-stock'), [$this, 'display_details_metabox'], 'mewz_attribute_stock', 'normal', 'high');
+
+		add_meta_box('mewz-wcas-matches-metabox', __('Match rules', 'woocommerce-attribute-stock'), [$this, 'display_matches_metabox'], 'mewz_attribute_stock', 'normal');
 
 		remove_meta_box('submitdiv', 'mewz_attribute_stock', 'side');
 		remove_meta_box('slugdiv', 'mewz_attribute_stock', 'normal');
 	}
 
-	public function display_status_meta_box($post)
+	public function display_status_metabox($post)
 	{
 		$stock = AttributeStock::instance($post, 'edit');
 
 		$this->view->render('admin/stock/metabox-status', ['stock' => $stock]);
 	}
 
-	public function display_details_meta_box($post)
+	public function display_details_metabox($post)
 	{
 		$stock = AttributeStock::instance($post, 'edit');
 
 		$tabs = [
 			'inventory' => __('Inventory', 'woocommerce-attribute-stock'),
-			'attribute' => __('Attributes', 'woocommerce-attribute-stock'),
 			'settings' => __('Settings', 'woocommerce-attribute-stock'),
 		];
 
@@ -87,10 +89,63 @@ class StockEdit extends Action
 			'stock' => $stock,
 			'tabs' => $tabs,
 		]);
+	}
+
+	public function display_matches_metabox($post)
+	{
+		$stock = AttributeStock::instance($post, 'edit');
+
+		$tabs = [
+			'attributes' => __('Attributes', 'woocommerce-attribute-stock'),
+			'filters' => __('Filters', 'woocommerce-attribute-stock'),
+		];
+
+		foreach ($tabs as $key => $tab) {
+			add_action('mewz_wcas_matches_panel_' . $key, [$this, 'matches_panel_' . $key], 10, 2);
+		}
+
+		$tabs = apply_filters('mewz_wcas_matches_tabs', $tabs);
+
+		foreach ($tabs as $key => $tab) {
+			if (is_string($tab)) {
+				$tabs[$key] = ['label' => $tab];
+			}
+		}
+
+		$this->view->render('admin/stock/metabox-matches', [
+			'stock' => $stock,
+			'tabs' => $tabs,
+		]);
+	}
+
+	public function details_panel_inventory(AttributeStock $stock, $tab)
+	{
+		$this->view->render('admin/stock/panel-inventory', ['stock' => $stock]);
+	}
+
+	public function details_panel_settings(AttributeStock $stock, $tab)
+	{
+		$this->view->render('admin/stock/panel-settings', ['stock' => $stock]);
+	}
+
+	public function matches_panel_attributes(AttributeStock $stock, $tab)
+	{
+		$this->view->render('admin/stock/panel-attributes');
 
 		$this->scripts->export_js('@admin/stock-edit', 'mewz_wcas_data', [
 			'attributes' => $this->get_attribute_data(),
-			'match_sets' => array_values(MatchSets::get_sets($stock->id(), 'edit')),
+			'match_sets' => array_values(Matches::get_sets($stock->id(), 'edit')),
+		]);
+	}
+
+	public function matches_panel_filters(AttributeStock $stock, $tab)
+	{
+		$this->view->render('admin/stock/panel-filters', [
+			'stock' => $stock,
+			'products' => $this->get_product_options($stock->products()),
+			'exclude_products' => $this->get_product_options($stock->exclude_products()),
+			'categories' => $this->get_category_options(),
+			'product_types' => Products::get_product_types(),
 		]);
 	}
 
@@ -118,28 +173,60 @@ class StockEdit extends Action
 		return $attributes;
 	}
 
-	public function details_panel_inventory(AttributeStock $stock, $tab)
+	public function get_product_options($product_ids)
 	{
-		$this->view->render('admin/stock/panel-inventory', ['stock' => $stock]);
-	}
+		$options = [];
 
-	public function details_panel_attribute(AttributeStock $stock, $tab)
-	{
-		$this->view->render('admin/stock/panel-attribute', ['stock' => $stock]);
-	}
-
-	public function details_panel_settings(AttributeStock $stock, $tab)
-	{
-		$product_types = wc_get_product_types();
-
-		unset($product_types['grouped'], $product_types['external']);
-
-		// remove "product" from product type label (at least for English)
-		foreach ($product_types as &$product_type) {
-			$product_type = trim(str_replace(' product', '', $product_type));
+		foreach ($product_ids as $product_id) {
+			if ($product = wc_get_product($product_id)) {
+				$options[$product_id] = htmlspecialchars(Products::get_formatted_product_name($product));
+			}
 		}
 
-		$this->view->render('admin/stock/panel-settings', compact('stock', 'product_types'));
+		return $options;
+	}
+
+	public function get_category_options()
+	{
+		$terms = get_terms([
+			'taxonomy' => 'product_cat',
+			'hide_empty' => false,
+			'orderby' => 'name',
+		]);
+
+		$categories = [];
+
+		foreach ($terms as $term) {
+			$categories[$term->term_id] = $term;
+			$term->children = [];
+		}
+
+		$tree = [];
+
+		foreach ($categories as $cat_id => $cat) {
+			if ($cat->parent === 0 || !isset($categories[$cat->parent])) {
+				$tree[] = $cat;
+			} else {
+				$parent = $categories[$cat->parent];
+				$parent->children[] = $cat;
+				$cat->name = $parent->name . ' > ' . $cat->name;
+			}
+		}
+
+		return $this->build_category_options($tree);
+	}
+
+	public function build_category_options($tree, $options = [], $level = 0)
+	{
+		foreach ($tree as $cat) {
+			$options[$cat->term_id] = $cat->name;
+
+			if (!empty($cat->children)) {
+				$options = $this->build_category_options($cat->children, $options, $level + 1);
+			}
+		}
+
+		return $options;
 	}
 
 	public function post_updated_messages($messages)
@@ -222,21 +309,6 @@ class StockEdit extends Action
 	{
 		if (!empty($_GET['back'])) {
 			$_REQUEST['_wp_http_referer'] = $_GET['back'];
-		}
-	}
-
-	public function removable_query_args($query_args)
-	{
-		$query_args[] = 'back';
-		$query_args[] = 'success';
-
-	    return $query_args;
-	}
-
-	public function admin_notices()
-	{
-		if (!empty($_GET['success'])) {
-			Admin::display_notice('success', stripslashes($_GET['success']));
 		}
 	}
 

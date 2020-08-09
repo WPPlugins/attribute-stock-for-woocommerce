@@ -195,7 +195,7 @@ class Scripts
 	 * Alias for {@see wp_localize_script()}.
 	 *
 	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param string $object_name Name for the JavaScript object. Passed directly, so it should be qualified JS variable.
+	 * @param string $object_name Name for the JavaScript object. Passed directly, so it should be a qualified JS variable.
 	 * @param array $data The data itself. The data can be either a single or multi-dimensional array.
 	 *
 	 * @return bool

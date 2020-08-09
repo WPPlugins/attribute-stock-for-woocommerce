@@ -43,7 +43,8 @@ defined('WPINC') or die;
 		</label>
 	</th>
 	<td>
-		<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="<?= $stock->sku() ?>">
+		<input type="text" name="mewz_wcas[sku]" id="mewz_wcas_sku" value="<?= esc_attr($stock->sku()) ?>">
+
 		<p class="description">
 			<?= esc_html__('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock') ?>
 		</p>
@@ -57,7 +58,8 @@ defined('WPINC') or die;
 			</label>
 		</th>
 		<td>
-			<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="<?= $stock->quantity() ?>" step="any" placeholder="0.00">
+			<input type="number" name="mewz_wcas[quantity]" id="mewz_wcas_quantity" value="<?= $stock->quantity() ?>" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
+
 			<p class="description">
 				<?php if (!empty($attribute_level)): ?>
 					<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
