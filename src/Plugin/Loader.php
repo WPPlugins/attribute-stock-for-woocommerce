@@ -19,6 +19,7 @@ class Loader extends Plugin\Loader
 
 		// load sitewide actions
 		$this->load_common_actions();
+		$this->load_compatibility_actions();
 
 		if ($this->context->admin) {
 			// load admin actions
@@ -90,7 +91,15 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\UpdateOrderStock::class);
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
-		$this->action(Actions\Common\WooCommerce::class);
+	}
+
+	public function load_compatibility_actions()
+	{
+		$this->action(Actions\Compatibility\WooCommerce::class);
+
+		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
+			$this->action(Actions\Compatibility\WPLister::class);
+		}
 	}
 
 	public function load_rest_api()

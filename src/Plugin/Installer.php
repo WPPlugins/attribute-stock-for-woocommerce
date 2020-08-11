@@ -43,7 +43,7 @@ class Installer extends Plugin\Installer
 	{
 	    parent::update();
 
-		$this->plugin->cache->invalidate(['match_sets', 'stock', 'attribute_level']);
+		$this->plugin->cache->invalidate('match_sets', 'stock', 'attribute_level');
 	}
 
 	public function uninstall()

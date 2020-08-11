@@ -24,15 +24,6 @@ woocommerce_wp_text_input([
 ]);
 
 woocommerce_wp_checkbox([
-	'label' => __('Match all', 'woocommerce'),
-	'id' => 'mewz_wcas_match_all',
-	'name' => 'mewz_wcas[match_all]',
-	'description' => __('Reduce stock for all matching attribute groups (not just the first match)', 'woocommerce-attribute-stock'),
-	'cbvalue' => 1,
-	'value' => (int)$stock->match_all(),
-]);
-
-woocommerce_wp_checkbox([
 	'label' => __('Limit product stock', 'woocommerce'),
 	'id' => 'mewz_wcas_limit_products',
 	'name' => 'mewz_wcas[limit_products]',
@@ -40,4 +31,13 @@ woocommerce_wp_checkbox([
 	'cbvalue' => 1,
 	'value' => MEWZ_WCAS_LITE ? 0 : (int)$stock->limit_products(),
 	'custom_attributes' => MEWZ_WCAS_LITE ? ['disabled' => 'disabled'] : [],
+]);
+
+woocommerce_wp_checkbox([
+	'label' => __('Match all groups', 'woocommerce'),
+	'id' => 'mewz_wcas_match_all',
+	'name' => 'mewz_wcas[match_all]',
+	'description' => __('Reduce stock for multiple matching attribute groups at the same time', 'woocommerce-attribute-stock') . ' <a class="help-icon-link" href="' . esc_url($this->plugin->docs_url('advanced-usage.html#settings-tab')) . '" target="_blank" title="' . esc_attr__('Learn more', 'woocommerce-attribute-stock') . '"></a>',
+	'cbvalue' => 1,
+	'value' => (int)$stock->match_all(),
 ]);

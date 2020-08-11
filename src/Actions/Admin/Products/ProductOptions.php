@@ -13,7 +13,6 @@ class ProductOptions extends Action
 
 	public function display_options()
 	{
-		/** @var \WC_Product $product_object */
 		global $product_object;
 
 		woocommerce_wp_checkbox([

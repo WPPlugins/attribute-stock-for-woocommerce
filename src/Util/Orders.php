@@ -222,6 +222,11 @@ class Orders
 			$title = __('Attribute stock adjusted', 'woocommerce-attribute-stock');
 		}
 
-		$order->add_order_note($title . ":\n" . implode("\n", $lines));
+		$order_note = $title . ":\n" . implode("\n", $lines);
+		$order_note = apply_filters('mewz_wcas_order_note', $order_note, $order, $operation, $changes, $title, $lines);
+
+		if ($order_note) {
+			$order->add_order_note($order_note);
+		}
 	}
 }

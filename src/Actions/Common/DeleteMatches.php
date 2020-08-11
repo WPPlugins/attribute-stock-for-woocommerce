@@ -2,7 +2,6 @@
 namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
-use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Util\Matches;
 
 class DeleteMatches extends Action

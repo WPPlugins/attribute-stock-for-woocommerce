@@ -97,20 +97,26 @@ function inlineEditQuantity(e) {
       $input.off('blur', handleUpdateStock);
       handleUpdateStock();
     } else if (e.key === 'Tab') {
-      if (e.shiftKey) {
-        var $prevEditButton = $td.parent('tr').prev('tr').find('.inline-edit-quantity');
+      var $tr = $td.parent('tr');
+      var $nextButton;
 
-        if ($prevEditButton.length) {
-          e.preventDefault();
-          $prevEditButton.click();
+      if (e.shiftKey) {
+        $nextButton = $tr.prev('tr').find('.inline-edit-quantity');
+
+        if (!$nextButton.length) {
+          $nextButton = $tr.siblings('tr:last-of-type').find('.inline-edit-quantity');
         }
       } else {
-        var $nextEditButton = $td.parent('tr').next('tr').find('.inline-edit-quantity');
+        $nextButton = $tr.next('tr').find('.inline-edit-quantity');
 
-        if ($nextEditButton.length) {
-          e.preventDefault();
-          $nextEditButton.click();
+        if (!$nextButton.length) {
+          $nextButton = $tr.siblings('tr:first-of-type').find('.inline-edit-quantity');
         }
+      }
+
+      if ($nextButton.length) {
+        e.preventDefault();
+        $nextButton.click();
       }
     }
   });
