@@ -37,17 +37,14 @@ class UpdateOrderStock extends Action
 
 	public function ajax_order_items_added($added_items)
 	{
-		if (!$added_items) return;
-
-		/** @var \WC_Order_Item_Product $added_item */
-		foreach ($added_items as $added_item) {
-			Orders::update_order_item_attribute_stock($added_item, 'reduce');
+		if ($added_items) {
+			Orders::update_order_items_attribute_stock($added_items, 'reduce');
 		}
 	}
 
 	public function before_delete_order_item($item_id)
 	{
-		Orders::update_order_item_attribute_stock($item_id, 'restore');
+		Orders::update_order_items_attribute_stock($item_id, 'restore');
 	}
 
 	public function before_save_order_items($order_id, $item_data)
@@ -55,6 +52,8 @@ class UpdateOrderStock extends Action
 		if (empty($item_data['order_item_id'])) {
 			return;
 		}
+
+		$order_items = [];
 
 		foreach ($item_data['order_item_id'] as $item_id) {
 			/** @var \WC_Order_Item_Product $item */
@@ -64,13 +63,12 @@ class UpdateOrderStock extends Action
 				continue;
 			}
 
-			$prev_qty = $item->get_quantity('edit');
 			$item->set_quantity((float)$item_data['order_item_qty'][$item_id]);
 
-			Orders::update_order_item_attribute_stock($item, 'sync');
-
-			$item->set_quantity($prev_qty);
+			$order_items[] = $item;
 		}
+
+		Orders::update_order_items_attribute_stock($order_items, 'sync', $order_id);
 	}
 
 	public function refund_created($refund_id, $args)
@@ -80,6 +78,7 @@ class UpdateOrderStock extends Action
 	    }
 
 	    $refunded_items = $args['line_items'];
+		$order_items = [];
 
 	    /** @var \WC_Order_Item_Product $item */
 		foreach ($order->get_items() as $item_id => $item) {
@@ -87,7 +86,9 @@ class UpdateOrderStock extends Action
 				continue;
 			}
 
-			Orders::update_order_item_attribute_stock($item, 'restore', (float)$refunded_items[$item_id]['qty']);
+			$order_items[] = [$item, (float)$refunded_items[$item_id]['qty']];
 		}
+
+		Orders::update_order_items_attribute_stock($order_items, 'restore', $order);
 	}
 }

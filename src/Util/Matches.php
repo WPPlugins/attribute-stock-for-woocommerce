@@ -119,20 +119,22 @@ class Matches
 	{
 		$matches = [];
 
-		foreach (self::match_raw_stock($attributes) as $i => $match) {
-			$stock = AttributeStock::instance($match['stock_id']);
+		if ($raw_matches = self::match_raw_stock($attributes)) {
+			foreach ($raw_matches as $i => $match) {
+				$stock = AttributeStock::instance($match['stock_id']);
 
-			if (!$stock->exists() || !$stock->enabled() || !self::validate_filters($stock, $product)) {
-				continue;
+				if (!$stock->exists() || !$stock->enabled() || !self::validate_filters($stock, $product)) {
+					continue;
+				}
+
+				if ($stock->match_all()) {
+					$match['multiplier'] = $match['multiplier_all'];
+				}
+
+				unset($match['multiplier_all']);
+
+				$matches[] = $match;
 			}
-
-			if ($stock->match_all()) {
-				$match['multiplier'] = $match['multiplier_all'];
-			}
-
-			unset($match['multiplier_all']);
-
-			$matches[] = $match;
 		}
 
 		/**
@@ -206,16 +208,18 @@ class Matches
 
 			$matches = $wpdb->get_results($query, ARRAY_A);
 
-			foreach ($matches as &$match) {
-				$match['stock_id'] = (int)$match['stock_id'];
-				$match['multiplier'] = (float)$match['multiplier'];
-				$match['multiplier_all'] = (float)$match['multiplier_all'];
+			if ($matches) {
+				foreach ($matches as &$match) {
+					$match['stock_id'] = (int)$match['stock_id'];
+					$match['multiplier'] = (float)$match['multiplier'];
+					$match['multiplier_all'] = (float)$match['multiplier_all'];
+				}
 			}
 
 			Mewz_WCAS()->cache->set($cache_key, $matches, $cache_tags);
 		}
 
-		return $matches;
+		return $matches ?: [];
 	}
 
 	/**
@@ -360,9 +364,9 @@ class Matches
 
 		// if product type isn't valid, fail
 		if ($valid_types = $stock->product_types()) {
-			$product_type = $product->get_type();
+			$product_type = \WC_Product_Factory::get_product_type($parent_id ?: $product_id);
 
-			if (!in_array($product_type === 'variation' ? 'variable' : $product_type, $valid_types)) {
+			if (!in_array($product_type, $valid_types)) {
 				return false;
 			}
 		}

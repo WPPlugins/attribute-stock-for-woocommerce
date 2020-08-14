@@ -87,6 +87,16 @@ abstract class PostModel extends Model
 		return self::$instance[$context][$post_id] = new static($id, $context);
 	}
 
+	/**
+	 * @param int $id The post ID
+	 */
+	public static function unset_instances($id)
+	{
+		foreach (self::$instance as $context => $instances) {
+		    unset(self::$instance[$context][$id]);
+		}
+	}
+
 	public static function get_post_prop($prop)
 	{
 		$prop = self::get_alias_prop($prop) ?: $prop;
@@ -592,30 +602,41 @@ abstract class PostModel extends Model
 	 *                            for example when saving during an admin post screen save to avoid
 	 *                            multiple calls to {@see wp_update_post()} for the same post.
 	 *
-	 * @return int|false|null The post ID on success, false on failure, null if nothing to save
+	 * @return array|false Array of updated data on success (empty if nothing to update), false on failure
 	 */
 	public function save($direct_update = false)
 	{
 		do_action(static::hook_name('before_save'), $this);
 
+		$updated = [];
+
 		if (!$this->id) {
 			$post_id = $this->insert();
-			if (!$post_id) return $post_id;
+
+			if ($post_id === false) {
+				return false;
+			} elseif ($post_id === null) {
+				return [];
+			} else {
+				$updated['id'] = $post_id;
+			}
 
 			$this->id = $post_id;
 			$operation = 'insert';
 		}
 		elseif ($this->prev_data) {
-			$changes = $this->update($direct_update);
-			if (!$changes) return $changes;
+			$updated = $this->update($direct_update);
+			if (!$updated) return $updated;
 
 			$operation = 'update';
 		}
-		else return null;
+		else return [];
 
-		do_action(static::hook_name('saved'), $this, $operation, isset($changes) ? $changes : []);
+		self::unset_instances($this->id);
 
-		return $this->id;
+		do_action(static::hook_name('saved'), $this, $operation, $updated);
+
+		return $updated;
 	}
 
 	/**
@@ -653,7 +674,7 @@ abstract class PostModel extends Model
 	/**
 	 * @param bool $direct_update Save post data directly to the database
 	 *
-	 * @return array|false|null An array of changes on success, false on failure, null if nothing to update
+	 * @return array|false An array of updated data on success (empty if nothing to update), false on failure
 	 */
 	protected function update($direct_update = false)
 	{
@@ -696,14 +717,14 @@ abstract class PostModel extends Model
 			$updated = true;
 		}
 
-		if (!$updated) return null;
+		if (!$updated) return [];
 
-		$changes = $this->get_changes();
+		$updated = $this->get_changes();
 		$this->flush_changes();
 
-		do_action(static::hook_name('updated'), $this, $data, $changes);
+		do_action(static::hook_name('updated'), $this, $data, $updated);
 
-		return $changes;
+		return $updated;
 	}
 
 	protected function collect_insert_data()
@@ -725,7 +746,7 @@ abstract class PostModel extends Model
 
 	protected function collect_update_data()
 	{
-		$data = $this->collect_save_data($this->get_changes());
+		$data = $this->collect_save_data($this->get_changes(true));
 
 		if ($data['post']) {
 			$data['post'] = ['ID' => $this->id] + $data['post'];
@@ -761,6 +782,8 @@ abstract class PostModel extends Model
 	{
 		if (!$this->id) return false;
 
+		$id = $this->id;
+
 		if ($permanent) {
 			$result = wp_delete_post($this->id, true);
 
@@ -781,6 +804,8 @@ abstract class PostModel extends Model
 				}
 			}
 		}
+
+		self::unset_instances($id);
 
 		do_action(self::hook_name('deleted'), $this, $permanent, $result);
 
@@ -817,6 +842,8 @@ abstract class PostModel extends Model
 				$this->post->post_status = $prev_status;
 			}
 		}
+
+		self::unset_instances($this->id);
 
 		do_action(self::hook_name('untrashed'), $this, $result);
 

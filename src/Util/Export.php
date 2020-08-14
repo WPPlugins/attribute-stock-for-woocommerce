@@ -285,10 +285,8 @@ class Export
 		$stock = new AttributeStock(null, 'edit');
 		$stock->bind($data);
 
-		$stock_id = $stock->save();
-
-		if ($stock_id && $attributes) {
-			Matches::save_sets($stock_id, $attributes);
+		if ($stock->save() && $attributes) {
+			Matches::save_sets($stock->id(), $attributes);
 		}
 
 		do_action('mewz_wcas_imported_row', $row, $stock);

@@ -8,7 +8,11 @@ class Orders
 	const REDUCED_STOCK_META = '_mewz_wcas_reduced_stock';
 
 	/**
-	 * @param int|\WC_Order $order
+	 * Update attribute stock for all line items of the specified order.
+	 *
+	 * Note: This will add an order note to the order.
+	 *
+	 * @param \WC_Order|int $order
 	 * @param string $operation 'reduce', 'restore' or 'sync'
 	 *
 	 * @return bool
@@ -23,39 +27,85 @@ class Orders
 			return false;
 		}
 
+		return self::update_order_items_attribute_stock($order->get_items(), $operation, $order);
+	}
+
+	/**
+	 * Update attribute stock for one or more order line items.
+	 *
+	 * Important: All order items must be from the same order else hellfire shall rain from the skies.
+	 *
+	 * Note: This will add an order note to the order.
+	 *
+	 * @param \WC_Order_Item_Product|\WC_Order_Item_Product[]|int|array $order_items
+	 * @param string $operation 'reduce', 'restore' or 'sync'
+	 * @param \WC_Order|int $order
+	 *
+	 * @return array|bool
+	 */
+	public static function update_order_items_attribute_stock($order_items, $operation = 'reduce', $order = null)
+	{
+		if (!$order_items || !in_array($operation, ['reduce', 'restore', 'sync'])) {
+			return false;
+		}
+
+		if ($order !== null && !$order instanceof \WC_Order) {
+			$order = wc_get_order($order);
+		}
+
 		$changes = [];
 
-		/** @var \WC_Order_Item_Product $item */
-		foreach ($order->get_items() as $item) {
-			$item_changes = self::update_order_item_attribute_stock($item, $operation);
+		foreach ((array)$order_items as $order_item) {
+			if (!$order_item) continue;
 
-			if ($item_changes) {
-				foreach ($item_changes as $stock_id => $qty) {
-					if (!isset($changes[$stock_id])) {
-						$changes[$stock_id] = $qty;
-					} else {
-						$changes[$stock_id] += $qty;
-					}
-				}
+			if (is_array($order_item)) {
+				if (empty($order_item[0])) continue;
+
+				$order_item = $order_item[0];
+				$quantity = isset($order_item[1]) ? $order_item[1] : null;
+			} else {
+				$quantity = null;
+			}
+
+			$order_item = self::get_valid_order_line_item($order_item);
+			if (!$order_item) continue;
+
+			$change = self::update_order_item_attribute_stock($order_item, $operation, $quantity);
+			if ($change === false) continue;
+
+			$changes[] = $change;
+
+			if (!$order) {
+				$order = $order_item->get_order();
 			}
 		}
 
 		if ($changes) {
-			self::add_stock_change_order_note($order, $operation, $changes);
+			$changes = self::merge_changes(...$changes);
+
+			if ($changes) {
+				self::add_stock_change_order_note($order, $operation, $changes);
+			}
 		}
 
-		do_action('mewz_wcas_order_attribute_stock_updated', $order, $operation, $changes);
+		if ($order) {
+			do_action('mewz_wcas_order_attribute_stock_updated', $order, $operation, $changes);
+		}
 
-		return true;
+		return $changes;
 	}
 
 	/**
-	 * @param int|\WC_Order_Item_Product $order_item
+	 * Update attribute stock for a single order line item.
+	 *
+	 * Note: This will NOT add an order note to the order.
+	 *
+	 * @param \WC_Order_Item_Product|int $order_item
 	 * @param string $operation 'reduce', 'restore' or 'sync'
 	 * @param float $quantity If set, stock is updated by this amount regardless of whether it
 	 *                        has been updated before. Useful for incremental stock updates.
 	 *
-	 * @return array|bool
+	 * @return array|false
 	 */
 	public static function update_order_item_attribute_stock($order_item, $operation = 'reduce', $quantity = null)
 	{
@@ -63,11 +113,7 @@ class Orders
 			return false;
 		}
 
-		if (!$order_item instanceof \WC_Order_Item && !$order_item = \WC_Order_Factory::get_order_item($order_item)) {
-			return false;
-		}
-
-		if (!$order_item->get_id() || $order_item->get_type() !== 'line_item') {
+		if (!$order_item = self::get_valid_order_line_item($order_item)) {
 			return false;
 		}
 
@@ -89,7 +135,7 @@ class Orders
 				$operation = 'restore';
 				$quantity = $reduced_qty - $item_qty;
 			} else {
-				return true;
+				return [];
 			}
 		}
 
@@ -127,6 +173,7 @@ class Orders
 			$stock->save();
 
 			$changes[$stock->id()] = [
+				'amount' => $adjust_amount,
 				'from' => $prev_quantity,
 				'to' => $new_quantity,
 			];
@@ -149,6 +196,24 @@ class Orders
 		do_action('mewz_wcas_order_item_attribute_stock_updated', $order_item, $operation, $reduced_qty, $changes);
 
 		return $changes;
+	}
+
+	/**
+	 * @param \WC_Order_Item|int $order_item
+	 *
+	 * @return \WC_Order_Item_Product|false
+	 */
+	public static function get_valid_order_line_item($order_item)
+	{
+		if (!$order_item instanceof \WC_Order_Item && !$order_item = \WC_Order_Factory::get_order_item($order_item)) {
+			return false;
+		}
+
+		if (!$order_item->get_id() || $order_item->get_type() !== 'line_item') {
+			return false;
+		}
+
+		return $order_item;
 	}
 
 	/**
@@ -189,30 +254,66 @@ class Orders
 	}
 
 	/**
+	 * @param array ...$changes
+	 *
+	 * @return array
+	 */
+	public static function merge_changes(...$changes)
+	{
+		$merged = [];
+
+		foreach ($changes as $change) {
+			if (!$change) continue;
+
+			foreach ($change as $stock_id => $values) {
+				if (!isset($merged[$stock_id])) {
+					$merged[$stock_id] = $values;
+				} else {
+					$merged[$stock_id]['amount'] += $values['amount'];
+					$merged[$stock_id]['to'] = $values['to'];
+				}
+			}
+		}
+
+		return $merged;
+	}
+
+	/**
 	 * @param \WC_Order|int $order
 	 * @param string $operation
 	 * @param array $changes
 	 */
 	public static function add_stock_change_order_note($order, $operation, array $changes)
 	{
-		if (!$changes) return;
-
 		if (!$order instanceof \WC_Order) {
 			$order = wc_get_order($order);
 		}
 
 		if (!$order) return;
 
+		$changes = apply_filters('mewz_wcas_order_note_stock_changes', $changes, $order, $operation);
+
+		if (!$changes) return;
+
 		$lines = [];
 
 		foreach ($changes as $stock_id => $change) {
+			if (!isset($change['from'], $change['to']) || $change['from'] == $change['to']) {
+				continue;
+			}
+
 		    $stock = AttributeStock::instance($stock_id);
 
 		    $sku = $stock->sku();
 		    $title = $stock->title() . ($sku != '' ? " ($sku)" : '');
 
-			$lines[] = sprintf('%s %s &rarr; %s', $title, $change['from'], $change['to']);
+			$from = apply_filters(AttributeStock::hook_name('get_quantity'), $change['from'], $stock);
+			$to = apply_filters(AttributeStock::hook_name('get_quantity'), $change['to'], $stock);
+
+			$lines[] = sprintf('%s %s &rarr; %s', $title, $from, $to);
 		}
+
+		if (!$lines) return;
 
 		if ($operation === 'reduce') {
 			$title = __('Attribute stock reduced', 'woocommerce-attribute-stock');

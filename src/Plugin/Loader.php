@@ -35,17 +35,6 @@ class Loader extends Plugin\Loader
 			add_action('template_redirect', [$this, 'template_redirect'], 0);
 			add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
 		}
-
-		// limit product stock based on context (defaults to frontend requests only)
-		if (!MEWZ_WCAS_LITE) {
-			if ($this->context->admin || $this->context->cron || $this->context->cli) {
-				// immediately load products limits action since 'parse_request' isn't available in these contexts
-				$this->load_product_limits();
-			} else {
-				// load only after request has been parsed so we can check for REST API requests
-				add_action('parse_request', [$this, 'load_product_limits'], 0);
-			}
-		}
 	}
 
 	public function register_post_types()
@@ -91,6 +80,10 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\UpdateOrderStock::class);
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
+
+		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
+			$this->action(Actions\Common\ProductLimits::class);
+		}
 	}
 
 	public function load_compatibility_actions()
@@ -105,13 +98,6 @@ class Loader extends Plugin\Loader
 	public function load_rest_api()
 	{
 		$this->action(Actions\Admin\Stock\StockAjax::class);
-	}
-
-	public function load_product_limits()
-	{
-		if (apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
-			$this->action(Actions\Common\ProductLimits::class);
-		}
 	}
 
 	public function admin_init()

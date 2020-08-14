@@ -1,5 +1,5 @@
 <?php
-use Mewz\WCAS\Util\MatchSets;
+use Mewz\WCAS\Util\Matches;
 
 defined('WPINC') or die;
 
@@ -42,7 +42,7 @@ defined('WPINC') or die;
 
 						<td class="column-quantity">
 							<?php if ($term): ?>
-								<?= MatchSets::get_term_display_quantity($stock, $term->taxonomy, $term->term_id) ?>
+								<?= Matches::get_term_display_quantity($stock, $term->taxonomy, $term->term_id) ?>
 							<?php else: ?>
 								<?= $stock->quantity() ?>
 							<?php endif; ?>

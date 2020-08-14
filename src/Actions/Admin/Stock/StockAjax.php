@@ -20,7 +20,7 @@ class StockAjax extends Action
 
 	public function permission_check(\WP_REST_Request $request)
 	{
-		$stock = AttributeStock::instance((int)$request->get_param('id'));
+		$stock = AttributeStock::instance((int)$request->get_param('id'), 'edit');
 
 		if (!$stock->exists()) {
 			return new \WP_Error('mewz_wcas_stock_invalid_id', __('Invalid attribute stock ID.', 'woocommerce-attribute-stock'), ['status' => 404]);
@@ -31,19 +31,25 @@ class StockAjax extends Action
 
 	public function update_stock(\WP_REST_Request $request)
 	{
-		$stock = AttributeStock::instance((int)$request->get_param('id'));
-		$stock->bind($request->get_body_params());
+		$stock = AttributeStock::instance((int)$request->get_param('id'), 'edit');
+		$params = $request->get_body_params();
 
-		$changes = $stock->get_changes();
+		$stock->bind($params);
 
-		if ($stock->save() === false) {
+		if (!isset($params['quantity']) && isset($params['adjust_quantity'])) {
+			$stock->adjust_quantity((float)$params['adjust_quantity']);
+		}
+
+		$updated = $stock->save();
+
+		if ($updated === false) {
 			return new \WP_Error('mewz_wcas_stock_save_error', $stock->get_error_message());
 		}
 
-		if (isset($changes['quantity'])) {
-			$changes['formatted_quantity'] = $stock->formatted_quantity();
+		if (isset($updated['quantity'])) {
+			$updated['formatted_quantity'] = $stock->formatted_quantity();
 		}
 
-		return rest_ensure_response($changes);
+		return rest_ensure_response($updated);
 	}
 }

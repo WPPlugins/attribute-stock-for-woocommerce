@@ -143,7 +143,7 @@ abstract class Model
 		return $data;
 	}
 
-	public function get_changes()
+	public function get_changes($raw = false)
 	{
 		if ($this->changes === null) {
 			$this->changes = [];
@@ -153,6 +153,18 @@ abstract class Model
 					$this->changes[$prop] = $this->data[$prop];
 				}
 			}
+		}
+
+		if (!$raw && $this->changes && static::$alias_props) {
+			$aliases = array_flip(static::$alias_props);
+			$changes = [];
+
+			foreach ($this->changes as $prop => $value) {
+				$prop = isset($aliases[$prop]) ? $aliases[$prop] : $prop;
+				$changes[$prop] = $value;
+			}
+
+			return $changes;
 		}
 
 		return $this->changes;
@@ -216,6 +228,7 @@ abstract class Model
 		if ($value !== $current) {
 			$this->prev_data[$prop] = $current;
 			$this->data[$prop] = $value;
+			$this->changes = null;
 		}
 
 		return true;
@@ -235,16 +248,34 @@ abstract class Model
 		}
 	}
 
+	public function get_original($prop)
+	{
+		$prop = self::get_alias_prop($prop) ?: $prop;
+
+		if (array_key_exists($prop, $this->prev_data)) {
+			$current = $this->data[$prop];
+			$this->data[$prop] = $this->prev_data[$prop];
+			$original = $this->$prop();
+			$this->data[$prop] = $current;
+
+			return $original;
+		} else {
+			return $this->$prop();
+		}
+	}
+
 	public function get_contextual($prop, $context = 'view')
 	{
-		$prev_context = $this->context;
-		$this->context = $context;
+		if ($context === $this->context) {
+			return $this->$prop();
+		} else {
+			$prev_context = $this->context;
+			$this->context = $context;
+			$value = $this->$prop();
+			$this->context = $prev_context;
 
-		$value = $this->$prop();
-
-		$this->context = $prev_context;
-
-		return $value;
+			return $value;
+		}
 	}
 
 	/**

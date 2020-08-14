@@ -1,4 +1,28 @@
 /******/ (function() { // webpackBootstrap
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		if(__webpack_module_cache__[moduleId]) {
+/******/ 			return __webpack_module_cache__[moduleId].exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
 /******/ 	/************************************************************************/
 !function() {
 "use strict";
@@ -66,7 +90,7 @@ var inline_edit_$ = jQuery;
 var _window$mewz_wcas_sto = window.mewz_wcas_stock_list_data,
     rest_url = _window$mewz_wcas_sto.rest_url,
     rest_nonce = _window$mewz_wcas_sto.rest_nonce;
-var qtyInputPlaceholder = 0 .toLocaleString(undefined, {
+var placeholder = 0 .toLocaleString(undefined, {
   minimumFractionDigits: 2
 });
 var localeStringParams = {
@@ -76,45 +100,36 @@ var localeStringParams = {
 var $table;
 function inline_edit_load() {
   $table = inline_edit_$('#the-list');
-  $table.on('click', '.inline-edit-quantity', inlineEditQuantity);
+  $table.on('click', '.inline-edit-quantity .action-button', inlineEditQuantity);
 }
 
 function inlineEditQuantity(e) {
   var $button = inline_edit_$(this);
-  var $td = $button.closest('td');
-  var currentQty = +$button.data('value');
-  var $input = makeInput('number', currentQty);
-  $td.append($input);
+  var $edit = $button.parent();
+  var $td = $edit.closest('td');
+  var action = $button.data('action');
+  var currentQty = +$edit.data('quantity');
+  var value = action === 'adjust' ? '' : currentQty;
+  var $input = makeInput('number', value, placeholder);
+  var $inputIcon = inline_edit_$('<span class="icon"></span>');
+  var $inputWrap = inline_edit_$("<span class=\"inline-edit-input-wrap ".concat(action, "\"></span>"));
+  $td.append($inputWrap.append($input, $inputIcon));
   $input.select();
   $td.addClass('inline-editing');
-  $input.on('blur', handleUpdateStock);
+  $input.on('blur', stopEditing);
   $input.on('keydown', function (e) {
     if (e.key === 'Escape') {
-      $input.remove();
-      $td.removeClass('inline-editing');
+      stopEditing();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      $input.off('blur', handleUpdateStock);
       handleUpdateStock();
     } else if (e.key === 'Tab') {
+      handleUpdateStock();
       var $tr = $td.parent('tr');
-      var $nextButton;
+      var buttonSelector = ".".concat(action, "-quantity-button");
+      var $nextButton = getNextButton($tr, buttonSelector, e.shiftKey);
 
-      if (e.shiftKey) {
-        $nextButton = $tr.prev('tr').find('.inline-edit-quantity');
-
-        if (!$nextButton.length) {
-          $nextButton = $tr.siblings('tr:last-of-type').find('.inline-edit-quantity');
-        }
-      } else {
-        $nextButton = $tr.next('tr').find('.inline-edit-quantity');
-
-        if (!$nextButton.length) {
-          $nextButton = $tr.siblings('tr:first-of-type').find('.inline-edit-quantity');
-        }
-      }
-
-      if ($nextButton.length) {
+      if ($nextButton) {
         e.preventDefault();
         $nextButton.click();
       }
@@ -124,45 +139,63 @@ function inlineEditQuantity(e) {
 
   function handleUpdateStock() {
     var newQty = +$input.val();
-    $input.remove();
-    $td.removeClass('inline-editing');
+    stopEditing();
 
-    if (newQty === currentQty) {
+    if (action === 'adjust' ? !newQty : newQty === currentQty) {
       return;
     }
 
     $stockQuantity = $td.find('.stock-quantity');
-    origStockQtyHtml = $stockQuantity.html();
+
+    if (action === 'edit') {
+      origStockQtyHtml = $stockQuantity.html();
+      $stockQuantity.text(newQty.toLocaleString(undefined, localeStringParams));
+    }
+
     $td.addClass('inline-edit-pending');
-    $stockQuantity.text(newQty.toLocaleString(undefined, localeStringParams));
-    ajaxUpdateStock($button.data('stock-id'), {
+    $td.find('.action-button').prop('disabled', true);
+    var data = action === 'adjust' ? {
+      adjust_quantity: newQty
+    } : {
       quantity: newQty
-    }).done(onSuccess).error(onError).always(function () {
-      return $td.removeClass('inline-edit-pending');
-    });
+    };
+    ajaxUpdateStock($edit.data('stock-id'), data).done(onSuccess).error(onError).always(onComplete);
   }
 
-  function onSuccess(changes) {
-    if (!changes || !('quantity' in changes) || !('formatted_quantity' in changes)) {
+  function stopEditing() {
+    $inputWrap.remove();
+    $td.removeClass('inline-editing');
+  }
+
+  function onSuccess(updated) {
+    if (!updated || !('quantity' in updated) || !('formatted_quantity' in updated)) {
       return onError();
     }
 
-    $td.find('.stock-quantity').replaceWith(changes.formatted_quantity);
-    $button.data('value', changes.quantity);
+    $td.find('.stock-quantity').replaceWith(updated.formatted_quantity);
+    $edit.data('quantity', updated.quantity);
+    $td.trigger('mewz_wcas_inline_stock_quantity_updated', [updated]);
   }
 
   function onError() {
-    $stockQuantity.html(origStockQtyHtml);
+    if (action === 'edit') {
+      $stockQuantity.html(origStockQtyHtml);
+    }
+  }
+
+  function onComplete() {
+    $td.removeClass('inline-edit-pending');
+    $td.find('.action-button').prop('disabled', false);
   }
 }
 
-function makeInput(type, value) {
+function makeInput(type, value, placeholder) {
   return inline_edit_$('<input/>', {
     type: type,
     value: value,
-    class: 'inline-edit-input',
+    class: 'inline-edit-input inline-edit-input-quantity',
     step: 'any',
-    placeholder: qtyInputPlaceholder
+    placeholder: placeholder
   });
 }
 
@@ -175,6 +208,34 @@ function ajaxUpdateStock(stockId, data) {
       xhr.setRequestHeader('X-WP-Nonce', rest_nonce);
     }
   });
+}
+
+function getNextButton($tr, buttonSelector) {
+  var prev = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+  var $nextRow = getNextRow($tr, prev);
+  if ($nextRow.is($tr)) return false;
+  var $nextButton = $nextRow.find(buttonSelector);
+  if (!$nextButton.length) return false;
+
+  while ($nextButton.prop('disabled')) {
+    $nextRow = getNextRow($nextRow, prev);
+    if ($nextRow.is($tr)) return false;
+    $nextButton = $nextRow.find(buttonSelector);
+    if (!$nextButton.length) return false;
+  }
+
+  return $nextButton;
+}
+
+function getNextRow($tr) {
+  var prev = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  var $nextRow = prev ? $tr.prev('tr') : $tr.next('tr');
+
+  if (!$nextRow.length) {
+    $nextRow = prev ? $tr.siblings('tr:last-of-type') : $tr.siblings('tr:first-of-type');
+  }
+
+  return $nextRow;
 }
 // CONCATENATED MODULE: ./admin/stock-list/index.js
 

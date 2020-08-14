@@ -301,7 +301,7 @@ class AttributeStock extends PostModel
 
 	public function formatted_quantity()
 	{
-		$quantity = $this->quantity();
+		$quantity = $this->get_contextual('quantity');
 		$parts = explode('.', $quantity, 2);
 
 		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';

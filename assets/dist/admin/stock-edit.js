@@ -6,7 +6,7 @@
 
 (function (global, factory) {
 	 true ? factory(exports) :
-	undefined;
+	0;
 }(this, (function (exports) { 'use strict';
 
 // Export Sortable Element Component Mixin
@@ -2121,7 +2121,7 @@ function set (target, key, val) {
   }
   var ob = (target).__ob__;
   if (target._isVue || (ob && ob.vmCount)) {
-     false && false;
+     false && 0;
     return val
   }
   if (!ob) {
@@ -2145,7 +2145,7 @@ function del (target, key) {
   }
   var ob = (target).__ob__;
   if (target._isVue || (ob && ob.vmCount)) {
-     false && false;
+     false && 0;
     return
   }
   if (!hasOwn(target, key)) {
@@ -2268,7 +2268,7 @@ strats.data = function (
 ) {
   if (!vm) {
     if (childVal && typeof childVal !== 'function') {
-       false && false;
+       false && 0;
 
       return parentVal
     }
@@ -2326,7 +2326,7 @@ function mergeAssets (
 ) {
   var res = Object.create(parentVal || null);
   if (childVal) {
-     false && false;
+     false && 0;
     return extend(res, childVal)
   } else {
     return res
@@ -3079,7 +3079,7 @@ function updateListeners (
     old = oldOn[name];
     event = normalizeEvent(name);
     if (isUndef(cur)) {
-       false && false;
+       false && 0;
     } else if (isUndef(old)) {
       if (isUndef(cur.fns)) {
         cur = on[name] = createFnInvoker(cur, vm);
@@ -3599,7 +3599,7 @@ function bindObjectProps (
 ) {
   if (value) {
     if (!isObject(value)) {
-       false && false;
+       false && 0;
     } else {
       if (Array.isArray(value)) {
         value = toObject(value);
@@ -3704,7 +3704,7 @@ function markStaticNode (node, key, isOnce) {
 function bindObjectListeners (data, value) {
   if (value) {
     if (!isPlainObject(value)) {
-       false && false;
+       false && 0;
     } else {
       var on = data.on = data.on ? extend({}, data.on) : {};
       for (var key in value) {
@@ -4193,7 +4193,7 @@ function _createElement (
   normalizationType
 ) {
   if (isDef(data) && isDef((data).__ob__)) {
-     false && false;
+     false && 0;
     return createEmptyVNode()
   }
   // object syntax in v-bind
@@ -4467,7 +4467,7 @@ function resolveAsyncComponent (
     });
 
     var reject = once(function (reason) {
-       false && false;
+       false && 0;
       if (isDef(factory.errorComp)) {
         factory.error = true;
         forceRender(true);
@@ -4510,7 +4510,7 @@ function resolveAsyncComponent (
             if (isUndef(factory.resolved)) {
               reject(
                  false
-                  ? (undefined)
+                  ? (0)
                   : null
               );
             }
@@ -5171,7 +5171,7 @@ var Watcher = function Watcher (
   this.depIds = new _Set();
   this.newDepIds = new _Set();
   this.expression =  false
-    ? undefined
+    ? 0
     : '';
   // parse expression for getter
   if (typeof expOrFn === 'function') {
@@ -5180,7 +5180,7 @@ var Watcher = function Watcher (
     this.getter = parsePath(expOrFn);
     if (!this.getter) {
       this.getter = noop;
-       false && false;
+       false && 0;
     }
   }
   this.value = this.lazy
@@ -5406,7 +5406,7 @@ function initData (vm) {
     : data || {};
   if (!isPlainObject(data)) {
     data = {};
-     false && false;
+     false && 0;
   }
   // proxy data on instance
   var keys = Object.keys(data);
@@ -5417,7 +5417,7 @@ function initData (vm) {
     var key = keys[i];
     if (false) {}
     if (props && hasOwn(props, key)) {
-       false && false;
+       false && 0;
     } else if (!isReserved(key)) {
       proxy(vm, "_data", key);
     }
@@ -6280,7 +6280,7 @@ function query (el) {
   if (typeof el === 'string') {
     var selected = document.querySelector(el);
     if (!selected) {
-       false && false;
+       false && 0;
       return document.createElement('div')
     }
     return selected
@@ -8462,7 +8462,7 @@ function actuallySetSelected (el, binding, vm) {
   var value = binding.value;
   var isMultiple = el.multiple;
   if (isMultiple && !Array.isArray(value)) {
-     false && false;
+     false && 0;
     return
   }
   var selected, option;
@@ -8976,15 +8976,15 @@ if (inBrowser) {
 
 /* harmony default export */ var vue_runtime_esm = (Vue);
 
+// EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
+var vue_slicksort_umd = __webpack_require__(971);
+
 // CONCATENATED MODULE: ../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=7b202356&
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"mewz-wcas-attribute-matcher"},[_c('div',{staticClass:"main-toolbar"},[_c('div',{staticClass:"toolbar-left"},[_c('button',{staticClass:"button add-button",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSet()}}},[_vm._v(_vm._s(_vm.__('Add group', 'woocommerce-attribute-stock')))]),_vm._v(" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__("Any combination of attributes can be added as matches for this stock item. Matches are processed from top to bottom in order. Unless \"match all\" is enabled, only the first successful match will be used (OR relation). A product must have all attributes in a group to be matched (AND relation).", "woocommerce-attribute-stock")}})]),_vm._v(" "),_c('div',{staticClass:"toolbar-right"},[_c('button',{staticClass:"button toggle-button",class:_vm.toggleButtonClass,attrs:{"type":"button"},on:{"click":_vm.toggleAllOpen}},[_vm._v(_vm._s(_vm.toggleButtonText))])])]),_vm._v(" "),_c('SlickList',{staticClass:"match-sets",attrs:{"lockAxis":"y","useDragHandle":true,"helperClass":"dragging"},model:{value:(_vm.sets),callback:function ($$v) {_vm.sets=$$v},expression:"sets"}},_vm._l((_vm.sets),function(set,setIndex){return _c('SlickItem',{key:setIndex,staticClass:"mewz-wcas-match-set",class:{open: set.open, disabled: set.multiplier !== '' && +set.multiplier === 0},attrs:{"index":setIndex}},[_c('div',{staticClass:"match-set-toolbar",on:{"click":function($event){return _vm.toggleSetOpen(setIndex, $event)}}},[_c('div',{staticClass:"toolbar-labels"},_vm._l((_vm.getSelectedRowLabels(set)),function(label){return _c('span',{class:'toolbar-label toolbar-label-' + label.type},[(label.name)?_c('span',{staticClass:"name"},[_vm._v(_vm._s(label.name))]):_vm._e(),_vm._v(" "),_c('span',{staticClass:"value"},[_vm._v(_vm._s(label.value))])])}),0),_vm._v(" "),_c('span',{staticClass:"match-set-toolbar-actions"},[_c('span',{staticClass:"toolbar-action icon-button expand-button"}),_vm._v(" "),_c('span',{directives:[{name:"drag-handle",rawName:"v-drag-handle"}],staticClass:"toolbar-action icon-button drag-button",attrs:{"title":_vm.__('Drag to re-order', 'woocommerce-attribute-stock')}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button duplicate-button",attrs:{"type":"button","title":_vm.__('Duplicate match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.duplicateSet(setIndex)}}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button set-remove-button",attrs:{"type":"button","title":_vm.__('Remove match set', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeSet(setIndex)}}})])]),_vm._v(" "),_c('div',{staticClass:"match-set-inner"},[_c('table',{staticClass:"match-rows"},_vm._l((set.rows),function(row,rowIndex){return _c('tr',{key:rowIndex},[_c('td',{staticClass:"match-field"},[_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.attribute),expression:"row.attribute",modifiers:{"number":true}}],staticClass:"select-attribute",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'attribute')},on:{"change":[function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "attribute", $event.target.multiple ? $$selectedVal : $$selectedVal[0])},function($event){row.term = 0}]}},[_c('option',{attrs:{"value":""}},[_vm._v(_vm._s(_vm.__('Attribute...', 'woocommerce-attribute-stock')))]),_vm._v(" "),_vm._l((_vm.attributeOptions),function(option){return _c('option',{key:option.value,attrs:{"disabled":_vm.isAttributeSelected(option.value, setIndex, rowIndex)},domProps:{"value":option.value}},[_vm._v(_vm._s(option.label))])})],2)]),_vm._v(" "),_c('td',{staticClass:"term-field"},[(row.attribute)?_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.term),expression:"row.term",modifiers:{"number":true}}],staticClass:"select-term",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'term')},on:{"change":function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "term", $event.target.multiple ? $$selectedVal : $$selectedVal[0])}}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.sprintf(_vm.__('Any %s', 'woocommerce-attribute-stock'), _vm.getAttributeLabel(row.attribute))))]),_vm._v(" "),_vm._l((_vm.getTerms(row.attribute)),function(term){return _c('option',{key:term[0],domProps:{"value":term[0]}},[_vm._v(_vm._s(term[1]))])})],2):_vm._e(),_vm._v(" "),_c('select',{directives:[{name:"show",rawName:"v-show",value:(!row.attribute),expression:"!row.attribute"}],staticClass:"select-term",attrs:{"disabled":""}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.__('Term...', 'woocommerce-attribute-stock')))])])]),_vm._v(" "),_c('td',{staticClass:"match-row-actions"},[_c('button',{staticClass:"icon-button row-remove-button",attrs:{"type":"button","disabled":set.rows.length === 1 && !row.attribute,"title":_vm.__('Remove attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeRow(setIndex, rowIndex)}}}),_vm._v(" "),(rowIndex === 0)?_c('button',{staticClass:"icon-button row-add-button",attrs:{"type":"button","disabled":set.rows.length >= _vm.attributesLength,"title":_vm.__('Add attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.addRow(setIndex)}}}):_vm._e()])])}),0),_vm._v(" "),_c('div',{staticClass:"match-set-options"},[_c('div',{staticClass:"option option-quantity"},[_c('label',[_vm._v(_vm._s(_vm.__('Quantity multiplier', 'woocommerce-attribute-stock'))+" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__('The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely.', 'woocommerce-attribute-stock')}})]),_vm._v(" "),_c('input',{directives:[{name:"model",rawName:"v-model.number",value:(set.multiplier),expression:"set.multiplier",modifiers:{"number":true}}],attrs:{"type":"number","name":_vm.getSetFieldName(setIndex, 'multiplier'),"step":"any","min":"0","placeholder":(1).toLocaleString(undefined, { minimumFractionDigits: 2 })},domProps:{"value":(set.multiplier)},on:{"input":function($event){if($event.target.composing){ return; }_vm.$set(set, "multiplier", _vm._n($event.target.value))},"blur":function($event){return _vm.$forceUpdate()}}})])])])])}),1),_vm._v(" "),(!_vm.changed)?_c('input',{attrs:{"type":"hidden","name":_vm.name + '_noupdate',"value":"1"}}):_vm._e()],1)}
 var staticRenderFns = []
 
 
 // CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=7b202356&
-
-// EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
-var vue_slicksort_umd = __webpack_require__(971);
 
 // CONCATENATED MODULE: ../../node_modules/babel-loader/lib/index.js!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
 function _createForOfIteratorHelper(o, allowArrayLike) { var it; if (typeof Symbol === "undefined" || o[Symbol.iterator] == null) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = o[Symbol.iterator](); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }

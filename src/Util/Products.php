@@ -22,13 +22,15 @@ class Products
 	 */
 	public static function is_product_allowed(\WC_Product $product, $allow_variable = false)
 	{
-		if ($allow_variable) {
-			$valid = !in_array($product->get_type(), ['grouped', 'external']);
-		} else {
-			$valid = !in_array($product->get_type(), ['variable', 'grouped', 'external']);
+		if ($product instanceof \WC_Product_Grouped || $product instanceof \WC_Product_External) {
+			return false;
 		}
 
-	    return $valid && !self::is_product_excluded($product);
+		if (!$allow_variable && $product instanceof \WC_Product_Variable) {
+			return false;
+		}
+
+	    return !self::is_product_excluded($product);
 	}
 
 	/**
@@ -64,7 +66,7 @@ class Products
 
 		if (!$product) return false;
 
-		if (!$excluded && $product->get_type() === 'variation' && $parent = $parent ?: $product->get_parent_id()) {
+		if (!$excluded && $parent = $parent ?: $product->get_parent_id()) {
 			$excluded = self::is_product_excluded($parent);
 		}
 
@@ -88,50 +90,45 @@ class Products
 	{
 		$attributes = [];
 
-		if ($product->get_type() === 'variation') {
-			if ($parent_id = $product->get_parent_id()) {
-				// temporarily cache parent attributes to avoid excessive `wc_get_product()` calls
-				if (isset(self::$attributes[$parent_id])) {
-					$attributes = self::$attributes[$parent_id];
-				}
-				elseif ($parent = wc_get_product($parent_id)) {
-					// get non-variation attributes from parent product
-					/** @var \WC_Product_Attribute $attr */
-					foreach ($parent->get_attributes() as $attr) {
-						if ($attr->get_id() && !$attr->get_variation() && $terms = $attr->get_options()) {
-							$attributes[$attr->get_name()] = $terms;
-						}
+		if ($parent_id = $product->get_parent_id()) {
+			// temporarily cache parent attributes to avoid excessive `wc_get_product()` calls
+			if (isset(self::$attributes[$parent_id])) {
+				$attributes = self::$attributes[$parent_id];
+			}
+			elseif ($parent = wc_get_product($parent_id)) {
+				// get non-variation attributes from parent product
+				/** @var \WC_Product_Attribute $attr */
+				foreach ($parent->get_attributes() as $attr) {
+					if ($attr->get_id() && !$attr->get_variation() && $terms = $attr->get_options()) {
+						$attributes[$attr->get_name()] = $terms;
 					}
-
-					self::$attributes[$parent_id] = $attributes;
 				}
-			}
 
-			// merge variation attributes
-			foreach ($product->get_attributes() as $key => $value) {
-				$attributes[$key] = $value;
+				self::$attributes[$parent_id] = $attributes;
 			}
+		}
 
-			// get variation attribute data attached to product object
-			if ($variation === null && property_exists($product, 'mewz_wcas_variation') && $product->mewz_wcas_variation) {
-				$variation = $product->mewz_wcas_variation;
-			}
+		foreach ($product->get_attributes() as $key => $attr) {
+		    if ($attr instanceof \WC_Product_Attribute) {
+			    $attr_id = $attr->get_id();
 
-			// merge additional variation attribute data
-			if (is_array($variation) && !empty($variation)) {
-				$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
-			}
-		} else {
-			// get all attributes assigned to the product
-			/** @var \WC_Product_Attribute $attr */
-			foreach ($product->get_attributes() as $attr) {
-				$attr_id = $attr->get_id();
+			    if ($attr_id && $terms = $attr->get_options()) {
+				    $key = $assoc ? $attr->get_name() : $attr_id;
+				    $attributes[$key] = $terms;
+			    }
+		    } else {
+			    $attributes[$key] = $attr;
+		    }
+		}
 
-				if ($attr_id && $terms = $attr->get_options()) {
-					$key = $assoc ? $attr->get_name() : $attr_id;
-					$attributes[$key] = $terms;
-				}
-			}
+		// get variation attribute data attached to product object
+		if ($variation === null && property_exists($product, 'mewz_wcas_variation') && $product->mewz_wcas_variation) {
+			$variation = $product->mewz_wcas_variation;
+		}
+
+		// merge additional variation attribute data
+		if (is_array($variation) && !empty($variation)) {
+			$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
 		}
 
 		return apply_filters('mewz_wcas_product_attributes', $attributes, $product, $variation, $assoc);
@@ -256,7 +253,7 @@ class Products
 	{
 		$name = $product->get_name();
 
-		if ($product->get_type() !== 'variation') {
+		if (!$product instanceof \WC_Product_Variation) {
 			return $name;
 		}
 

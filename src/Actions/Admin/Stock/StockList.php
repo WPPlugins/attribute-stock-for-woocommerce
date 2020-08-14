@@ -113,7 +113,17 @@ class StockList extends Action
 	{
 		echo $stock->formatted_quantity();
 
-		echo '<button type="button" class="action-button action-inline-edit inline-edit-quantity" data-stock-id="' . $stock->id() . '" data-value="' . $stock->quantity() . '" title="' . esc_attr__('Edit Stock', 'woocommerce-attribute-stock') . '"></button>';
+		if ($stock->trashed()) {
+			return;
+		}
+
+    ?><span class="inline-edit-quantity" data-stock-id="<?= $stock->id() ?>" data-quantity="<?= $stock->quantity() ?>"><?php
+
+      ?><button type="button" class="action-button edit-quantity-button" data-action="edit" title="<?= esc_attr__('Edit Stock', 'woocommerce-attribute-stock') ?>"></button><?php
+
+      ?><button type="button" class="action-button adjust-quantity-button" data-action="adjust" title="<?= esc_attr__('Add/Subtract Stock', 'woocommerce-attribute-stock') ?>"></button><?php
+
+    ?></span><?php
 	}
 
 	public function output_attributes_column(AttributeStock $stock)

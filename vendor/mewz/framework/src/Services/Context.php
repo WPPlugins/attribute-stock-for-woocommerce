@@ -60,7 +60,15 @@ class Context
 			return REST_REQUEST;
 		}
 
-		return !empty($wp->query_vars['rest_route']) ?: null;
+		if (!empty($wp->query_vars['rest_route']) || !empty($_GET['rest_route'])) {
+			return true;
+		}
+
+		if (!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/wp-json/') === 0) {
+			return true;
+		}
+
+		return null;
 	}
 
 	protected function cron()

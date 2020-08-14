@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -109,6 +109,19 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.4.2 =
+* Added compatibility for WooCommerce Subscriptions.
+* Added inline add/subtract stock quantity action.
+* Added order notes for incremental order item quantity changes.
+* Various improvements and bug fixes.
+
+= 1.4.1 =
+* Added filter to allow changing or disabling the order note.
+* Added compatibility to reduce stock for orders created by WP-Lister.
+* Fixed cache invalidation error on plugin update.
+* Updated wording for "match all" option to be a bit clearer.
+* Minor UI accessibility tweaks.
 
 = 1.4.0 =
 * WordPress 5.5 compatibility.
