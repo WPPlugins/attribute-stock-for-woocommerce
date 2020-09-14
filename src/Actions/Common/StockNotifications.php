@@ -27,12 +27,12 @@ class StockNotifications extends Action
 			$no_stock = (float)get_option('woocommerce_notify_no_stock_amount', 0);
 
 			if ($quantity <= $no_stock && $prev_quantity > $no_stock) {
-				if (get_option('woocommerce_notify_no_stock', 'yes') !== 'no') {
+				if (get_option('woocommerce_notify_no_stock', 'yes') === 'yes') {
 					do_action('mewz_wcas_trigger_no_stock_notification', $stock);
 				}
 			}
 			elseif ($quantity <= $low_stock && $prev_quantity > $low_stock) {
-				if (get_option('woocommerce_notify_low_stock', 'yes') !== 'no') {
+				if (get_option('woocommerce_notify_low_stock', 'yes') === 'yes') {
 					do_action('mewz_wcas_trigger_low_stock_notification', $stock);
 				}
 			}

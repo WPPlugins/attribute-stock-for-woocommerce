@@ -314,7 +314,7 @@ class AttributeStock extends PostModel
 
 		$classes = [];
 
-		if ($quantity <= $this->low_stock()) {
+		if ($quantity <= $this->get_contextual('low_stock')) {
 			$classes[] = 'low-stock';
 		}
 

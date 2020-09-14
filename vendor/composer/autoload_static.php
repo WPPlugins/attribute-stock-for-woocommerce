@@ -90,6 +90,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Plugin\\Loader' => __DIR__ . '/../..' . '/src/Plugin/Loader.php',
         'Mewz\\WCAS\\Util\\Attributes' => __DIR__ . '/../..' . '/src/Util/Attributes.php',
         'Mewz\\WCAS\\Util\\Cart' => __DIR__ . '/../..' . '/src/Util/Cart.php',
+        'Mewz\\WCAS\\Util\\Compatibility' => __DIR__ . '/../..' . '/src/Util/Compatibility.php',
         'Mewz\\WCAS\\Util\\Export' => __DIR__ . '/../..' . '/src/Util/Export.php',
         'Mewz\\WCAS\\Util\\Limits' => __DIR__ . '/../..' . '/src/Util/Limits.php',
         'Mewz\\WCAS\\Util\\MatchSets' => __DIR__ . '/../..' . '/src/Util/MatchSets.php',

@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.4
+Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,21 +12,25 @@ Share stock between multiple products or variations. Easily track shared stock, 
 
 == Description ==
 
-**Seamlessly share stock between multiple products or variations.**
+**Share product stock using attributes, without breaking a sweat.**
 
-Easily track and manage shared stock, linked stock, variable stock, multiple product stock, product addons, parts, ingredients, combos, or anything else you can think of!
+Easily track and manage shared stock, variable stock, linked stock, multiple product stock, product addons, parts, ingredients, combos, or anything else you need!
 
 > Please note the **LITE version** does not limit product stock on the frontend. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
-#### The Problem
-Imagine you have an online store that sells **custom printed t-shirts**. Ideally you'd list each **t-shirt print** as a product on your site. Simple enough, right? Not exactly...
+#### Why is this needed?
+Let's say you have an online store that sells custom **printed t-shirts**, with each t-shirt print listed as a product on your site. Simple enough, right?
 
-Since WooCommerce can only track stock at the **product level**, you would not be able to track the total number of **blank t-shirts** you have in stock because they need to be *shared* between each of your products. Your stock levels would quickly go out of sync and your customers would be able to purchase 10 different prints even if you only had 1 t-shirt left in stock!
+Not exactly... Since WooCommerce can only track stock at the **product level**, there's no way to keep track of the total number of **blank t-shirts** you have in stock between each of your products.
 
-#### The Solution
-**WooCommerce Attribute Stock** solves this problem in a simple yet effective way. By managing stock at the **attribute level**, you can easily track any type of shared stock and assign it to multiple products in an instant. Product stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
+Your stock levels would quickly go out of sync and your customers would be able to purchase 10 different prints even if you only have one t-shirt left in stock!
 
-See the examples section below for more scenarios attribute stock can help you with.
+#### Ok you got me. What can we do about it?
+With **WooCommerce Attribute Stock** you can easily share stock between any number of products or variations. This is achieved by managing stock based on product attributes, making it **extremely flexible** while still familiar and **easy to use**.
+
+Shared stock levels are accurately tracked, available stock is displayed to customers, and over-purchasing is prevented.
+
+*See the examples section below for more advanced stock setups made possible with attribute stock.*
 
 ### ✨ Plugin Features
 
@@ -37,10 +41,10 @@ Manage stock at the attribute level. Share stock between all products/variations
 Display the effective product stock available on the frontend and prevent over-purchasing.
 
 **Quantity multiplier**
-Set how much attribute stock is reduced per purchase. Decimal values are also allowed.
+Specify the amount of stock reduced per purchase, including decimal values.
 
-**Management interface**
-Admin page for advanced management of attribute stock items. Set SKUs, internal notes, low stock threshold, product filters, and more.
+**Stock management**
+Admin page for easy management of attribute stock items. Set SKUs, internal notes, low stock threshold, product filters, and more.
 
 **Stock reports**
 Keep track of your attribute stock with WooCommerce stock reports.
@@ -63,7 +67,7 @@ Multiple attributes per stock item can also be managed. Imagine you sold **neckl
 
 #### Example #3
 
-Attribute stock can be used in many more cases. For example, event **tickets** can be sold with a limited number of seats, days, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
+Attribute stock can be used in many more cases. For example, event **tickets** can be sold with a limited number of **seats**, **days**, or both. Different levels of tickets can be sold as separate products while sharing one or more central stock pools.
 
 ### 📖 Documentation
 
@@ -110,20 +114,28 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 
 == Changelog ==
 
-= 1.4.2 =
+= 1.4.3 (2020-08-21) =
+* Added compatibility for WooCommerce Product Bundles.
+* Added group labels to attribute match groups to improve clarity.
+* Fixed a conflict with WooCommerce Cart Stock Reducer.
+* Fixed out of stock variations being incorrectly hidden in some cases.
+* Fixed attribute stock list not showing the correct stock color after inline editing.
+* Improved compatibility with some badly coded plugins when adding attribute terms with stock.
+
+= 1.4.2 (2020-08-14) =
 * Added compatibility for WooCommerce Subscriptions.
 * Added inline add/subtract stock quantity action.
 * Added order notes for incremental order item quantity changes.
 * Various improvements and bug fixes.
 
-= 1.4.1 =
+= 1.4.1 (2020-08-11) =
 * Added filter to allow changing or disabling the order note.
 * Added compatibility to reduce stock for orders created by WP-Lister.
 * Fixed cache invalidation error on plugin update.
 * Updated wording for "match all" option to be a bit clearer.
 * Minor UI accessibility tweaks.
 
-= 1.4.0 =
+= 1.4.0 (2020-08-09) =
 * WordPress 5.5 compatibility.
 * WooCommerce 4.4 compatibility.
 * Added CSV importing and exporting.
@@ -135,14 +147,14 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Added order notes for attribute stock movements.
 * Many more tweaks, bug fixes, and optimisations.
 
-= 1.3.7 =
+= 1.3.7 (2020-07-26) =
 * Fixed incorrect detection of frontend admin-ajax.php requests.
-* Fixed situations where orphaned variations were looking for their parent :(
+* Fixed situations where orphaned variations were looking for their parent 😢
 * Enabled product stock limiting for frontend REST API requests (by default).
 * Improved handling of 3rd party queries in the attribute stock admin list.
 * Added modified date to attribute stock list and edit screen.
 
-= 1.3.6 =
+= 1.3.6 (2020-07-11) =
 * WooCommerce 4.3 compatibility.
 * Fixed attribute terms with numeric slugs not being matched.
 * Fixed created date not updating when duplicating attribute stock.
@@ -152,35 +164,35 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Added hooks for add to cart validation.
 * Added filter for modifying frontend stock limits.
 
-= 1.3.5 =
+= 1.3.5 (2020-06-07) =
 * WooCommerce 4.2 compatibility.
 * Fixed attribute-level stock not displaying on the Attributes screen.
 * Added duplicate action for attribute matches.
 * Frontend JavaScript will now only load when needed (for "any" variations).
 * General optimisations and improvements.
 
-= 1.3.4 =
+= 1.3.4 (2020-05-24) =
 * Fixed incorrect matching of "any" variations in certain cases.
 * More performance optimisations.
 
-= 1.3.3 =
+= 1.3.3 (2020-05-22) =
 * Fixed "any" variations being allowed to add more to cart than available.
 * Setting a quantity multiplier of 0 will now disable the match completely.
 * Modified several filters for better compatibility with other plugins.
 * Modified singular "insufficient stock" notice text.
 * Performance optimisations.
 
-= 1.3.2 =
+= 1.3.2 (2020-05-09) =
 * Fixed a packaging error in v1.3.1.
 
-= 1.3.1 =
+= 1.3.1 (2020-05-08) =
 * WooCommerce 4.1 compatibility.
 * Fixed backorders not working when attribute stock is 0.
 * Fixed 'Allow backorders' not inheriting from variable parent product.
 * Product stock will now ONLY be "limited" on the frontend (filterable with 'mewz_wcas_limit_product_stock').
 * Some other minor fixes and improvements.
 
-= 1.3.0 =
+= 1.3.0 (2020-04-20) =
 * WooCommerce 4.0 compatibility.
 * Non-variation attributes in variable products will now also be used to match attribute stock for all variations.
 * Attribute-level stock will now only show on the Attributes screen when added from there.
@@ -188,37 +200,36 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Modified a few filters.
 * Several other minor tweaks and improvements.
 
-= 1.2.1 =
+= 1.2.1 (2020-02-22) =
 * Fixed some unescaped translation strings.
 
-= 1.2.0 =
+= 1.2.0 (2020-02-22) =
 * The full version is now available on CodeCanyon.
 
-= 1.1.1 =
+= 1.1.1 (2020-02-22) =
 * Fixed some loader inconsistencies.
 * Optimized product stock limiting for larger stores.
 
-= 1.1.0 =
+= 1.1.0 (2020-01-23) =
 * Enabled attribute-level stock, quantity multipliers, multi-attribute stock and per-product exclusions in the free version!
 
-= 1.0.4 =
+= 1.0.4 (2020-01-20) =
 * Fixed Freemius license checking error.
 * Fixed attribute matcher not listing terms in correct order.
 * Added a few more filters.
 * Enabled HTML stock notification emails for free version.
 * Several other tweaks and fixes.
 
-= 1.0.3 =
+= 1.0.3 (2020-01-14) =
 * Fixed SVN repo build.
 
-= 1.0.2 =
+= 1.0.2 (2020-01-14) =
 * Fixed some incorrect text domains.
 * Enabled the Attribute Stock management page for free version.
 * Added SKU field to WooCommerce attribute forms.
 
-= 1.0.1 =
+= 1.0.1 (2020-01-13) =
 * Fixed Freemius opt-in plugin icon image.
 
-= 1.0.0 =
-
+= 1.0.0 (2020-01-08) =
 * Initial release.

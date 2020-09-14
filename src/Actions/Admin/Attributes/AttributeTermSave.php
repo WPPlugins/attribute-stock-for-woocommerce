@@ -4,6 +4,7 @@ namespace Mewz\WCAS\Actions\Admin\Attributes;
 use Mewz\Framework\Base\Action;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
+use Mewz\WCAS\Util\Compatibility;
 use Mewz\WCAS\Util\Matches;
 
 class AttributeTermSave extends Action
@@ -63,7 +64,7 @@ class AttributeTermSave extends Action
 			$stock->bind($data);
 			$stock->set_enabled();
 
-			$saved = $stock->save();
+			$saved = Compatibility::safe_post_type([$stock, 'save']);
 
 			if ($saved && $new) {
 				$attribute_id = Attributes::get_attribute_id($attribute);

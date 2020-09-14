@@ -1,17 +1,17 @@
 # Copyright (C) 2020 Mewz
-# This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
+# This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.4.2\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-08-14T22:38:53+00:00\n"
+"POT-Creation-Date: 2020-08-21T20:40:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.4.0\n"
+"X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: woocommerce-attribute-stock\n"
 
 #. Plugin Name of the plugin
@@ -49,7 +49,7 @@ msgstr ""
 #: src/Actions/Admin/Stock/StockList.php:42
 #: src/Components/AttributeStockReport.php:18
 #: templates/admin/attributes/edit-associated.php:25
-#: assets/dist/admin/attributes.js:77
+#: assets/dist/admin/attributes.js:53
 msgid "Stock"
 msgstr ""
 
@@ -97,7 +97,7 @@ msgid "Support"
 msgstr ""
 
 #: src/Actions/Admin/Products/ProductOptions.php:22
-#: src/Actions/Admin/Products/ProductVariationOptions.php:19
+#: src/Actions/Admin/Products/ProductVariationOptions.php:24
 msgid "Ignore attribute stock"
 msgstr ""
 
@@ -105,7 +105,7 @@ msgstr ""
 msgid "Exclude this product from affecting or being affected by attribute stock"
 msgstr ""
 
-#: src/Actions/Admin/Products/ProductVariationOptions.php:18
+#: src/Actions/Admin/Products/ProductVariationOptions.php:23
 msgid "Exclude this variation from affecting or being affected by attribute stock"
 msgstr ""
 
@@ -362,14 +362,14 @@ msgstr ""
 
 #: src/Actions/Admin/Stock/StockList.php:195
 #: src/Actions/Admin/Stock/StockListFilters.php:113
-#: assets/dist/admin/stock-edit.js:9219
+#: assets/dist/admin/stock-edit.js:9220
 msgid "Any"
 msgstr ""
 
 #: src/Actions/Admin/Stock/StockList.php:316
 #: src/Actions/Admin/Stock/StockListFilters.php:22
 #: templates/admin/attributes/edit-associated.php:35
-#: assets/dist/admin/stock-edit.js:9239
+#: assets/dist/admin/stock-edit.js:9240
 msgid "Disabled"
 msgstr ""
 
@@ -581,62 +581,62 @@ msgstr ""
 msgid "Reduce stock for multiple matching attribute groups at the same time"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Add group"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
-msgid "Any combination of attributes can be added as matches for this stock item. Matches are processed from top to bottom in order. Unless \"match all\" is enabled, only the first successful match will be used (OR relation). A product must have all attributes in a group to be matched (AND relation)."
+#: assets/dist/admin/stock-edit.js:8980
+msgid "Match groups are processed from top to bottom in order. Only the first successful match will be used, unless <strong>Match all groups</strong> is enabled. A product or variation must have all attributes in a group to match."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Drag to re-order"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Duplicate match set"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Remove match set"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Attribute..."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Any %s"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Term..."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Remove attribute"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Add attribute"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "Quantity multiplier"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8983
+#: assets/dist/admin/stock-edit.js:8980
 msgid "The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9169
+#: assets/dist/admin/stock-edit.js:9170
 msgid "Collapse all"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9171
+#: assets/dist/admin/stock-edit.js:9172
 msgid "Expand all"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9267
+#: assets/dist/admin/stock-edit.js:9268
 msgid "Remove this attribute match set?"
 msgstr ""

@@ -6,7 +6,7 @@
         "dist": {
             "type": "path",
             "url": "./packages/framework",
-            "reference": "c0c7b2e2e1a83fa27c171915572485b1f5944172"
+            "reference": "aaca0308ae2b30c777e862281da75f907b3bca2c"
         },
         "require": {
             "php": ">=5.6"
@@ -39,7 +39,7 @@
         "dist": {
             "type": "path",
             "url": "./packages/query-builder",
-            "reference": "3693e1685139654624ef9a073243531db50390df"
+            "reference": "9517f0ce4fc3fc8fef81814c44c6f6456fd289be"
         },
         "require": {
             "php": ">=5.6"

@@ -65,6 +65,7 @@ return array(
     'Mewz\\WCAS\\Plugin\\Loader' => $baseDir . '/src/Plugin/Loader.php',
     'Mewz\\WCAS\\Util\\Attributes' => $baseDir . '/src/Util/Attributes.php',
     'Mewz\\WCAS\\Util\\Cart' => $baseDir . '/src/Util/Cart.php',
+    'Mewz\\WCAS\\Util\\Compatibility' => $baseDir . '/src/Util/Compatibility.php',
     'Mewz\\WCAS\\Util\\Export' => $baseDir . '/src/Util/Export.php',
     'Mewz\\WCAS\\Util\\Limits' => $baseDir . '/src/Util/Limits.php',
     'Mewz\\WCAS\\Util\\MatchSets' => $baseDir . '/src/Util/MatchSets.php',

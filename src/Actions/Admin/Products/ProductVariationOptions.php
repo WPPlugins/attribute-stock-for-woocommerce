@@ -13,7 +13,12 @@ class ProductVariationOptions extends Action
 
 	public function variation_options($i, $data, $post)
 	{
+	  if (!$post || empty($post->ID)) {
+	    return;
+	  }
+
 		$variation = wc_get_product($post->ID);
+		if (!$variation) return;
 
 		?><label class="tips" data-tip="<?= esc_attr__('Exclude this variation from affecting or being affected by attribute stock', 'woocommerce-attribute-stock') ?>">
 			<?= esc_html__('Ignore attribute stock', 'woocommerce-attribute-stock') ?>
@@ -23,7 +28,10 @@ class ProductVariationOptions extends Action
 
 	public function save_product_variation($variation_id, $i)
 	{
+	  if (!$variation_id) return;
+
 		$variation = wc_get_product($variation_id);
+	  if (!$variation) return;
 
 		if (!empty($_POST['variable_mewz_wcas_exclude'][$i])) {
 			$variation->update_meta_data('_mewz_wcas_exclude', 1);

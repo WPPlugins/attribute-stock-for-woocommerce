@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
+use Mewz\WCAS\Util\Compatibility;
 use Mewz\WCAS\Util\Matches;
 
 class DeleteMatches extends Action
@@ -17,7 +18,7 @@ class DeleteMatches extends Action
 	{
 		if (strpos($taxonomy, 'pa_') !== 0) return;
 
-		Matches::delete_rows($taxonomy, $term_id);
+		Compatibility::safe_post_type([Matches::class, 'delete_rows'], $taxonomy, $term_id);
 	}
 
 	public function deleted_attribute($attribute_id)
