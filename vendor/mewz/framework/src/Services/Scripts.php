@@ -12,6 +12,9 @@ class Scripts
 	/** @var string Prefix to add to handles starting with "@" */
 	protected $prefix;
 
+	/** @var string Language directory path */
+	protected $language_path;
+
 	/** @var array The queue of scripts to enqueue later */
 	protected $queue = [];
 
@@ -22,10 +25,11 @@ class Scripts
 	 * @param Plugin $plugin
 	 * @param string $prefix
 	 */
-	public function __construct(Plugin $plugin, $prefix =null)
+	public function __construct(Plugin $plugin, $prefix = null, $language_path = null)
 	{
 		$this->plugin = $plugin;
 		$this->prefix = $prefix !== null ? $prefix . '-' : '';
+		$this->language_path = $language_path === null ? $plugin->base_dir . '/languages' : null;
 	}
 
 	/**
@@ -71,7 +75,7 @@ class Scripts
 			$result = wp_register_script($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['in_footer']);
 
 			if ($result && !empty($args['translate'])) {
-				Compatibility\I18n::set_script_translations($args['handle'], $args['translate']);
+				Compatibility\I18n::set_script_translations($args['handle'], $args['translate'], $this->language_path);
 			}
 
 			return $result;
@@ -208,20 +212,23 @@ class Scripts
 	/**
 	 * Alias for {@see wp_set_script_translations()} with backward compatibility.
 	 *
-	 * $path not currently supported.
-	 *
 	 * @param string $handle
 	 * @param string $domain
+	 * @param string $path
 	 */
-	public function set_translations($handle, $domain = null)
+	public function set_translations($handle, $domain = null, $path = null)
 	{
 		$handle = $this->expand_handle($handle);
 
 		if ($domain === null) {
-			$domain = $this->plugin->slug;
+			$domain = $this->plugin->domain;
 		}
 
-		Compatibility\I18n::set_script_translations($handle, $domain);
+		if ($path === null) {
+			$path = $this->language_path;
+		}
+
+		Compatibility\I18n::set_script_translations($handle, $domain, $path);
 	}
 
 	/**
@@ -239,13 +246,16 @@ class Scripts
 
 		$wp_scripts = wp_scripts();
 
+		$data = $wp_scripts->get_data($handle, 'mewz-translate');
+		$path = $data['path'];
+
 		if ($domain === null) {
-			$domain = $wp_scripts->get_data($handle, 'mewz-translate');
+			$domain = $data['domain'];
 		}
 
 		if (!$domain) return;
 
-		$json = Compatibility\I18n::load_script_textdomain($handle, $domain) ?: 'null';
+		$json = Compatibility\I18n::load_script_textdomain($handle, $domain, $path) ?: 'null';
 
 		$output = "mewz.loadTranslations('$domain', $json);";
 
@@ -307,7 +317,7 @@ class Scripts
 				}
 
 				if (strpos($args['path'], '//') === false) {
-					$args['path'] = $this->plugin->assets->url($type, $args['path']);
+					$args['path'] = $this->plugin->assets->dist($args['path'] . '.' . $type);
 				}
 			}
 
@@ -321,7 +331,7 @@ class Scripts
 
 			if (!empty($args['translate'])) {
 				if ($args['translate'] === true) {
-					$args['translate'] = $this->plugin->slug;
+					$args['translate'] = $this->plugin->domain;
 				}
 
 				$args['deps'][] = 'mewz-i18n';
@@ -335,7 +345,7 @@ class Scripts
 				$args['path'] .= $args['min'];
 			}
 
-			$args['path'] = $this->plugin->assets->url($type, $args['path'] . '.' . $type);
+			$args['path'] = $this->plugin->assets->dist($args['path'] . '.' . $type);
 		}
 
 		if ($args['ver'] === null) {

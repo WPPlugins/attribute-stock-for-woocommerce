@@ -5,6 +5,7 @@ namespace Mewz\Framework\Services;
  * @property bool $admin
  * @property bool $ajax
  * @property bool $rest
+ * @property bool $ajax_or_rest
  * @property bool $cron
  * @property bool $cli
  * @property bool $front
@@ -71,6 +72,11 @@ class Context
 		return null;
 	}
 
+	protected function ajax_or_rest()
+	{
+		return $this->ajax || $this->rest;
+	}
+
 	protected function cron()
 	{
 		return apply_filters('wp_doing_cron', defined('DOING_CRON') && DOING_CRON);
@@ -100,16 +106,34 @@ class Context
 
 	protected function front_referer()
 	{
+		$referer = $this->referer;
+		if (!$referer) return false;
+
+		return (
+			// referer is this site
+			strpos($referer, site_url('', 'http')) === 0
+			// but not wp-admin
+			&& strpos($referer, admin_url('', 'http')) !== 0
+			// and not wp-login
+			&& strpos($referer, site_url('wp-login.php', 'http')) !== 0
+			// and not a rest request
+			&& strpos($referer, '?rest_route=') === false
+			&& strpos($referer, '/wp-json/') === false
+		);
+	}
+
+	protected function referer()
+	{
 		$referer = wp_get_raw_referer();
 		if (!$referer) return false;
 
-		$referer = str_replace('https:', 'http:', $referer);
+		if ($referer[0] === '/') {
+			$referer = site_url($referer, 'http');
+		} elseif (strpos($referer, 'https') === 0) {
+			$referer = 'http' . substr($referer, 5);
+		}
 
-		return (
-			strpos($referer, site_url('', 'http')) === 0 // referer is this site
-			&& strpos($referer, admin_url('', 'http')) !== 0 // but not wp-admin
-			&& strpos($referer, site_url('wp-login.php', 'http')) !== 0 // nor wp-login
-		);
+		return $referer;
 	}
 
 	protected function page()

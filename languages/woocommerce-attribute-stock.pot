@@ -1,15 +1,15 @@
 # Copyright (C) 2020 Mewz
-# This file is distributed under the GPLv3.
+# This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.4.3\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-08-21T20:40:09+00:00\n"
+"POT-Creation-Date: 2020-09-27T23:24:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: woocommerce-attribute-stock\n"
@@ -46,10 +46,7 @@ msgstr ""
 
 #: src/Actions/Admin/Attributes/AttributeTermList.php:31
 #: src/Actions/Admin/Attributes/AttributeTermList.php:34
-#: src/Actions/Admin/Stock/StockList.php:42
-#: src/Components/AttributeStockReport.php:18
-#: templates/admin/attributes/edit-associated.php:25
-#: assets/dist/admin/attributes.js:53
+#: assets/dist/admin/attributes.js:77
 msgid "Stock"
 msgstr ""
 
@@ -77,7 +74,7 @@ msgid "Documentation"
 msgstr ""
 
 #: src/Actions/Admin/PluginHelp.php:36
-msgid "Want to learn more about WooCommerce Attribute Stock? Check out the official online documentation."
+msgid "Want to learn more about %s? Check out the official online documentation."
 msgstr ""
 
 #: src/Actions/Admin/PluginHelp.php:38
@@ -115,6 +112,7 @@ msgstr ""
 
 #: src/Actions/Admin/Stock/StockActions.php:91
 #: src/Actions/Admin/Stock/StockBulkActions.php:33
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Duplicate"
 msgstr ""
 
@@ -202,10 +200,6 @@ msgid_plural "%d attribute stocks restored from the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:49
-msgid "Status"
-msgstr ""
-
 #: src/Actions/Admin/Stock/StockEdit.php:51
 msgid "Stock details"
 msgstr ""
@@ -223,7 +217,6 @@ msgid "Settings"
 msgstr ""
 
 #: src/Actions/Admin/Stock/StockEdit.php:98
-#: src/Actions/Admin/Stock/StockList.php:44
 msgid "Attributes"
 msgstr ""
 
@@ -326,25 +319,9 @@ msgstr[1] ""
 msgid "No attribute stocks were imported. Make sure the CSV file is valid and contains unique items that don't already exist."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:40
-#: src/Components/AttributeStockReport.php:19
-msgid "Actions"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockList.php:41
-#: src/Components/AttributeStockReport.php:17
-#: templates/admin/attributes/edit-associated.php:24
-msgid "SKU"
-msgstr ""
-
 #: src/Actions/Admin/Stock/StockList.php:43
 #: templates/admin/stock/panel-inventory.php:29
 msgid "Notes"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockList.php:46
-#: templates/admin/stock/metabox-status.php:21
-msgid "Created"
 msgstr ""
 
 #: src/Actions/Admin/Stock/StockList.php:47
@@ -362,14 +339,14 @@ msgstr ""
 
 #: src/Actions/Admin/Stock/StockList.php:195
 #: src/Actions/Admin/Stock/StockListFilters.php:113
-#: assets/dist/admin/stock-edit.js:9220
+#: assets/dist/admin/stock-edit.js:9219
 msgid "Any"
 msgstr ""
 
 #: src/Actions/Admin/Stock/StockList.php:316
 #: src/Actions/Admin/Stock/StockListFilters.php:22
 #: templates/admin/attributes/edit-associated.php:35
-#: assets/dist/admin/stock-edit.js:9240
+#: assets/dist/admin/stock-edit.js:9239
 msgid "Disabled"
 msgstr ""
 
@@ -404,11 +381,6 @@ msgid_plural "%s is low in stock. There are %d left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Components/AttributeStockReport.php:16
-#: templates/admin/attributes/edit-associated.php:23
-msgid "Title"
-msgstr ""
-
 #: src/Components/AttributeStockReport.php:81
 msgid "Edit attribute stock"
 msgstr ""
@@ -425,32 +397,27 @@ msgstr ""
 msgid "No most stocked attributes found."
 msgstr ""
 
-#: src/Plugin/Loader.php:49
+#: src/Plugin/Loader.php:82
 msgid "WooCommerce attribute stock items."
 msgstr ""
 
-#: src/Plugin/Loader.php:51
+#: src/Plugin/Loader.php:84
 msgctxt "post type general name"
 msgid "Attribute Stock"
 msgstr ""
 
-#: src/Plugin/Loader.php:52
+#: src/Plugin/Loader.php:85
 msgctxt "post type singular name"
 msgid "Attribute Stock"
 msgstr ""
 
-#: src/Plugin/Loader.php:53
-msgctxt "mewz_attribute_stock"
-msgid "Add New"
-msgstr ""
-
-#: src/Util/Cart.php:190
+#: src/Util/Cart.php:193
 msgid "You cannot add that amount to the cart &mdash; we have insufficient stock of %s."
 msgid_plural "You cannot add that amount to the cart &mdash; we have insufficient stock shared by %s and %s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Util/Cart.php:230
+#: src/Util/Cart.php:233
 msgid "Sorry, we do not have sufficient stock shared by %s and %s."
 msgstr ""
 
@@ -500,6 +467,10 @@ msgstr ""
 msgid "Configure"
 msgstr ""
 
+#: templates/admin/stock/metabox-status.php:21
+msgid "Created"
+msgstr ""
+
 #: templates/admin/stock/metabox-status.php:39
 msgid "Update Stock"
 msgstr ""
@@ -540,6 +511,10 @@ msgstr ""
 msgid "No categories excluded"
 msgstr ""
 
+#: templates/admin/stock/panel-filters.php:85
+msgid "Product types"
+msgstr ""
+
 #: templates/admin/stock/panel-filters.php:89
 msgid "Filter matching to products of the selected types only. Leave blank to allow products of any valid type."
 msgstr ""
@@ -568,6 +543,10 @@ msgstr ""
 msgid "When stock reaches this amount or less, you will be notified by email (if enabled)."
 msgstr ""
 
+#: templates/admin/stock/panel-settings.php:27
+msgid "Limit product stock"
+msgstr ""
+
 #: templates/admin/stock/panel-settings.php:30
 msgid "Restrict available stock for matching products and prevent over-purchasing"
 msgstr ""
@@ -577,66 +556,70 @@ msgstr ""
 msgid "Learn more"
 msgstr ""
 
+#: templates/admin/stock/panel-settings.php:37
+msgid "Match all groups"
+msgstr ""
+
 #: templates/admin/stock/panel-settings.php:40
 msgid "Reduce stock for multiple matching attribute groups at the same time"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Add group"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Match groups are processed from top to bottom in order. Only the first successful match will be used, unless <strong>Match all groups</strong> is enabled. A product or variation must have all attributes in a group to match."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Group #%d"
+msgstr ""
+
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Drag to re-order"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
-msgid "Duplicate match set"
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Remove"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
-msgid "Remove match set"
-msgstr ""
-
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Attribute..."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Any %s"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Term..."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Remove attribute"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Add attribute"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "Quantity multiplier"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:8980
+#: assets/dist/admin/stock-edit.js:8982
 msgid "The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9170
+#: assets/dist/admin/stock-edit.js:9169
 msgid "Collapse all"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9172
+#: assets/dist/admin/stock-edit.js:9171
 msgid "Expand all"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9268
+#: assets/dist/admin/stock-edit.js:9267
 msgid "Remove this attribute match set?"
 msgstr ""

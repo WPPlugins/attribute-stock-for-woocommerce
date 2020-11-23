@@ -301,13 +301,17 @@ class AttributeStock extends PostModel
 
 	public function formatted_quantity()
 	{
+		global $wp_locale;
+
+		$decimal = isset($wp_locale) ? $wp_locale->number_format['decimal_point'] : '.';
+
 		$quantity = $this->get_contextual('quantity');
-		$parts = explode('.', $quantity, 2);
+		$parts = explode($decimal, $quantity, 2);
 
 		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';
 
 		if (isset($parts[1])) {
-			$html .= '<span class="qty-dec">.' . $parts[1] . '</span>';
+			$html .= '<span class="qty-dec">' . $decimal . $parts[1] . '</span>';
 		}
 
 		$html = apply_filters(static::hook_name('formatted_quantity'), $html, $this);

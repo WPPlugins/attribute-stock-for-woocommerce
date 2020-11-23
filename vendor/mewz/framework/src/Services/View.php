@@ -20,7 +20,7 @@ class View extends ServiceProxy
 	public function __construct(Plugin $plugin, $theme_dir = null, $templates_path = null)
 	{
 		$this->plugin = $plugin;
-		$this->theme_dir = $theme_dir ?: $plugin->slug;
+		$this->theme_dir = $theme_dir ?: $plugin->domain;
 		$this->templates_path = $templates_path ?: $plugin->base_dir . '/templates';
 	}
 
@@ -41,6 +41,8 @@ class View extends ServiceProxy
 	}
 
 	/**
+	 * @param string $template
+	 *
 	 * @return string
 	 */
 	public function locate_template($template)

@@ -46,7 +46,7 @@ class StockEdit extends Action
 
 	public function add_meta_boxes()
 	{
-		add_meta_box('mewz-wcas-status-metabox', __('Status', 'woocommerce-attribute-stock'), [$this, 'display_status_metabox'], 'mewz_attribute_stock', 'side', 'high');
+		add_meta_box('mewz-wcas-status-metabox', __('Status'), [$this, 'display_status_metabox'], 'mewz_attribute_stock', 'side', 'high');
 
 		add_meta_box('mewz-wcas-details-metabox', __('Stock details', 'woocommerce-attribute-stock'), [$this, 'display_details_metabox'], 'mewz_attribute_stock', 'normal', 'high');
 

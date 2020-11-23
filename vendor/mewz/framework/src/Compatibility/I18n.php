@@ -23,14 +23,16 @@ class I18n
 	 *
 	 * @param string $handle Name of the script to register a translation domain to.
 	 * @param string $domain Optional. Text domain. Default 'default'.
+	 * @param string $path Optional. The full file path to the directory containing translation files.
+	 *
 	 * @return bool True if the text domain was registered, false if not.
 	 */
-	public static function set_script_translations($handle, $domain = 'default')
+	public static function set_script_translations($handle, $domain = 'default', $path = null)
 	{
 		if (self::native_js_i18n()) {
-			return wp_scripts()->set_translations($handle, $domain);
+			return wp_scripts()->set_translations($handle, $domain, $path);
 		} else {
-			return wp_scripts()->add_data($handle, 'mewz-translate', $domain);
+			return wp_scripts()->add_data($handle, 'mewz-translate', compact('domain', 'path'));
 		}
 	}
 

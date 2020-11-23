@@ -20,9 +20,9 @@ defined('WPINC') or die;
 		<table class="mewz-wcas-associated-table widefat fixed striped">
 			<thead>
 				<tr>
-					<th scope="col" class="column-title"><?= esc_html__('Title', 'woocommerce-attribute-stock') ?></th>
-					<th scope="col" class="column-sku"><?= esc_html__('SKU', 'woocommerce-attribute-stock') ?></th>
-					<th scope="col" class="column-quantity"><?= esc_html__('Stock', 'woocommerce-attribute-stock') ?></th>
+					<th scope="col" class="column-title"><?= esc_html__('Title') ?></th>
+					<th scope="col" class="column-sku"><?= esc_html__('SKU', 'woocommerce') ?></th>
+					<th scope="col" class="column-quantity"><?= esc_html__('Stock', 'woocommerce') ?></th>
 				</tr>
 			</thead>
 			<tbody>

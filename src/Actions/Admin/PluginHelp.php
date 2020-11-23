@@ -33,7 +33,7 @@ class PluginHelp extends Action
 			'title' => __('Documentation', 'woocommerce-attribute-stock'),
 			'content' => '
 		        <h2>' . esc_html__('Documentation', 'woocommerce-attribute-stock') . '</h2>
-		        <p>' . esc_html__('Want to learn more about WooCommerce Attribute Stock? Check out the official online documentation.', 'woocommerce-attribute-stock') . '</p>
+		        <p>' . sprintf(esc_html__('Want to learn more about %s? Check out the official online documentation.', 'woocommerce-attribute-stock'), MEWZ_WCAS_NAME) . '</p>
 		        <p>
 			        <a href="' . esc_url($this->plugin->docs_url()) . '" class="button button-primary" target="_blank">' . esc_html__('Online documentation', 'woocommerce-attribute-stock') . '</a>
 		        </p>

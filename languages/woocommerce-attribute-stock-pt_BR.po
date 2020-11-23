@@ -1,0 +1,703 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WooCommerce Attribute Stock 1.5.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-"
+"attribute-stock\n"
+"POT-Creation-Date: 2020-09-27T16:58:58+00:00\n"
+"PO-Revision-Date: 2020-09-27 19:01+0200\n"
+"Last-Translator: Manuela Viana <manuelaviana@gmail.com>\n"
+"Language-Team: Português do Brasil\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.4.1\n"
+"X-Domain: woocommerce-attribute-stock\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Loco-Version: 2.4.3; wp-5.4.2\n"
+
+#. Plugin Name of the plugin
+msgid "WooCommerce Attribute Stock"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://codecanyon.net/item/woocommerce-attribute-stock/25796765"
+msgstr ""
+
+#. Description of the plugin
+msgid ""
+"Share stock between multiple products or variations. Easily track shared "
+"stock, variable stock, product addons, ingredients, and more!"
+msgstr ""
+"Compartilhe o estoque entre vários produtos ou variações. Acompanhe "
+"facilmente o estoque compartilhado, estoque variável, complementos de "
+"produtos, ingredientes e muito mais!"
+
+#. Author of the plugin
+msgid "Mewz"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://mewz.dev/"
+msgstr ""
+
+#: src/Actions/Admin/Attributes/AttributeList.php:45
+#: src/Actions/Admin/Attributes/AttributeTermList.php:62
+msgid "Edit stock"
+msgstr "Editar Estoque"
+
+#: src/Actions/Admin/Attributes/AttributeList.php:51
+#: src/Actions/Admin/Attributes/AttributeTermList.php:71
+msgid "List stock items"
+msgstr "Listar itens de estoque"
+
+#: src/Actions/Admin/Attributes/AttributeTermList.php:31
+#: src/Actions/Admin/Attributes/AttributeTermList.php:34
+#: assets/dist/admin/attributes.js:77
+msgid "Stock"
+msgstr "Estoque"
+
+#: src/Actions/Admin/Attributes/AttributeTermList.php:62
+msgid "Edit attribute-level stock"
+msgstr "Editar  nivel de estoque do atributo"
+
+#: src/Actions/Admin/PluginHelp.php:21 src/Actions/Admin/PluginHelp.php:23
+msgid "Help & Support"
+msgstr "Ajuda & suporte"
+
+#: src/Actions/Admin/PluginHelp.php:24
+msgid ""
+"Need assistance setting up your attribute stock? Found a bug and want to "
+"report it? Just feel like chatting? Get in touch!"
+msgstr ""
+"Precisa de ajuda para configurar seu estoque de atributos? Encontrou um bug "
+"e deseja relatá-lo? Só quer bater um papo? Entre em contato!"
+
+#: src/Actions/Admin/PluginHelp.php:26
+msgid "Get support"
+msgstr "Obtenha suporte"
+
+#: src/Actions/Admin/PluginHelp.php:33 src/Actions/Admin/PluginHelp.php:35
+#: src/Actions/Admin/PluginLinks.php:27
+msgid "Documentation"
+msgstr "Documentação"
+
+#: src/Actions/Admin/PluginHelp.php:36
+msgid ""
+"Want to learn more about %s? Check out the official online documentation."
+msgstr ""
+"Quer saber mais sobre o plugin WooCommerce Attribute Stock? Confira a "
+"documentação oficial online."
+
+#: src/Actions/Admin/PluginHelp.php:38
+msgid "Online documentation"
+msgstr "Documentação online"
+
+#: src/Actions/Admin/PluginLinks.php:17
+msgid "Manage"
+msgstr "Gerenciar"
+
+#: src/Actions/Admin/PluginLinks.php:30
+msgid "Purchase"
+msgstr "Comprar"
+
+#: src/Actions/Admin/PluginLinks.php:32
+msgid "Support"
+msgstr "Suporte"
+
+#: src/Actions/Admin/Products/ProductOptions.php:22
+#: src/Actions/Admin/Products/ProductVariationOptions.php:24
+msgid "Ignore attribute stock"
+msgstr "Ignorar estoque de atributo"
+
+#: src/Actions/Admin/Products/ProductOptions.php:23
+msgid ""
+"Exclude this product from affecting or being affected by attribute stock"
+msgstr ""
+"Impedir que este produto afete ou seja afetado pelo plugin estoque de "
+"atributo"
+
+#: src/Actions/Admin/Products/ProductVariationOptions.php:23
+msgid ""
+"Exclude this variation from affecting or being affected by attribute stock"
+msgstr ""
+"Essa variação de não deve afetar ou ser afetada pelo plugin que controla o "
+"estoque de atributo"
+
+#: src/Actions/Admin/Reports/StockReport.php:22
+msgid "Attribute Stock"
+msgstr "Estoque do atributo"
+
+#: src/Actions/Admin/Stock/StockActions.php:91
+#: src/Actions/Admin/Stock/StockBulkActions.php:33
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Duplicate"
+msgstr "Duplicar"
+
+#: src/Actions/Admin/Stock/StockActions.php:131
+msgid "Attribute stock \"%s\" has been duplicated."
+msgstr "O estoque de atributo \"% s\" foi duplicado."
+
+#: src/Actions/Admin/Stock/StockActions.php:156
+msgid "Sorry, you are not allowed to do that."
+msgstr "Desculpe, você não tem permissão para fazer isso."
+
+#: src/Actions/Admin/Stock/StockAjax.php:26
+msgid "Invalid attribute stock ID."
+msgstr "ID de estoque de atributo inválido."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:26
+msgid "Enable"
+msgstr "Ativar"
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:30
+msgid "Disable"
+msgstr "Desativar"
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:74
+msgid "%d attribute stock enabled."
+msgid_plural "%d attribute stocks enabled."
+msgstr[0] "%d Estoque de atributo ativado."
+msgstr[1] "%d Estoques de atributos ativados."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:76
+msgid "%d attribute stock disabled."
+msgid_plural "%d attribute stocks disabled."
+msgstr[0] "%d Estoque de atributo desabilitado."
+msgstr[1] "%d Estoque de atributos desabilitados."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:82
+msgid "No disabled attribute stocks to enable."
+msgstr "Nenhum estoque de atributo desativado para ativar."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:84
+msgid "No enabled attribute stocks to disable."
+msgstr "Nenhum estoque de atributo habilitado para desabilitar."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:93
+msgid "%s (Copy)"
+msgstr "%s (Cópia)"
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:108
+msgid "%d attribute stock duplicated."
+msgid_plural "%d attribute stocks duplicated."
+msgstr[0] "%d Estoque de atributo desabilitado."
+msgstr[1] "%d Estoques de atributos duplicados."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:110
+msgid "No valid attribute stocks to duplicate."
+msgstr "Nenhum estoque de atributo válido para duplicar."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:119
+msgid "%d attribute stock updated."
+msgid_plural "%d attribute stocks updated."
+msgstr[0] "%d Estoque do atributo atualizado com sucesso."
+msgstr[1] "%d Estoques de atributos atualizados com sucesso."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:120
+msgid "%d attribute stock not updated, somebody is editing it."
+msgid_plural "%d attribute stocks not updated, somebody is editing them."
+msgstr[0] ""
+"%d O estoque de atributo não pode ser atualizado, alguém as está editando "
+"isso."
+msgstr[1] ""
+"%d Os estoques de atributos não foram ser atualizado, alguém as está "
+"editando isso."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:121
+msgid "%d attribute stock permanently deleted."
+msgid_plural "%d attribute stocks permanently deleted."
+msgstr[0] "%d Estoque de atributo deletado permanentemente."
+msgstr[1] "%d Estoques de atributos deletados permanentemente."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:122
+msgid "%d attribute stock moved to the Trash."
+msgid_plural "%d attribute stocks moved to the Trash."
+msgstr[0] "%d Estoque de atributo movido para lixeira."
+msgstr[1] "%d Estoques de atributos movidos para lixeira."
+
+#: src/Actions/Admin/Stock/StockBulkActions.php:123
+msgid "%d attribute stock restored from the Trash."
+msgid_plural "%d attribute stocks restored from the Trash."
+msgstr[0] "%d Estoque de atributo restaurado da lixeira."
+msgstr[1] "%d Estoques de atributos restaurados da lixeira."
+
+#: src/Actions/Admin/Stock/StockEdit.php:51
+msgid "Stock details"
+msgstr "Detalhes do estoque"
+
+#: src/Actions/Admin/Stock/StockEdit.php:53
+msgid "Match rules"
+msgstr "Regras de correspondência"
+
+#: src/Actions/Admin/Stock/StockEdit.php:71
+msgid "Inventory"
+msgstr "Inventário"
+
+#: src/Actions/Admin/Stock/StockEdit.php:72
+msgid "Settings"
+msgstr "Configurações"
+
+#: src/Actions/Admin/Stock/StockEdit.php:98
+msgid "Attributes"
+msgstr "Atributos"
+
+#: src/Actions/Admin/Stock/StockEdit.php:99
+#: src/Actions/Admin/Stock/StockList.php:45
+msgid "Filters"
+msgstr "Filtros"
+
+#: src/Actions/Admin/Stock/StockEdit.php:239
+#: src/Actions/Admin/Stock/StockEdit.php:242
+#: src/Actions/Admin/Stock/StockEdit.php:244
+#: src/Actions/Admin/Stock/StockEdit.php:252
+msgid "Attribute stock updated."
+msgstr "O estoque do atributo foi atualizado."
+
+#: src/Actions/Admin/Stock/StockEdit.php:240
+msgid "Attribute stock field updated."
+msgstr "O campo de estoque de atributo foi atualizado."
+
+#: src/Actions/Admin/Stock/StockEdit.php:241
+msgid "Attribute stock field deleted."
+msgstr "O campo de estoque de atributo foi excluído."
+
+#: src/Actions/Admin/Stock/StockEdit.php:243
+msgid "Revision restored."
+msgstr "Revisão restaurada."
+
+#: src/Actions/Admin/Stock/StockEdit.php:245
+msgid "Attribute stock saved."
+msgstr "O estoque do atributo foi salvo."
+
+#: src/Actions/Admin/Stock/StockEdit.php:246
+msgid "Attribute stock submitted."
+msgstr "O estoque do atributo foi enviado."
+
+#. translators: %s: date
+#: src/Actions/Admin/Stock/StockEdit.php:249
+msgid "Attribute stock scheduled for: %s."
+msgstr "O estoque do atributo foi programado para: %s."
+
+#: src/Actions/Admin/Stock/StockEdit.php:268
+#: src/Actions/Admin/Stock/StockEdit.php:300
+msgid "Back to attribute stock"
+msgstr "Voltar para o estoque do atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:272
+msgid "Back to \"%s\" attribute term"
+msgstr "Voltar para \"% s\" termo do atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:274
+msgid "Back to attribute term"
+msgstr "Voltar para o termo do atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:279
+msgid "Back to \"%s\" attribute terms"
+msgstr "Voltar para \"% s\" termos do atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:281
+msgid "Back to attribute terms"
+msgstr "Voltar para os termos do atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:286
+msgid "Back to \"%s\" attribute"
+msgstr "Voltar para \"% s\" atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:288
+msgid "Back to attribute"
+msgstr "Voltar para atributo"
+
+#: src/Actions/Admin/Stock/StockEdit.php:292
+msgid "Back to attributes"
+msgstr "Voltar para os atributos"
+
+#: src/Actions/Admin/Stock/StockEdit.php:295
+msgid "Back to stock report"
+msgstr "Voltar para o relatório de estoque"
+
+#: src/Actions/Admin/Stock/StockExport.php:32
+msgid "There are no valid attribute stock items to export."
+msgstr "Não há estoques de atributos válidos para exportar."
+
+#: src/Actions/Admin/Stock/StockExport.php:43
+#: src/Actions/Admin/Stock/StockExport.php:50
+msgid "The uploaded CSV file is invalid and cannot be imported."
+msgstr "O arquivo CSV carregado é inválido e não pode ser importado."
+
+#: src/Actions/Admin/Stock/StockExport.php:73
+msgid "%d attribute stock was imported successfully."
+msgid_plural "%d attribute stocks were imported successfully."
+msgstr[0] "%d o estoque do atributo foi importado com sucesso."
+msgstr[1] "%d  Os estoques de atributos foram importados com sucesso."
+
+#: src/Actions/Admin/Stock/StockExport.php:76
+msgid ""
+"%d row was skipped. It may contain invalid data or match an item that "
+"already exists."
+msgid_plural ""
+"%d rows were skipped. They may contain invalid data or match items that "
+"already exist."
+msgstr[0] ""
+"%d linha foi ignorada. Ele pode conter dados inválidos ou corresponder a um "
+"item que já existe."
+msgstr[1] ""
+"%d linhas foram ignoradas. Elas podem conter dados inválidos ou correspondem "
+"a um item que já existe."
+
+#: src/Actions/Admin/Stock/StockExport.php:79
+msgid ""
+"No attribute stocks were imported. Make sure the CSV file is valid and "
+"contains unique items that don't already exist."
+msgstr ""
+"Nenhum estoque de atributos foi importado. Verifique se o arquivo CSV é "
+"válido e contém exclusivamente itens que ainda não existem."
+
+#: src/Actions/Admin/Stock/StockList.php:43
+#: templates/admin/stock/panel-inventory.php:29
+msgid "Notes"
+msgstr "Notas"
+
+#: src/Actions/Admin/Stock/StockList.php:47
+#: templates/admin/stock/metabox-status.php:26
+msgid "Modified"
+msgstr "Modificado"
+
+#: src/Actions/Admin/Stock/StockList.php:122
+msgid "Edit Stock"
+msgstr "Editar estoque"
+
+#: src/Actions/Admin/Stock/StockList.php:124
+msgid "Add/Subtract Stock"
+msgstr "Adicionar/subtrair Estoque"
+
+#: src/Actions/Admin/Stock/StockList.php:195
+#: src/Actions/Admin/Stock/StockListFilters.php:113
+#: assets/dist/admin/stock-edit.js:9219
+msgid "Any"
+msgstr "Qualquer"
+
+#: src/Actions/Admin/Stock/StockList.php:316
+#: src/Actions/Admin/Stock/StockListFilters.php:22
+#: templates/admin/attributes/edit-associated.php:35
+#: assets/dist/admin/stock-edit.js:9239
+msgid "Disabled"
+msgstr "Desativado"
+
+#: src/Actions/Admin/Stock/StockListFilters.php:21
+#: templates/admin/stock/metabox-status.php:10
+msgid "Enabled"
+msgstr "Habilitado"
+
+#: src/Actions/Admin/Stock/StockListFilters.php:55
+msgid "All Attributes"
+msgstr "Todos os atributos"
+
+#: src/Actions/Admin/Stock/StockListFilters.php:76
+msgid "All Terms"
+msgstr "Todos os Termos"
+
+#: src/Actions/Common/StockNotifications.php:46
+msgid "Out of stock - %s"
+msgstr "Sem estoque - %s"
+
+#: src/Actions/Common/StockNotifications.php:47
+msgid "%s is out of stock."
+msgstr "%s está esgotado."
+
+#: src/Actions/Common/StockNotifications.php:63
+msgid "Low in stock - %s"
+msgstr "Pouco estoque - %s"
+
+#: src/Actions/Common/StockNotifications.php:64
+msgid "%s is low in stock. There is %d left."
+msgid_plural "%s is low in stock. There are %d left."
+msgstr[0] "%s está com estoque baixo. Resta %d em estoque."
+msgstr[1] "%s está com estoque baixo.  Restam %d em estoque."
+
+#: src/Components/AttributeStockReport.php:81
+msgid "Edit attribute stock"
+msgstr "Etitar estoque do atributo"
+
+#: src/Components/AttributeStockReport.php:108
+msgid "No low in stock attributes found."
+msgstr "Nenhum atributo com estoque baixo foi encontrado."
+
+#: src/Components/AttributeStockReport.php:112
+msgid "No out of stock attributes found."
+msgstr "Nenhum atributo fora de estoque encontrado."
+
+#: src/Components/AttributeStockReport.php:116
+msgid "No most stocked attributes found."
+msgstr "Nenhum estoque de atributo encontrado."
+
+#: src/Plugin/Loader.php:82
+msgid "WooCommerce attribute stock items."
+msgstr "WooCommerce attribute stock itens."
+
+#: src/Plugin/Loader.php:84
+msgctxt "post type general name"
+msgid "Attribute Stock"
+msgstr "Estoque de atributo"
+
+#: src/Plugin/Loader.php:85
+msgctxt "post type singular name"
+msgid "Attribute Stock"
+msgstr "Estoque de atributo"
+
+#: src/Util/Cart.php:193
+msgid ""
+"You cannot add that amount to the cart &mdash; we have insufficient stock of "
+"%s."
+msgid_plural ""
+"You cannot add that amount to the cart &mdash; we have insufficient stock "
+"shared by %s and %s."
+msgstr[0] ""
+"Você não pode adicionar essa quantidade ao carrinho, &mdash; não temos %s "
+"suficiente em estoque."
+msgstr[1] ""
+"Você não pode adicionar essas quantidades ao carrinho, &mdash; não temos "
+"estoque suficiente de %s e %s."
+
+#: src/Util/Cart.php:233
+msgid "Sorry, we do not have sufficient stock shared by %s and %s."
+msgstr "Desculpe, não temos estoque suficiente compartilhado por %s e %s."
+
+#: src/Util/Orders.php:319
+msgid "Attribute stock reduced"
+msgstr "O estoque do atributo foi reduzido"
+
+#: src/Util/Orders.php:321
+msgid "Attribute stock increased"
+msgstr "O estoque do atributos aumentou"
+
+#: src/Util/Orders.php:323
+msgid "Attribute stock adjusted"
+msgstr "Estoque de atributo ajustado"
+
+#: templates/admin/attributes/add-fields.php:14
+#: templates/admin/attributes/edit-fields.php:30
+msgid "Enable stock management at the attribute level."
+msgstr "Habilite o gerenciamento de estoque no nível do atributo."
+
+#: templates/admin/attributes/add-fields.php:16
+#: templates/admin/attributes/edit-fields.php:32
+msgid "Enable stock management at the attribute term level."
+msgstr "Habilite o gerenciamento de estoque no nível do termo do atributo."
+
+#: templates/admin/attributes/add-fields.php:28
+#: templates/admin/attributes/edit-fields.php:49
+#: templates/admin/stock/panel-inventory.php:10
+msgid "Unique identifier for stock keeping. Optional."
+msgstr "Identificador único para manutenção de estoque. Opcional."
+
+#: templates/admin/attributes/add-fields.php:39
+#: templates/admin/attributes/edit-fields.php:65
+msgid "Current stock quantity of this attribute."
+msgstr "Quantidade de estoque atual deste atributo."
+
+#: templates/admin/attributes/add-fields.php:41
+#: templates/admin/attributes/edit-fields.php:67
+msgid "Current stock quantity of this attribute term."
+msgstr "Quantidade de estoque atual para esse termo."
+
+#: templates/admin/attributes/edit-associated.php:16
+msgid "Associated stock"
+msgstr "Estoque associado"
+
+#: templates/admin/attributes/edit-fields.php:24
+msgid "Configure"
+msgstr "Configurar"
+
+#: templates/admin/stock/metabox-status.php:21
+msgid "Created"
+msgstr "Criado"
+
+#: templates/admin/stock/metabox-status.php:39
+msgid "Update Stock"
+msgstr "Atualizar estoque"
+
+#: templates/admin/stock/metabox-status.php:39
+msgid "Create Stock"
+msgstr "Criar estoque"
+
+#: templates/admin/stock/panel-filters.php:21
+msgid ""
+"Filter matching to the selected products only. Leave blank to allow all "
+"products."
+msgstr ""
+"Filtro correspondente apenas aos produtos selecionados. Deixe em branco para "
+"permitir todos os produtos."
+
+#: templates/admin/stock/panel-filters.php:27
+msgid "All products"
+msgstr "Todos os produtos"
+
+#: templates/admin/stock/panel-filters.php:38
+msgid "Filter matching to exclude the selected products."
+msgstr "Filtrar correspondência para excluir os produtos selecionados."
+
+#: templates/admin/stock/panel-filters.php:44
+msgid "No products excluded"
+msgstr "Nenhum produto excluído"
+
+#: templates/admin/stock/panel-filters.php:57
+msgid ""
+"Filter matching to products in the selected categories only. Leave blank to "
+"allow products in any category."
+msgstr ""
+"Filtro de correspondência para as categorias selecionadas. Deixe em branco "
+"para permitir produtos em qualquer categoria."
+
+#: templates/admin/stock/panel-filters.php:63
+msgid "All categories"
+msgstr "Todas as categorias"
+
+#: templates/admin/stock/panel-filters.php:72
+msgid "Filter matching to exclude all products in the selected categories."
+msgstr ""
+"Filtre a correspondência para excluir todos os produtos nas categorias "
+"selecionadas."
+
+#: templates/admin/stock/panel-filters.php:78
+msgid "No categories excluded"
+msgstr "Nenhuma categoria excluída"
+
+#: templates/admin/stock/panel-filters.php:85
+msgid "Product types"
+msgstr "Tipos do produto"
+
+#: templates/admin/stock/panel-filters.php:89
+msgid ""
+"Filter matching to products of the selected types only. Leave blank to allow "
+"products of any valid type."
+msgstr ""
+"Filtro de correspondência para tipos de produtos. Deixe em branco para "
+"permitir produtos de qualquer tipo válido."
+
+#: templates/admin/stock/panel-filters.php:95
+msgid "All product types"
+msgstr "Todos os tipos do produto"
+
+#: templates/admin/stock/panel-inventory.php:23
+msgid "Current stock quantity of this attribute stock item."
+msgstr "Quantidade de estoque atual para esse item."
+
+#: templates/admin/stock/panel-inventory.php:33
+msgid "Internal notes about this attribute stock item."
+msgstr "Notas internas sobre este estoque de atributo."
+
+#: templates/admin/stock/panel-settings.php:9
+msgid "Only available in the full version"
+msgstr "Disponível apenas na versão completa"
+
+#: templates/admin/stock/panel-settings.php:9
+msgid "Upgrade Now"
+msgstr "Atualizar agora"
+
+#: templates/admin/stock/panel-settings.php:18
+msgid ""
+"When stock reaches this amount or less, you will be notified by email (if "
+"enabled)."
+msgstr ""
+"Quando o estoque atingir esse valor ou menos, você será notificado por e-"
+"mail (se habilitado)."
+
+#: templates/admin/stock/panel-settings.php:27
+msgid "Limit product stock"
+msgstr "Limitar o estoque de produtos"
+
+#: templates/admin/stock/panel-settings.php:30
+msgid ""
+"Restrict available stock for matching products and prevent over-purchasing"
+msgstr ""
+"Evitar compra em excesso para produtos correspondentes. Esta opção é "
+"necessária para que o estoque de atributo gerencie o estoque de produto "
+"disponível no front-end"
+
+#: templates/admin/stock/panel-settings.php:30
+#: templates/admin/stock/panel-settings.php:40
+msgid "Learn more"
+msgstr "Ler mais"
+
+#: templates/admin/stock/panel-settings.php:37
+msgid "Match all groups"
+msgstr "Combinar todos os grupos"
+
+#: templates/admin/stock/panel-settings.php:40
+msgid "Reduce stock for multiple matching attribute groups at the same time"
+msgstr ""
+"Ativando essa opção o estoque será reduzido para cada grupo de atributos "
+"correspondente, nos casos em que mais de uma correspondência ocorrer para um "
+"produto / variação"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Add group"
+msgstr "Adicionar Grupo"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid ""
+"Match groups are processed from top to bottom in order. Only the first "
+"successful match will be used, unless <strong>Match all groups</strong> is "
+"enabled. A product or variation must have all attributes in a group to match."
+msgstr ""
+"Os grupos de correspondência são processados ​​de cima para baixo em ordem. "
+"Apenas a primeira correspondência bem-sucedida será usada, a menos que "
+"<strong>Corresponder todos os grupos</strong> esteja ativado. Um produto ou "
+"variação deve ter todos os atributos em um grupo para corresponder."
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Group #%d"
+msgstr "Grupo #%d"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Drag to re-order"
+msgstr "Arraste para reordenar"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Remove"
+msgstr "Remover"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Attribute..."
+msgstr "Atributo..."
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Any %s"
+msgstr "Qualquer %s"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Term..."
+msgstr "Termo..."
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Remove attribute"
+msgstr "Remover atributo"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Add attribute"
+msgstr "Adicionar atributo"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid "Quantity multiplier"
+msgstr "Multiplicador de quantidade"
+
+#: assets/dist/admin/stock-edit.js:8982
+msgid ""
+"The amount of stock reduced per item purchased. Can be a decimal value, or 0 "
+"to disable this match completely."
+msgstr ""
+"Quantidade de estoque reduzida por item comprado. Pode ser um valor decimal "
+"ou 0 para desativar essa correspondência completamente."
+
+#: assets/dist/admin/stock-edit.js:9169
+msgid "Collapse all"
+msgstr "Fechar todos"
+
+#: assets/dist/admin/stock-edit.js:9171
+msgid "Expand all"
+msgstr "Expandir todos"
+
+#: assets/dist/admin/stock-edit.js:9267
+msgid "Remove this attribute match set?"
+msgstr "Remover este conjunto de correspondência de atributo?"

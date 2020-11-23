@@ -1,6 +1,11 @@
 <?php
 namespace Mewz\QueryBuilder;
 
+/**
+ * @todo stop coercing numeric strings to numbers
+ * @todo add more aggregate query methods (https://laravel.com/docs/queries#aggregates)
+ */
+
 class Query
 {
 	/** @var array One or more tables to run the query on */
@@ -435,6 +440,8 @@ class Query
 	 */
 	public function exists()
 	{
+		$this->override('limit', 1);
+
 		if ($sql = $this->build_select_query()) {
 			$sql = "SELECT EXISTS ($sql)";
 			$result = DB::$wpdb->get_var($sql);
@@ -446,8 +453,6 @@ class Query
 
 		return null;
 	}
-
-	#TODO: Add more aggregate query methods (https://laravel.com/docs/queries#aggregates)
 
 	public function insert($data = [], $type = DB::INSERT)
 	{

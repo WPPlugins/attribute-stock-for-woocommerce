@@ -21,9 +21,10 @@ abstract class Action extends ServiceProxy
 
 		$action = self::$instance[static::class] = new static($plugin);
 
-		$action->__run();
-		$action->__hooks();
-		$action->__scripts();
+		if ($action->__run() !== false) {
+			$action->__hooks();
+			$action->__scripts();
+		}
 
 		return $action;
 	}

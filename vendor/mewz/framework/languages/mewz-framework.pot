@@ -7,142 +7,170 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-08-21T20:40:10+00:00\n"
+"POT-Creation-Date: 2020-09-27T23:24:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: mewz-framework\n"
 
-#: src/Util/PostTypes.php:85
-#: src/Util/PostTypes.php:124
-msgid "Add New %s"
+#: src/Plugin/Authorizer.php:71
+msgid "Envato account authorization failed. Please try again."
+msgstr ""
+
+#: src/Plugin/Authorizer.php:75
+msgid "Your purchase could not be verified. Please make sure you're signed into the Envato account that purchased <a href=\"%s\" target=\"_blank\">%s</a>. If you need a license, you can <a href=\"%s\" target=\"_blank\">buy one</a> now."
+msgstr ""
+
+#: src/Plugin/Authorizer.php:79
+msgid "Your purchase has been verified successfully. Thank you for using our plugin! ❤️"
+msgstr ""
+
+#: src/Plugin/Authorizer.php:102
+msgid "Please authorize your Envato account to enable plugin updates."
+msgstr ""
+
+#: src/Plugin/Authorizer.php:104
+msgid "Authorize with Envato"
+msgstr ""
+
+#: src/Plugin/Authorizer.php:107
+msgid "Need a license? <a href=\"%s\" target=\"_blank\">Buy one</a>"
+msgstr ""
+
+#: src/Plugin/Authorizer.php:129
+msgid "Authorizing..."
 msgstr ""
 
 #: src/Util/PostTypes.php:86
-#: src/Util/PostTypes.php:121
-msgid "Edit %s"
+#: src/Util/PostTypes.php:117
+msgid "Add New %s"
 msgstr ""
 
 #: src/Util/PostTypes.php:87
-msgid "New %s"
+#: src/Util/PostTypes.php:123
+msgid "Edit %s"
 msgstr ""
 
 #: src/Util/PostTypes.php:88
-#: src/Util/PostTypes.php:122
+msgid "New %s"
+msgstr ""
+
+#: src/Util/PostTypes.php:89
+#: src/Util/PostTypes.php:124
 msgctxt "post type view singular"
 msgid "View %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:89
+#: src/Util/PostTypes.php:90
 msgctxt "post type view plural"
 msgid "View %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:90
-#: src/Util/PostTypes.php:116
+#: src/Util/PostTypes.php:91
+#: src/Util/PostTypes.php:118
 msgid "Search %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:91
-#: src/Util/PostTypes.php:129
+#: src/Util/PostTypes.php:92
+#: src/Util/PostTypes.php:130
 msgid "No %s found."
 msgstr ""
 
-#: src/Util/PostTypes.php:92
+#: src/Util/PostTypes.php:93
 msgid "No %s found in Trash."
 msgstr ""
 
-#: src/Util/PostTypes.php:93
-#: src/Util/PostTypes.php:120
+#: src/Util/PostTypes.php:94
+#: src/Util/PostTypes.php:122
 msgid "Parent %s:"
 msgstr ""
 
-#: src/Util/PostTypes.php:94
-#: src/Util/PostTypes.php:118
+#: src/Util/PostTypes.php:95
+#: src/Util/PostTypes.php:120
 msgid "All %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:95
+#: src/Util/PostTypes.php:96
 msgid "%s Archives"
 msgstr ""
 
-#: src/Util/PostTypes.php:96
+#: src/Util/PostTypes.php:97
 msgid "%s Attributes"
 msgstr ""
 
-#: src/Util/PostTypes.php:97
+#: src/Util/PostTypes.php:98
 msgid "Insert into %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:98
+#: src/Util/PostTypes.php:99
 msgid "Uploaded to this %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:99
-msgid "Filter %s list"
-msgstr ""
-
 #: src/Util/PostTypes.php:100
-#: src/Util/PostTypes.php:131
-msgid "%s list navigation"
+msgid "Filter %s list"
 msgstr ""
 
 #: src/Util/PostTypes.php:101
 #: src/Util/PostTypes.php:132
-msgid "%s list"
+msgid "%s list navigation"
 msgstr ""
 
 #: src/Util/PostTypes.php:102
-msgid "%s published."
+#: src/Util/PostTypes.php:133
+msgid "%s list"
 msgstr ""
 
 #: src/Util/PostTypes.php:103
-msgid "%s published privately."
+msgid "%s published."
 msgstr ""
 
 #: src/Util/PostTypes.php:104
-msgid "%s reverted to draft."
+msgid "%s published privately."
 msgstr ""
 
 #: src/Util/PostTypes.php:105
-msgid "%s scheduled."
+msgid "%s reverted to draft."
 msgstr ""
 
 #: src/Util/PostTypes.php:106
+msgid "%s scheduled."
+msgstr ""
+
+#: src/Util/PostTypes.php:107
 msgid "%s updated."
 msgstr ""
 
-#: src/Util/PostTypes.php:117
+#: src/Util/PostTypes.php:119
 msgid "Popular %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:119
+#: src/Util/PostTypes.php:121
 msgid "Parent %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:123
+#: src/Util/PostTypes.php:125
 msgid "Update %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:125
+#: src/Util/PostTypes.php:126
 msgid "New %s Name"
 msgstr ""
 
-#: src/Util/PostTypes.php:126
+#: src/Util/PostTypes.php:127
 msgid "Separate %s with commas"
 msgstr ""
 
-#: src/Util/PostTypes.php:127
+#: src/Util/PostTypes.php:128
 msgid "Add or remove %"
 msgstr ""
 
-#: src/Util/PostTypes.php:128
+#: src/Util/PostTypes.php:129
 msgid "Choose from the most used %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:130
+#: src/Util/PostTypes.php:131
 msgid "No %s"
 msgstr ""
 
-#: src/Util/PostTypes.php:133
+#: src/Util/PostTypes.php:134
 msgid "&larr; Back to %s"
 msgstr ""

@@ -114,12 +114,52 @@ class Attributes
 				$sets[$attribute_id][$term_id] = $term_id;
 			}
 
-			sort($sets[$attribute_id]);
+			if (!empty($sets[$attribute_id])) {
+				sort($sets[$attribute_id]);
+			}
 		}
 
 		ksort($sets);
 
 		return $sets;
+	}
+
+	public static function sluggify_attribute_terms($attributes)
+	{
+		$slugged = [];
+
+		foreach ($attributes as $taxonomy => $terms) {
+			foreach ($terms as $term) {
+				if (is_string($term)) {
+					$slugged[$taxonomy][] = $term;
+				} else {
+					$slug = self::get_term_prop($term, $taxonomy, 'slug');
+
+					if ($slug !== false) {
+						$slugged[$taxonomy][] = $slug;
+					}
+				}
+			}
+		}
+
+		return $slugged;
+	}
+
+	public static function get_term_prop($term_id, $taxonomy, $prop)
+	{
+		static $cache = [];
+
+		if (isset($cache[$taxonomy][$term_id][$prop])) {
+			return $cache[$taxonomy][$term_id][$prop];
+		}
+
+		$term = get_term($term_id, $taxonomy);
+
+		if (!$term || $term instanceof \WP_Error) {
+			return $cache[$taxonomy][$term_id][$prop] = false;
+		}
+
+		return $cache[$taxonomy][$term_id][$prop] = $term->$prop;
 	}
 
 	public static function has_catchall(array $attributes)
@@ -135,18 +175,14 @@ class Attributes
 
 	public static function strip_attribute_prefix($attributes)
 	{
+		if (empty($attributes) || strpos(key($attributes), 'attribute_') !== 0) {
+			return $attributes;
+		}
+
 		$stripped = [];
 
 		foreach ($attributes as $attr => $term) {
-			if (!isset($prefixed)) {
-				$prefixed = strpos($attr, 'attribute_') === 0;
-			}
-
-			if ($prefixed) {
-				$attr = substr($attr, 10);
-			}
-
-			$stripped[$attr] = $term;
+			$stripped[substr($attr, 10)] = $term;
 		}
 
 	    return $stripped;

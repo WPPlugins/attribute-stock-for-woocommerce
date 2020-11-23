@@ -223,124 +223,26 @@ class Matches
 	}
 
 	/**
-	 * @param \WC_Product $product
-	 * @param array $attributes
-	 *
-	 * @return array
-	 */
-	public static function get_all_variable_matches($product, array $attributes)
-	{
-		if (!$attributes) return [];
-
-		if (strpos(current($attributes), 'attribute_') === 0) {
-			foreach ($attributes as &$attribute) {
-				$attribute = substr($attribute, 10);
-			}
-		}
-
-		$attribute_ids = [];
-
-		foreach ($attributes as $attr) {
-			if (strpos($attr, 'attribute_') === 0) {
-				$attr = substr($attr, 10);
-			}
-
-			if ($attribute_id = Attributes::get_attribute_id($attr)) {
-				$attribute_ids[] = $attribute_id;
-			}
-		}
-
-		if (!$attribute_ids) return [];
-
-		// find all stock items with match sets containing attributes
-		$set_ids = self::query()
-			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
-			->where('p.post_type', AttributeStock::POST_TYPE)
-			->where('p.post_status', 'publish')
-			->where("s.multiplier != '0'")
-			->where('r.attribute_id', $attribute_ids)
-			->col('s.stock_id');
-
-		if (!$set_ids) return [];
-
-		// get ALL match rows from found stock items
-		$rows = self::query()
-			->select('s.stock_id', 'r.set_id', 's.multiplier', 'r.attribute_id', 'r.term_id')
-			->where('s.stock_id', $set_ids)
-			->asc('s.stock_id', 's.priority')
-			->get();
-
-		if (!$rows) return [];
-
-		$matches = [];
-
-		foreach ($rows as $row) {
-			$stock_id = (int)$row['stock_id'];
-
-			if (isset($skip_stock_ids[$stock_id])) continue;
-
-			$stock = AttributeStock::instance($stock_id);
-
-			if (!$stock->exists() || !$stock->enabled() || !$stock->limit_products() || !self::validate_filters($stock, $product)) {
-				$skip_stock_ids[$stock_id] = true;
-				continue;
-			}
-
-			$set_id = (int)$row['set_id'];
-			$attr_taxonomy = Attributes::get_attribute_name((int)$row['attribute_id'], true);
-
-			if ($term_id = (int)$row['term_id']) {
-				$term = get_term($term_id, $attr_taxonomy);
-
-				if (!$term || $term instanceof \WP_Error) {
-					continue;
-				}
-
-				$term_slug = $term->slug;
-			} else {
-				$term_slug = ''; // any
-			}
-
-			if (!isset($matches[$stock_id])) {
-				$matches[$stock_id]['qty'] = $stock->quantity();
-
-				if ($stock->match_all()) {
-					$matches[$stock_id]['match_all'] = true;
-				}
-			}
-
-			if (!isset($matches[$stock_id]['sets'][$set_id])) {
-				$matches[$stock_id]['sets'][$set_id]['x'] = $row['multiplier'] ? (float)$row['multiplier'] : 1;
-			}
-
-			$matches[$stock_id]['sets'][$set_id]['rows'][$attr_taxonomy] = $term_slug;
-		}
-
-		if (!$matches) return [];
-
-		// remove id keys from lists
-		foreach ($matches as $stock_id => $match) {
-			$matches[$stock_id]['sets'] = array_values($match['sets']);
-		}
-
-		$matches = array_values($matches);
-
-		return $matches;
-	}
-
-	/**
 	 * Check all configured attribute stock item filters to see if product should be matched.
 	 *
 	 * @param AttributeStock $stock
-	 * @param \WC_Product $product
+	 * @param \WC_Product|\WC_Product[] $product
 	 *
 	 * @return bool|mixed
 	 */
-	public static function validate_filters(AttributeStock $stock, \WC_Product $product)
+	public static function validate_filters(AttributeStock $stock, $product)
 	{
-		$valid = self::_validate_filters($stock, $product);
+		if (is_array($product)) {
+			foreach ($product as $prod) {
+				$valid = self::_validate_filters($stock, $prod);
+				$valid = apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $prod);
 
-		return apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $product);
+				if ($valid) return true;
+			}
+		} else {
+			$valid = self::_validate_filters($stock, $product);
+			return apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $product);
+		}
 	}
 
 	protected static function _validate_filters(AttributeStock $stock, \WC_Product $product)
@@ -387,6 +289,11 @@ class Matches
 			if ($excl_cats && $product_cats && array_intersect($product_cats, $excl_cats)) {
 				return false;
 			}
+		}
+
+		// if product filters are specified but don't match, and no other filters are specified, fail
+		if ($incl_products && !$valid_types && !$incl_cats && !$excl_cats) {
+			return false;
 		}
 
 		return true;
@@ -805,5 +712,185 @@ class Matches
 		} else {
 			return $min_qty . ' ... ' . $max_qty;
 		}
+	}
+
+	/**
+	 * @param \WC_Product|\WC_Product[] $product
+	 * @param array $attributes
+	 * @param bool $include_max
+	 *
+	 * @return array
+	 */
+	public static function get_all_match_data($product, array $attributes, $include_max = false)
+	{
+		if (!$attributes) return [];
+
+		$attribute_ids = Attributes::get_attribute_id_sets($attributes);
+
+		if (!$attribute_ids) return [];
+
+		$set_ids = self::query()
+			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
+			->where('p.post_type', AttributeStock::POST_TYPE)
+			->where('p.post_status', 'publish')
+			->where("s.multiplier != '0'")
+			->where('r.attribute_id', array_keys($attribute_ids))
+			->where('r.term_id', array_merge([0], ...$attribute_ids))
+			->col('s.id');
+
+		if (!$set_ids) return [];
+
+		// get ALL match rows from found stock match sets
+		$rows = self::query()
+			->select('s.stock_id', 'r.set_id', 's.multiplier', 'r.attribute_id', 'r.term_id')
+			->where('s.id', $set_ids)
+			->asc('s.stock_id', 's.priority')
+			->get();
+
+		if (!$rows) return [];
+
+		$matches = [];
+		$attr_cache = [];
+		$max_quantity = $include_max ? 0 : null;
+
+		foreach ($rows as $row) {
+			$stock_id = (int)$row['stock_id'];
+
+			if (isset($skip_stock_ids[$stock_id])) continue;
+
+			$stock = AttributeStock::instance($stock_id);
+
+			if (!$stock->exists() || !$stock->enabled() || !$stock->limit_products() || !self::validate_filters($stock, $product)) {
+				$skip_stock_ids[$stock_id] = true;
+				continue;
+			}
+
+			$set_id = (int)$row['set_id'];
+			$attr_id = (int)$row['attribute_id'];
+
+			if (isset($attr_cache[$attr_id])) {
+				$attr_name = $attr_cache[$attr_id];
+			} else {
+				$attr_name = $attr_cache[$attr_id] = Attributes::get_attribute_name((int)$row['attribute_id']);
+			}
+
+			if ($term_id = (int)$row['term_id']) {
+				$term_slug = Attributes::get_term_prop($term_id, 'pa_' . $attr_name, 'slug');
+				if ($term_slug === false) continue;
+			} else {
+				$term_slug = ''; // any
+			}
+
+			if (!isset($matches[$stock_id])) {
+				$quantity = $stock->quantity();
+				$matches[$stock_id]['q'] = $quantity;
+
+				if ($include_max && $quantity > $max_quantity) {
+					$max_quantity = $quantity;
+				}
+
+				if ($stock->match_all()) {
+					$matches[$stock_id]['ma'] = true;
+				}
+			}
+
+			if (!isset($matches[$stock_id]['s'][$set_id])) {
+				$multiplier = $row['multiplier'] ? (float)$row['multiplier'] : 1;
+
+				if ($multiplier != 1) {
+					$matches[$stock_id]['s'][$set_id]['x'] = $multiplier;
+				}
+			}
+
+			$matches[$stock_id]['s'][$set_id]['r'][$attr_name] = $term_slug;
+		}
+
+		$matches = apply_filters('mewz_wcas_all_product_match_data', $matches, $product, $attributes, $max_quantity);
+
+		if ($matches) {
+			// remove id keys from lists as they're not needed
+			foreach ($matches as $stock_id => $match) {
+				$matches[$stock_id]['s'] = array_values($match['s']);
+			}
+
+			$matches = array_values($matches);
+		}
+
+		if ($include_max) {
+			$matches['max_quantity'] = $max_quantity;
+		}
+
+		return $matches;
+	}
+
+	/**
+	 * Finds all match sets containing attributes/terms.
+	 *
+	 * @param array $attributes
+	 * @param bool $exists
+	 *
+	 * @return array|bool
+	 */
+	public static function get_all_match_sets(array $attributes, $exists = false)
+	{
+		if (!$attributes) return [];
+
+		$attribute_ids = Attributes::get_attribute_id_sets($attributes);
+
+		if (!$attribute_ids) return [];
+
+		$query = self::query()
+			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
+			->where('p.post_type', AttributeStock::POST_TYPE)
+			->where('p.post_status', 'publish')
+			->where("s.multiplier != '0'")
+			->where('r.attribute_id', array_keys($attribute_ids))
+			->where('r.term_id', array_merge([0], ...$attribute_ids));
+
+		if ($exists) {
+			return $query->exists();
+		} else {
+			return $query->col('s.id');
+		}
+	}
+
+	/**
+	 * @param \WC_Product|int $product
+	 * @param bool $check_parent
+	 *
+	 * @return bool
+	 */
+	public static function product_is_limited_by_attribute_stock($product, $check_parent = true)
+	{
+		static $result = [];
+
+		if (!$product) return false;
+
+		if ($is_object = ($product instanceof \WC_Product)) {
+			$product_id = $product->get_id();
+		} else {
+			$product_id = $product;
+		}
+
+		if (isset($result[$product_id])) {
+			return $result[$product_id];
+		}
+
+		if (!$is_object) {
+			$product = wc_get_product($product_id);
+			if (!$product) return false;
+		}
+
+		if ($check_parent) {
+			$parent_id = $product->get_parent_id();
+
+			if ($parent_id > 0) {
+
+
+				return self::product_matches_any_attribute_stock($parent_id, false);
+			}
+		}
+
+		$attributes = Products::get_product_attributes($product, null, true);
 	}
 }

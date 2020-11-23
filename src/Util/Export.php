@@ -12,8 +12,8 @@ class Export
 		'quantity' => '',
 		'notes' => '',
 		'low_stock' => '',
-		'match_all' => '',
 		'limit_products' => '',
+		'match_all' => '',
 		'enabled' => '',
 		'products' => '',
 		'exclude_products' => '',
@@ -25,12 +25,6 @@ class Export
 
 	public static function to_csv_download(array $stock_ids)
 	{
-		// discard any output buffers before this point that might end up in the CSV file
-		/*$levels = ob_get_level();
-		for ($i = 0; $i < $levels; $i++) {
-			ob_end_clean();
-		}*/
-
 		$filename = 'attribute-stock-' . current_time('Y-m-d-His') . '.csv';
 		$filename = apply_filters('mewz_wcas_export_filename', $filename, $stock_ids);
 
@@ -97,8 +91,10 @@ class Export
 
 			if (is_array($value)) {
 				$row[$prop] = implode(', ', $value);
+			} elseif (is_bool($value)) {
+				$row[$prop] = $value ? 'yes' : 'no';
 			} else {
-				$row[$prop] = is_bool($value) ? (int)$value : (string)$value;
+				$row[$prop] = (string)$value;
 			}
 		}
 
@@ -272,6 +268,10 @@ class Export
 		// skip if there's an existing stock item with the same title or sku
 		if (self::stock_exists($data)) {
 			return false;
+		}
+
+		foreach (['match_all', 'limit_products', 'enabled'] as $key) {
+			$data[$key] = wc_string_to_bool($data[$key]);
 		}
 
 		isset($data['products']) && $data['products'] = self::match_products($data['products']);

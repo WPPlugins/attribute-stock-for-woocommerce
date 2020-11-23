@@ -8,10 +8,15 @@ namespace Mewz\WCAS;
 class Plugin extends \Mewz\Framework\Plugin
 {
 	public $version = MEWZ_WCAS_VERSION;
-	public $slug = MEWZ_WCAS_SLUG;
+	public $name = MEWZ_WCAS_NAME;
+	public $domain = MEWZ_WCAS_DOMAIN;
 	public $prefix = MEWZ_WCAS_PREFIX;
 	public $base_file = MEWZ_WCAS_FILE;
 	public $base_dir = MEWZ_WCAS_DIR;
+
+	const __LITE = MEWZ_WCAS_LITE;
+	const __WPORG_SLUG = MEWZ_WCAS_WPORG_SLUG;
+	const __ENVATO_ID = MEWZ_WCAS_ENVATO_ID;
 
 	protected function get_installer()
 	{
@@ -26,6 +31,11 @@ class Plugin extends \Mewz\Framework\Plugin
 	public function sale_url()
 	{
 		return 'https://codecanyon.net/item/woocommerce-attribute-stock/25796765';
+	}
+
+	public function buy_url()
+	{
+		return 'https://codecanyon.net/cart/configure_before_adding/25796765';
 	}
 
 	public function support_url()

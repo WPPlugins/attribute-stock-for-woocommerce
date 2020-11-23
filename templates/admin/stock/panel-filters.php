@@ -82,7 +82,7 @@ woocommerce_wp_select([
 echo '</div><div class="options_group">';
 
 woocommerce_wp_select([
-	'label' => __('Product types', 'woocommerce'),
+	'label' => __('Product types', 'woocommerce-attribute-stock'),
 	'id' => 'mewz_wcas_product_types',
 	'name' => 'mewz_wcas[product_types][]',
 	'class' => 'wc-enhanced-select',

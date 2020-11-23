@@ -37,13 +37,13 @@ class StockList extends Action
 	{
 		unset($columns['date']);
 
-		$columns['actions'] = __('Actions', 'woocommerce-attribute-stock');
-		$columns['sku'] = __('SKU', 'woocommerce-attribute-stock');
-		$columns['quantity'] = __('Stock', 'woocommerce-attribute-stock');
+		$columns['actions'] = __('Actions', 'woocommerce');
+		$columns['sku'] = __('SKU', 'woocommerce');
+		$columns['quantity'] = __('Stock', 'woocommerce');
 		$columns['notes'] = __('Notes', 'woocommerce-attribute-stock');
-		$columns['attributes'] = __('Attributes', 'woocommerce-attribute-stock');
+		$columns['attributes'] = __('Attributes', 'woocommerce');
 		$columns['filters'] = __('Filters', 'woocommerce-attribute-stock');
-		$columns['created'] = __('Created', 'woocommerce-attribute-stock');
+		$columns['created'] = __('Created', 'woocommerce');
 		$columns['modified'] = __('Modified', 'woocommerce-attribute-stock');
 
 		return $columns;

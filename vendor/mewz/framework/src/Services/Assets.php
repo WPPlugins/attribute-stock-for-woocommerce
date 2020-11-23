@@ -1,57 +1,50 @@
 <?php
 namespace Mewz\Framework\Services;
 
+use Mewz\Framework\Plugin;
+
 class Assets
 {
 	/** @var string */
 	protected $base_url;
 
 	/** @var string */
-	protected $type_dirs = [
-		'css' => 'dist',
-		'js' => 'dist',
-	];
+	protected $base_dir;
 
 	/**
-	 * @param string $base_url Assets directory base URL
-	 * @param array $type_dirs Relative directory paths for asset types
+	 * @param Plugin $plugin
+	 * @param string $base_path Assets directory base path
 	 */
-	public function __construct($base_url, array $type_dirs = null)
+	public function __construct($plugin, $base_path = 'assets')
 	{
-		$this->base_url = rtrim($base_url, '/') . '/';
+		$base_path = trim($base_path, '/\\') . '/';
 
-		if ($type_dirs) {
-			$this->type_dirs = $type_dirs + $this->type_dirs;
-		}
+		$this->base_url = $plugin->base_url . $base_path;
+		$this->base_dir = $plugin->base_dir . '/' . $base_path;
 	}
 
-	public function url($type = null, $asset_path = null)
+	public function url($path = '')
 	{
-		$url = $this->base_url;
-
-		if ($type !== null) {
-			$url .= (isset($this->type_dirs[$type]) ? $this->type_dirs[$type] : $type) . '/';
-		}
-
-		if ($asset_path !== null) {
-			$url .= $asset_path;
-		}
-
-		return $url;
+		return $this->base_url . $path;
 	}
 
-	public function css($path = null)
+	public function dir($path = '')
 	{
-		return $this->url('css', $path);
+		return $this->base_dir . $path;
 	}
 
-	public function js($path = null)
+	public function dist($path)
 	{
-		return $this->url('js', $path);
+		return $this->url('dist/' . $path);
 	}
 
-	public function img($path = null)
+	public function img($path)
 	{
-		return $this->url('img', $path);
+		return $this->url('img/' . $path);
+	}
+
+	public function vendor($path)
+	{
+		return $this->url('vendor/' . $path);
 	}
 }

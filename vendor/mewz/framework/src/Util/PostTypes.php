@@ -82,6 +82,7 @@ class PostTypes
 		static $labels;
 
 		return $labels ?: $labels = [
+			'add_new'                  => [_x('Add New', 'post'),                           'singular'],
 			'add_new_item'             => [__('Add New %s', 'mewz-framework'),              'singular'],
 			'edit_item'                => [__('Edit %s', 'mewz-framework'),                 'singular'],
 			'new_item'                 => [__('New %s', 'mewz-framework'),                  'singular'],
@@ -113,6 +114,7 @@ class PostTypes
 
 		return $labels ?: $labels = [
 			'add_new'                    => [_x('Add New', 'post'),                                'singular'],
+			'add_new_item'               => [__('Add New %s', 'mewz-framework'),                   'singular'],
 			'search_items'               => [__('Search %s', 'mewz-framework'),                    'plural'],
 			'popular_items'              => [__('Popular %s', 'mewz-framework'),                   'plural'],
 			'all_items'                  => [__('All %s', 'mewz-framework'),                       'plural'],
@@ -121,7 +123,6 @@ class PostTypes
 			'edit_item'                  => [__('Edit %s', 'mewz-framework'),                      'singular'],
 			'view_item'                  => [_x('View %s', 'post type view singular', 'mewz-framework'), 'singular'],
 			'update_item'                => [__('Update %s', 'mewz-framework'),                    'singular'],
-			'add_new_item'               => [__('Add New %s', 'mewz-framework'),                   'singular'],
 			'new_item_name'              => [__('New %s Name', 'mewz-framework'),                  'singular'],
 			'separate_items_with_commas' => [__('Separate %s with commas', 'mewz-framework'),      'plural_lower'],
 			'add_or_remove_items'        => [__('Add or remove %', 'mewz-framework'),              'plural_lower'],

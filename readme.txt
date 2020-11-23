@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 1.4.3
+Stable tag: 1.5.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,11 +12,13 @@ Share stock between multiple products or variations. Easily track shared stock, 
 
 == Description ==
 
-**Share product stock using attributes, without breaking a sweat.**
+**Share stock between products/variations using attributes.**
 
-Easily track and manage shared stock, variable stock, linked stock, multiple product stock, product addons, parts, ingredients, combos, or anything else you need!
+This plugin allows you to assign and create stock based on product attributes. A simple feature, yet extremely versatile, fulfilling a wide range of use cases.
 
-> Please note the **LITE version** does not limit product stock on the frontend. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
+Easily track and manage shared stock, variable stock, linked stock, product addons, product combos, parts, measurements, ingredients, and much more!
+
+> Please note the **LITE version** does not display available stock on the frontend or prevent over-purchasing. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
 #### Why is this needed?
 Let's say you have an online store that sells custom **printed t-shirts**, with each t-shirt print listed as a product on your site. Simple enough, right?
@@ -41,7 +43,7 @@ Manage stock at the attribute level. Share stock between all products/variations
 Display the effective product stock available on the frontend and prevent over-purchasing.
 
 **Quantity multiplier**
-Specify the amount of stock reduced per purchase, including decimal values.
+Specify the amount of stock reduced per purchase, including decimal values. Useful for measurements, weights, packs, lengths, etc.
 
 **Stock management**
 Admin page for easy management of attribute stock items. Set SKUs, internal notes, low stock threshold, product filters, and more.
@@ -51,6 +53,9 @@ Keep track of your attribute stock with WooCommerce stock reports.
 
 **Low stock emails**
 Email notifications for low stock and out of stock attributes.
+
+**Highly compatible**
+Works with 99% of other plugins, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, etc.
 
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
@@ -113,6 +118,17 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.5.0 (2020-09-28) =
+* WooCommerce 4.5 compatibility.
+* Added automatic plugin updates from Envato.
+* Added basic compatibility for WooCommerce Cart Stock Reducer.
+* Reworked "Any" variations to be compatible with most themes, quick views, swatch plugins, and hiding out of stock items.
+* Fixed add to cart validation not working correctly in some cases.
+* Fixed products in the WooCommerce mobile app being hidden/limited by attribute stock.
+* Changed CSV export boolean values to yes/no instead of 1/0.
+* Added Brazilian Portuguese (pt_BR) translations. Big thanks to Manuela Viana for translating!
+* Many more tweaks and bug fixes.
 
 = 1.4.3 (2020-08-21) =
 * Added compatibility for WooCommerce Product Bundles.

@@ -489,7 +489,7 @@ var sprintf_default = /*#__PURE__*/__webpack_require__.n(sprintf);
  * @param {...*} args Arguments to pass to `console.error`
  */
 
-var logErrorOnce = (0,memize_default())(console.error); // eslint-disable-line no-console
+var logErrorOnce = memize_default()(console.error); // eslint-disable-line no-console
 
 /**
  * Returns a formatted string. If an error occurs in applying the format, the

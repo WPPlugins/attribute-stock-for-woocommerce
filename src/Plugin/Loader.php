@@ -4,36 +4,69 @@ namespace Mewz\WCAS\Plugin;
 use Mewz\Framework\Plugin;
 use Mewz\Framework\Util\PostTypes;
 use Mewz\WCAS\Actions;
+use Mewz\WCAS\Compatibility;
 
 class Loader extends Plugin\Loader
 {
+	public function load()
+	{
+		parent::load();
+
+		// load compatibility integration overrides
+		add_filter('woocommerce_integrations', [$this, 'integrations_compatibility'], 20);
+	}
+
 	public function init()
 	{
 		// make sure WooCommerce is active before running
-	    if (!defined('WC_PLUGIN_FILE')) return;
+		if (!defined('WC_PLUGIN_FILE')) return;
 
 	    parent::init();
 
 		add_action('init', [$this, 'register_post_types'], 5);
 		add_action('rest_api_init', [$this, 'load_rest_api']);
 
-		// load sitewide actions
-		$this->load_common_actions();
-		$this->load_compatibility_actions();
+		// load common actions
+		$this->action(Actions\Common\DeleteMatches::class);
+		$this->action(Actions\Common\UpdateOrderStock::class);
+		$this->action(Actions\Common\StockNotifications::class);
+		$this->action(Actions\Common\ClearCaches::class);
 
+		// load common compatibility actions
+		$this->action(Compatibility\Actions\WooCommerce::class);
+
+		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
+			$this->action(Compatibility\Actions\WPLister::class);
+		}
+
+		// load admin actions
 		if ($this->context->admin) {
-			// load admin actions
-			add_action('admin_init', [$this, 'admin_init'], 0);
 			add_action('current_screen', [$this, 'current_screen'], 0);
 			add_action('load-product_page_product_attributes', [$this, 'load_product_attributes'], 0);
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
 			add_action('load-plugins.php', [$this, 'load_plugins_page'], 0);
 		}
-		elseif (!MEWZ_WCAS_LITE) {
-			// load frontend actions
-			add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
-			add_action('template_redirect', [$this, 'template_redirect'], 0);
-			add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
+
+		// load frontend actions
+		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
+			$this->action(Actions\Front\ProductLimits::class);
+
+			if ($this->context->front) {
+				// load frontend actions
+				add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
+				add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
+
+				$this->action(Actions\Front\VariableLimits::class);
+			}
+		}
+
+		if (!MEWZ_WCAS_LITE && !class_exists(Plugin\Updater::class, false)) {
+			$this->plugin->__load_updater();
+
+			if (!class_exists(Plugin\Updater::class, false)) {
+				require_once ABSPATH . '/wp-admin/includes/plugin.php';
+				deactivate_plugins($this->plugin->basename);
+			}
 		}
 	}
 
@@ -50,7 +83,6 @@ class Loader extends Plugin\Loader
 			'labels' => [
 				'name'          => _x('Attribute Stock', 'post type general name', 'woocommerce-attribute-stock'),
 				'singular_name' => _x('Attribute Stock', 'post type singular name', 'woocommerce-attribute-stock'),
-				'add_new'       => _x('Add New', 'mewz_attribute_stock', 'woocommerce-attribute-stock'),
 			],
 		]);
 	}
@@ -74,27 +106,6 @@ class Loader extends Plugin\Loader
 		}
 	}
 
-	public function load_common_actions()
-	{
-		$this->action(Actions\Common\DeleteMatches::class);
-		$this->action(Actions\Common\UpdateOrderStock::class);
-		$this->action(Actions\Common\StockNotifications::class);
-		$this->action(Actions\Common\ClearCaches::class);
-
-		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
-			$this->action(Actions\Common\ProductLimits::class);
-		}
-	}
-
-	public function load_compatibility_actions()
-	{
-		$this->action(Actions\Compatibility\WooCommerce::class);
-
-		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
-			$this->action(Actions\Compatibility\WPLister::class);
-		}
-	}
-
 	public function load_rest_api()
 	{
 		$this->action(Actions\Admin\Stock\StockAjax::class);
@@ -102,6 +113,8 @@ class Loader extends Plugin\Loader
 
 	public function admin_init()
 	{
+		parent::admin_init();
+
 		if ($this->context->taxonomy && strpos($this->context->taxonomy, 'pa_') === 0) {
 			$this->action(Actions\Admin\Attributes\AttributeTermEdit::class);
 			$this->action(Actions\Admin\Attributes\AttributeTermSave::class);
@@ -111,6 +124,11 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Admin\Products\ProductVariationOptions::class);
 
 		$this->action(Actions\Admin\Stock\StockExport::class);
+
+		if (!MEWZ_WCAS_LITE && !class_exists(Plugin\Authorizer::class, false)) {
+			require_once ABSPATH . '/wp-admin/includes/plugin.php';
+			deactivate_plugins($this->plugin->basename);
+		}
 	}
 
 	public function current_screen()
@@ -166,13 +184,22 @@ class Loader extends Plugin\Loader
 		}
 	}
 
-	public function template_redirect()
-	{
-		$this->action(Actions\Front\VariableLimits::class);
-	}
-
 	public function wc_ajax_get_variation()
 	{
 		$this->action(Actions\Front\VariableLimitsAjax::class);
+	}
+
+	public function integrations_compatibility($integrations)
+	{
+		// WooCommerce Cart Stock Reducer
+		if ($this->context->front && class_exists(\WC_Cart_Stock_Reducer::class, false)) {
+			$csr_index = array_search(\WC_Cart_Stock_Reducer::class, $integrations, true);
+
+			if ($csr_index !== false) {
+				$integrations[$csr_index] = Compatibility\Components\WCCartStockReducer::class;
+			}
+		}
+
+		return $integrations;
 	}
 }

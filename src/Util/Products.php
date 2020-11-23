@@ -13,15 +13,19 @@ class Products
 	public static $attributes = [];
 
 	/**
-	 * Rudimentary check for if a product is valid for attribute stock
+	 * Quick rudimentary check for if a product is valid for attribute stock
 	 *
 	 * @param \WC_Product $product
 	 * @param bool $allow_variable
 	 *
 	 * @return bool
 	 */
-	public static function is_product_allowed(\WC_Product $product, $allow_variable = false)
+	public static function is_product_allowed($product, $allow_variable = false)
 	{
+		if (!$product || !$product instanceof \WC_Product) {
+			return false;
+		}
+
 		if ($product instanceof \WC_Product_Grouped || $product instanceof \WC_Product_External) {
 			return false;
 		}
@@ -37,44 +41,44 @@ class Products
 	 * Check if a product is excluded from attribute stock
 	 *
 	 * @param \WC_Product|int $product
-	 * @param \WC_Product $parent
+	 * @param \WC_Product|false $parent
 	 *
 	 * @return bool
 	 */
-	public static function is_product_excluded($product, \WC_Product $parent = null)
+	public static function is_product_excluded($product, $parent = null)
 	{
 		if ($product instanceof \WC_Product) {
 			$product_id = $product->get_id();
-		} else {
+		} elseif ($product > 0) {
 			$product_id = (int)$product;
 			$product = null;
-		}
-
-		if ($product_id > 0) {
-			if (isset(self::$excluded[$product_id])) {
-				return self::$excluded[$product_id];
-			}
-
-			if ($product === null) {
-				$product = wc_get_product($product_id);
-			}
-
-			$excluded = $product ? (bool)$product->get_meta('_mewz_wcas_exclude') : false;
 		} else {
-			$excluded = false;
+			return false;
 		}
 
-		if (!$product) return false;
+		$check_parent = $parent === false ? 0 : 1;
 
-		if (!$excluded && $parent = $parent ?: $product->get_parent_id()) {
+		if (isset(self::$excluded[$check_parent][$product_id])) {
+			return self::$excluded[$check_parent][$product_id];
+		}
+
+		if ($product) {
+			$excluded = (bool)$product->get_meta($product_id, '_mewz_wcas_exclude');
+		} else {
+			$excluded = (bool)get_post_meta($product_id, '_mewz_wcas_exclude');
+		}
+
+		if (!$excluded && $check_parent) {
+			if (!$parent) {
+				$parent = $product ? $product->get_parent_id() : wp_get_post_parent_id($product_id);
+			}
+
 			$excluded = self::is_product_excluded($parent);
 		}
 
 		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product);
 
-		self::$excluded[$product_id] = $excluded;
-
-		return $excluded;
+		return self::$excluded[$check_parent][$product_id] = $excluded;
 	}
 
 	/**
