@@ -170,7 +170,7 @@ abstract class Model
 		return $this->changes;
 	}
 
-	public function flush_changes($prop = null)
+	public function apply_changes($prop = null)
 	{
 		if ($prop === null) {
 			$this->prev_data = [];
@@ -191,7 +191,7 @@ abstract class Model
 			return;
 		}
 
-		$this->flush_changes($prop);
+		$this->apply_changes($prop);
 	}
 
 	public function get($prop, $context = null)

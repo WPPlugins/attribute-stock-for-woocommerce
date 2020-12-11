@@ -31,6 +31,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
     );
 
     public static $classMap = array (
+        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'Mewz\\Framework\\Base\\Action' => __DIR__ . '/..' . '/mewz/framework/src/Base/Action.php',
         'Mewz\\Framework\\Base\\Model' => __DIR__ . '/..' . '/mewz/framework/src/Base/Model.php',
         'Mewz\\Framework\\Base\\PostModel' => __DIR__ . '/..' . '/mewz/framework/src/Base/PostModel.php',

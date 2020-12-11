@@ -55,6 +55,8 @@ class WCCartStockReducer extends \WC_Cart_Stock_Reducer
 
 		$cache->delete('csr_stock_quantities', ['stock']);
 		$cache->invalidate('stock');
+
+		$this->sessions->items = null;
 	}
 
 	public function disable_attribute_stock_override()
@@ -298,5 +300,37 @@ class WCCartStockReducer extends \WC_Cart_Stock_Reducer
 	public function product_available_variation($values, $product, $variation)
 	{
 		return $values;
+	}
+
+	public function is_expired($expire_time = 'never', $order_awaiting_payment = null)
+	{
+		static $now;
+
+		if (!$expire_time || $expire_time === 'never' ) {
+			return false;
+		}
+
+		if ($now === null) {
+			$now = time();
+		}
+
+		if ($expire_time > $now) {
+			return false;
+		}
+
+		if ($order_awaiting_payment === null || empty($this->ignore_status)) {
+			return true;
+		}
+
+		$order = wc_get_order($order_awaiting_payment);
+		if (!$order) return true;
+
+		$order_status = 'wc-' . $order->get_status();
+
+		if (in_array($order_status, apply_filters('wc_csr_expire_ignore_status', $this->ignore_status, $order_status, $expire_time, $order_awaiting_payment))) {
+			return false;
+		}
+
+		return true;
 	}
 }

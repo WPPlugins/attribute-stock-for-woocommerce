@@ -303,14 +303,13 @@ class AttributeStock extends PostModel
 	{
 		global $wp_locale;
 
-		$decimal = isset($wp_locale) ? $wp_locale->number_format['decimal_point'] : '.';
-
 		$quantity = $this->get_contextual('quantity');
-		$parts = explode($decimal, $quantity, 2);
+		$parts = explode('.', (string)$quantity, 2);
 
 		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';
 
 		if (isset($parts[1])) {
+			$decimal = $wp_locale ? $wp_locale->number_format['decimal_point'] : '.';
 			$html .= '<span class="qty-dec">' . $decimal . $parts[1] . '</span>';
 		}
 

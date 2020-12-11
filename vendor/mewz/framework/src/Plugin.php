@@ -94,6 +94,8 @@ class Plugin implements Base\ServiceAccess
 		require_once __DIR__ . '/Plugin/Updater.php';
 		new Plugin\Updater($this, $envato, static::__WPORG_SLUG);
 
+		if (WP_DEBUG) return;
+
 		$plugin = $this;
 
 		add_action('admin_init', static function() use ($plugin, $envato) {
@@ -105,31 +107,6 @@ class Plugin implements Base\ServiceAccess
 	public function __is_lite()
 	{
 		return static::__LITE;
-	}
-
-	public function __using_envato_plugin()
-	{
-		static $status;
-
-		if ($status === null) {
-			$status = false;
-
-			if (defined('ENVATO_MARKET_VERSION') && !get_option($this->prefix . '_envato_unlisted') && $settings = get_option(envato_market()->get_option_name())) {
-				if (isset($settings['token']) && strlen($settings['token']) === 32) {
-					$status = true;
-				}
-				elseif (!empty($settings['items'])) {
-					foreach ($settings['items'] as $item) {
-						if ($item['id'] == static::__ENVATO_ID && $item['authorized'] === 'success' && strlen($item['token']) === 32) {
-							$status = true;
-							break;
-						}
-					}
-				}
-			}
-		}
-
-		return $status;
 	}
 
 	/**

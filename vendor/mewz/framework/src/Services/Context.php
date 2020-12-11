@@ -10,6 +10,7 @@ namespace Mewz\Framework\Services;
  * @property bool $cli
  * @property bool $front
  * @property bool $front_referer
+ * @property bool $referer
  *
  * @property string $page
  * @property string $plugin_page
@@ -65,7 +66,7 @@ class Context
 			return true;
 		}
 
-		if (!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/wp-json/') === 0) {
+		if (!empty($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/' . rest_get_url_prefix() . '/') === 0) {
 			return true;
 		}
 
@@ -118,7 +119,7 @@ class Context
 			&& strpos($referer, site_url('wp-login.php', 'http')) !== 0
 			// and not a rest request
 			&& strpos($referer, '?rest_route=') === false
-			&& strpos($referer, '/wp-json/') === false
+			&& strpos($referer, '/' . rest_get_url_prefix() . '/') === false
 		);
 	}
 

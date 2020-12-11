@@ -120,7 +120,7 @@ class Matches
 		$matches = [];
 
 		if ($raw_matches = self::match_raw_stock($attributes)) {
-			foreach ($raw_matches as $i => $match) {
+			foreach ($raw_matches as $match) {
 				$stock = AttributeStock::instance($match['stock_id']);
 
 				if (!$stock->exists() || !$stock->enabled() || !self::validate_filters($stock, $product)) {

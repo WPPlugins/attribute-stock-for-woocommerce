@@ -161,9 +161,12 @@ class Orders
 		$reduce_sign = $reduce ? -1 : 1;
 
 		foreach ($matches as $match) {
-			$adjust_amount = $quantity * $match['multiplier'] * $reduce_sign;
+			$adjust_amount = $quantity * $match['multiplier'];
+			$adjust_amount = apply_filters('mewz_wcas_update_order_item_attribute_stock_amount', $adjust_amount, $match, $matches, $order_item, $attributes, $product, $operation, $quantity);
 
-			if ($adjust_amount == 0) continue;
+			if (!$adjust_amount) continue;
+
+			$adjust_amount *= $reduce_sign;
 
 			$stock = AttributeStock::instance($match['stock_id'], 'edit');
 

@@ -20,21 +20,23 @@ class StockNotifications extends Action
 			$stock = AttributeStock::instance($stock);
 		}
 
-		$quantity = $stock->quantity();
+		// get the exact quantity to account for rounding in view context
+		$quantity = $stock->get('quantity', 'edit');
 		$low_stock = $stock->low_stock();
 
-		if ($quantity <= $low_stock) {
-			$no_stock = (float)get_option('woocommerce_notify_no_stock_amount', 0);
+		if ($quantity > $low_stock) return;
 
-			if ($quantity <= $no_stock && $prev_quantity > $no_stock) {
-				if (wc_string_to_bool(get_option('woocommerce_notify_no_stock', 'yes'))) {
-					do_action('mewz_wcas_trigger_no_stock_notification', $stock);
-				}
+		$no_stock = (float)get_option('woocommerce_notify_no_stock_amount', 0);
+
+		if ($low_stock < $no_stock) return;
+
+		if ($quantity <= $no_stock && $prev_quantity > $no_stock) {
+			if (wc_string_to_bool(get_option('woocommerce_notify_no_stock', 'yes'))) {
+				do_action('mewz_wcas_trigger_no_stock_notification', $stock);
 			}
-			elseif ($quantity <= $low_stock && $prev_quantity > $low_stock) {
-				if (wc_string_to_bool(get_option('woocommerce_notify_low_stock', 'yes'))) {
-					do_action('mewz_wcas_trigger_low_stock_notification', $stock);
-				}
+		} elseif ($quantity <= $low_stock && $prev_quantity > $low_stock) {
+			if (wc_string_to_bool(get_option('woocommerce_notify_low_stock', 'yes'))) {
+				do_action('mewz_wcas_trigger_low_stock_notification', $stock);
 			}
 		}
 	}

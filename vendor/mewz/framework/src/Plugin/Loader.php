@@ -39,7 +39,7 @@ class Loader extends ServiceProxy
 
 	public function admin_init()
 	{
-		if (!$this->plugin->__is_lite() && !class_exists(Authorizer::class, false)) {
+		if (!WP_DEBUG && !$this->plugin->__is_lite() && !class_exists(Authorizer::class, false)) {
 			require_once ABSPATH . '/wp-admin/includes/plugin.php';
 			deactivate_plugins($this->plugin->basename, true);
 		}

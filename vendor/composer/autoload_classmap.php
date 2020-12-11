@@ -6,6 +6,7 @@ $vendorDir = dirname(dirname(__FILE__));
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'Mewz\\Framework\\Base\\Action' => $vendorDir . '/mewz/framework/src/Base/Action.php',
     'Mewz\\Framework\\Base\\Model' => $vendorDir . '/mewz/framework/src/Base/Model.php',
     'Mewz\\Framework\\Base\\PostModel' => $vendorDir . '/mewz/framework/src/Base/PostModel.php',

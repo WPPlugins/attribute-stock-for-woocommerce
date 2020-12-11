@@ -63,7 +63,7 @@ class Products
 		}
 
 		if ($product) {
-			$excluded = (bool)$product->get_meta($product_id, '_mewz_wcas_exclude');
+			$excluded = (bool)$product->get_meta('_mewz_wcas_exclude');
 		} else {
 			$excluded = (bool)get_post_meta($product_id, '_mewz_wcas_exclude');
 		}

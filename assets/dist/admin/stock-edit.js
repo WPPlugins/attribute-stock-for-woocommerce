@@ -1134,7 +1134,7 @@ Object.defineProperty(exports, '__esModule', { value: true });
 !function() {
 "use strict";
 
-// CONCATENATED MODULE: ../../node_modules/vue/dist/vue.runtime.esm.js
+;// CONCATENATED MODULE: ../../node_modules/vue/dist/vue.runtime.esm.js
 /*!
  * Vue.js v2.6.12
  * (c) 2014-2020 Evan You
@@ -8974,18 +8974,16 @@ if (inBrowser) {
 
 /*  */
 
-/* harmony default export */ const vue_runtime_esm = (Vue);
+/* harmony default export */ var vue_runtime_esm = (Vue);
 
-// EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
-var vue_slicksort_umd = __webpack_require__(971);
-// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=d47a056e&
+;// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=d47a056e&
 var render = function () {var _vm=this;var _h=_vm.$createElement;var _c=_vm._self._c||_h;return _c('div',{staticClass:"mewz-wcas-attribute-matcher"},[_c('div',{staticClass:"main-toolbar"},[_c('div',{staticClass:"toolbar-left"},[_c('button',{staticClass:"button add-button",attrs:{"type":"button"},on:{"click":function($event){return _vm.addSet()}}},[_vm._v(_vm._s(_vm.__('Add group', 'woocommerce-attribute-stock')))]),_vm._v(" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__("Match groups are processed from top to bottom in order. Only the first successful match will be used, unless <strong>Match all groups</strong> is enabled. A product or variation must have all attributes in a group to match.", "woocommerce-attribute-stock")}})]),_vm._v(" "),_c('div',{staticClass:"toolbar-right"},[_c('button',{staticClass:"button toggle-button",class:_vm.toggleButtonClass,attrs:{"type":"button"},on:{"click":_vm.toggleAllOpen}},[_vm._v(_vm._s(_vm.toggleButtonText))])])]),_vm._v(" "),_c('SlickList',{staticClass:"match-sets",attrs:{"lockAxis":"y","useDragHandle":true,"helperClass":"dragging"},model:{value:(_vm.sets),callback:function ($$v) {_vm.sets=$$v},expression:"sets"}},_vm._l((_vm.sets),function(set,setIndex){return _c('SlickItem',{key:setIndex,staticClass:"mewz-wcas-match-set",class:{open: set.open, disabled: set.multiplier !== '' && +set.multiplier === 0},attrs:{"index":setIndex}},[_c('div',{staticClass:"match-set-toolbar",on:{"click":function($event){return _vm.toggleSetOpen(setIndex, $event)}}},[_c('div',{staticClass:"toolbar-labels"},[_c('span',{staticClass:"toolbar-label toolbar-label-group"},[_vm._v(_vm._s(_vm.sprintf(_vm.__('Group #%d', 'woocommerce-attribute-stock'), setIndex + 1)))]),_vm._v(" "),_c('span',{staticClass:"sep"},[_vm._v("—")]),_vm._v(" "),_vm._l((_vm.getSelectedRowLabels(set)),function(label){return _c('span',{class:'toolbar-label toolbar-label-' + label.type},[(label.name)?_c('span',{staticClass:"name"},[_vm._v(_vm._s(label.name))]):_vm._e(),_c('span',{staticClass:"value"},[_vm._v(_vm._s(label.value))])])})],2),_vm._v(" "),_c('span',{staticClass:"match-set-toolbar-actions"},[_c('span',{staticClass:"toolbar-action icon-button expand-button"}),_vm._v(" "),_c('span',{directives:[{name:"drag-handle",rawName:"v-drag-handle"}],staticClass:"toolbar-action icon-button drag-button",attrs:{"title":_vm.__('Drag to re-order', 'woocommerce-attribute-stock')}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button duplicate-button",attrs:{"type":"button","title":_vm.__('Duplicate', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.duplicateSet(setIndex)}}}),_vm._v(" "),_c('button',{staticClass:"toolbar-action icon-button set-remove-button",attrs:{"type":"button","title":_vm.__('Remove', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeSet(setIndex)}}})])]),_vm._v(" "),_c('div',{staticClass:"match-set-inner"},[_c('table',{staticClass:"match-rows"},_vm._l((set.rows),function(row,rowIndex){return _c('tr',{key:rowIndex},[_c('td',{staticClass:"match-field"},[_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.attribute),expression:"row.attribute",modifiers:{"number":true}}],staticClass:"select-attribute",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'attribute')},on:{"change":[function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "attribute", $event.target.multiple ? $$selectedVal : $$selectedVal[0])},function($event){row.term = 0}]}},[_c('option',{attrs:{"value":""}},[_vm._v(_vm._s(_vm.__('Attribute...', 'woocommerce-attribute-stock')))]),_vm._v(" "),_vm._l((_vm.attributeOptions),function(option){return _c('option',{key:option.value,attrs:{"disabled":_vm.isAttributeSelected(option.value, setIndex, rowIndex)},domProps:{"value":option.value}},[_vm._v(_vm._s(option.label))])})],2)]),_vm._v(" "),_c('td',{staticClass:"term-field"},[(row.attribute)?_c('select',{directives:[{name:"model",rawName:"v-model.number",value:(row.term),expression:"row.term",modifiers:{"number":true}}],staticClass:"select-term",attrs:{"name":_vm.getRowFieldName(setIndex, rowIndex, 'term')},on:{"change":function($event){var $$selectedVal = Array.prototype.filter.call($event.target.options,function(o){return o.selected}).map(function(o){var val = "_value" in o ? o._value : o.value;return _vm._n(val)}); _vm.$set(row, "term", $event.target.multiple ? $$selectedVal : $$selectedVal[0])}}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.sprintf(_vm.__('Any %s', 'woocommerce-attribute-stock'), _vm.getAttributeLabel(row.attribute))))]),_vm._v(" "),_vm._l((_vm.getTerms(row.attribute)),function(term){return _c('option',{key:term[0],domProps:{"value":term[0]}},[_vm._v(_vm._s(term[1]))])})],2):_vm._e(),_vm._v(" "),_c('select',{directives:[{name:"show",rawName:"v-show",value:(!row.attribute),expression:"!row.attribute"}],staticClass:"select-term",attrs:{"disabled":""}},[_c('option',{attrs:{"value":"0"}},[_vm._v(_vm._s(_vm.__('Term...', 'woocommerce-attribute-stock')))])])]),_vm._v(" "),_c('td',{staticClass:"match-row-actions"},[_c('button',{staticClass:"icon-button row-remove-button",attrs:{"type":"button","disabled":set.rows.length === 1 && !row.attribute,"title":_vm.__('Remove attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.removeRow(setIndex, rowIndex)}}}),_vm._v(" "),(rowIndex === 0)?_c('button',{staticClass:"icon-button row-add-button",attrs:{"type":"button","disabled":set.rows.length >= _vm.attributesLength,"title":_vm.__('Add attribute', 'woocommerce-attribute-stock')},on:{"click":function($event){return _vm.addRow(setIndex)}}}):_vm._e()])])}),0),_vm._v(" "),_c('div',{staticClass:"match-set-options"},[_c('div',{staticClass:"option option-quantity"},[_c('label',[_vm._v(_vm._s(_vm.__('Quantity multiplier', 'woocommerce-attribute-stock'))+" "),_c('span',{staticClass:"woocommerce-help-tip",attrs:{"title":_vm.__('The amount of stock reduced per item purchased. Can be a decimal value, or 0 to disable this match completely.', 'woocommerce-attribute-stock')}})]),_vm._v(" "),_c('input',{directives:[{name:"model",rawName:"v-model.number",value:(set.multiplier),expression:"set.multiplier",modifiers:{"number":true}}],attrs:{"type":"number","name":_vm.getSetFieldName(setIndex, 'multiplier'),"step":"any","min":"0","placeholder":(1).toLocaleString(undefined, { minimumFractionDigits: 2 })},domProps:{"value":(set.multiplier)},on:{"input":function($event){if($event.target.composing){ return; }_vm.$set(set, "multiplier", _vm._n($event.target.value))},"blur":function($event){return _vm.$forceUpdate()}}})])])])])}),1),_vm._v(" "),(!_vm.changed)?_c('input',{attrs:{"type":"hidden","name":_vm.name + '_noupdate',"value":"1"}}):_vm._e()],1)}
 var staticRenderFns = []
 
 
-// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=template&id=d47a056e&
-
-// CONCATENATED MODULE: ../../node_modules/babel-loader/lib/index.js!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
+// EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
+var vue_slicksort_umd = __webpack_require__(971);
+;// CONCATENATED MODULE: ../../node_modules/babel-loader/lib/index.js!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
 function _createForOfIteratorHelper(o, allowArrayLike) { var it; if (typeof Symbol === "undefined" || o[Symbol.iterator] == null) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = o[Symbol.iterator](); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }
 
 function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
@@ -9072,7 +9070,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 var _mewz$i18n = mewz.i18n,
     __ = _mewz$i18n.__,
     sprintf = _mewz$i18n.sprintf;
-/* harmony default export */ const AttributeMatchervue_type_script_lang_js_ = ({
+/* harmony default export */ var AttributeMatchervue_type_script_lang_js_ = ({
   components: {
     SlickList: vue_slicksort_umd.SlickList,
     SlickItem: vue_slicksort_umd.SlickItem
@@ -9389,9 +9387,9 @@ var _mewz$i18n = mewz.i18n,
     }
   }
 });
-// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
- /* harmony default export */ const vue_AttributeMatchervue_type_script_lang_js_ = (AttributeMatchervue_type_script_lang_js_); 
-// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/runtime/componentNormalizer.js
+;// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
+ /* harmony default export */ var vue_AttributeMatchervue_type_script_lang_js_ = (AttributeMatchervue_type_script_lang_js_); 
+;// CONCATENATED MODULE: ../../node_modules/vue-loader/lib/runtime/componentNormalizer.js
 /* globals __VUE_SSR_CONTEXT__ */
 
 // IMPORTANT: Do NOT use ES2015 features in this file (except for modules).
@@ -9491,14 +9489,14 @@ function normalizeComponent (
   }
 }
 
-// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue
+;// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue
 
 
 
 
 
 /* normalize component */
-
+;
 var component = normalizeComponent(
   vue_AttributeMatchervue_type_script_lang_js_,
   render,
@@ -9510,8 +9508,8 @@ var component = normalizeComponent(
   
 )
 
-/* harmony default export */ const AttributeMatcher = (component.exports);
-// CONCATENATED MODULE: ./admin/stock-edit/index.js
+/* harmony default export */ var AttributeMatcher = (component.exports);
+;// CONCATENATED MODULE: ./admin/stock-edit/index.js
 
 
 var $ = jQuery;
@@ -9532,7 +9530,9 @@ function stock_edit_submit() {
 }
 }();
 !function() {
+"use strict";
 // extracted by mini-css-extract-plugin
+
 }();
 /******/ })()
 ;

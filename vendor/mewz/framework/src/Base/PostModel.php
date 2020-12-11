@@ -720,7 +720,7 @@ abstract class PostModel extends Model
 		if (!$updated) return [];
 
 		$updated = $this->get_changes();
-		$this->flush_changes();
+		$this->apply_changes();
 
 		do_action(static::hook_name('updated'), $this, $data, $updated);
 
@@ -790,14 +790,14 @@ abstract class PostModel extends Model
 			if ($result) {
 				$this->id = null;
 				$this->post = null;
-				$this->flush_changes();
+				$this->apply_changes();
 			}
 		} else {
 			$result = wp_trash_post($this->id);
 
 			if ($result) {
 				$this->data['status'] = 'trash';
-				$this->flush_changes('status');
+				$this->apply_changes('status');
 
 				if ($this->post) {
 					$this->post->post_status = 'trash';
@@ -836,7 +836,7 @@ abstract class PostModel extends Model
 
 		if ($result) {
 			$this->data['status'] = $prev_status;
-			$this->flush_changes('status');
+			$this->apply_changes('status');
 
 			if ($this->post) {
 				$this->post->post_status = $prev_status;

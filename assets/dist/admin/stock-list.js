@@ -1,33 +1,8 @@
 /******/ (function() { // webpackBootstrap
-/******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
-/******/ 	
-/******/ 	// The require function
-/******/ 	function __webpack_require__(moduleId) {
-/******/ 		// Check if module is in cache
-/******/ 		if(__webpack_module_cache__[moduleId]) {
-/******/ 			return __webpack_module_cache__[moduleId].exports;
-/******/ 		}
-/******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
-/******/ 			// no module.id needed
-/******/ 			// no module.loaded needed
-/******/ 			exports: {}
-/******/ 		};
-/******/ 	
-/******/ 		// Execute the module function
-/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
-/******/ 	
-/******/ 		// Return the exports of the module
-/******/ 		return module.exports;
-/******/ 	}
-/******/ 	
-/************************************************************************/
-/******/ 	/************************************************************************/
+/******/ 	"use strict";
 !function() {
-"use strict";
 
-// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
+;// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
 var $ = jQuery;
 var headerActions = window.mewz_wcas_header_actions || {};
 var $importFileInput;
@@ -51,7 +26,7 @@ function handleImportAction() {
 
   $importFileInput[0].click();
 }
-// CONCATENATED MODULE: ./admin/stock-list/modules/filters.js
+;// CONCATENATED MODULE: ./admin/stock-list/modules/filters.js
 var filters_$ = jQuery;
 var attrData = window.mewz_wcas_attribute_options || {};
 var $attrFilter, $termFilter;
@@ -85,7 +60,7 @@ function getTermOptions(attributeId) {
 
   return options;
 }
-// CONCATENATED MODULE: ./admin/stock-list/modules/inline-edit.js
+;// CONCATENATED MODULE: ./admin/stock-list/modules/inline-edit.js
 var inline_edit_$ = jQuery;
 var _window$mewz_wcas_sto = window.mewz_wcas_stock_list_data,
     rest_url = _window$mewz_wcas_sto.rest_url,
@@ -237,7 +212,7 @@ function getNextRow($tr) {
 
   return $nextRow;
 }
-// CONCATENATED MODULE: ./admin/stock-list/index.js
+;// CONCATENATED MODULE: ./admin/stock-list/index.js
 
 
 
@@ -249,6 +224,7 @@ jQuery(function () {
 }();
 !function() {
 // extracted by mini-css-extract-plugin
+
 }();
 /******/ })()
 ;

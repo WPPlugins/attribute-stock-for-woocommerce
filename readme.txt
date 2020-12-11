@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.5
+Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,7 +18,7 @@ This plugin allows you to assign and create stock based on product attributes. A
 
 Easily track and manage shared stock, variable stock, linked stock, product addons, product combos, parts, measurements, ingredients, and much more!
 
-> Please note the **LITE version** does not display available stock on the frontend or prevent over-purchasing. This feature is only available in the full version on [CodeCanyon](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
+> Please note the **LITE version** does not display available stock on the frontend or prevent over-purchasing. This feature is only available in the [full version](https://codecanyon.net/item/woocommerce-attribute-stock/25796765).
 
 #### Why is this needed?
 Let's say you have an online store that sells custom **printed t-shirts**, with each t-shirt print listed as a product on your site. Simple enough, right?
@@ -118,6 +118,17 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.5.1 (2020-12-04) =
+* WordPress 5.6 compatibility.
+* WooCommerce 4.7 compatibility.
+* Fixed "Ignore attribute stock" option not working in some cases.
+* Fixed decimal quantities not showing in the admin stock list with some locales.
+* Fixed Cart Stock Reducer not expiring attribute stock correctly.
+* Added more validations before sending stock notifications.
+* Added filter to allow changing the amount of attribute stock reduced per order item.
+* Disabled Envato Auth prompt in debug mode.
+* Improved error handling of Envato purchase verification API.
 
 = 1.5.0 (2020-09-28) =
 * WooCommerce 4.5 compatibility.
