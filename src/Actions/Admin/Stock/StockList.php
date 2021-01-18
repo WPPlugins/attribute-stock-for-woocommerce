@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Compatibility\Multilang;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
@@ -131,59 +132,54 @@ class StockList extends Action
 		$match_sets = Matches::get_sets($stock->id());
 		if (!$match_sets) return;
 
+		$attribute_list = Attributes::get_attributes();
+
 		$attributes = [];
 		$terms = [];
+		$taxonomies = [];
 		$all_term_ids = [];
 
 		foreach ($match_sets as $set) {
 		    foreach ($set['rows'] as $row) {
-		    	$attr_id = $row['attribute'];
-		    	$term_id = $row['term'];
+		    	$attr_id = (int)$row['attribute'];
+
+		    	if (!isset($attribute_list[$attr_id])) {
+		    		continue;
+		    	}
 
 		    	if (!isset($attributes[$attr_id])) {
-				    $attributes[$attr_id] = '';
+				    $attributes[$attr_id] = $attribute_list[$attr_id]['label'];
+					$taxonomies[$attr_id] = 'pa_' . $attribute_list[$attr_id]['name'];
 		    	}
+
+				$term_id = (int)$row['term'];
 
 			    if (!isset($terms[$attr_id][$term_id])) {
 				    $terms[$attr_id][$term_id] = '';
 			    }
 
-			    if ($term_id > 0) {
-				    $all_term_ids[] = $term_id;
+			    if ($term_id > 0 && !isset($all_term_ids[$term_id])) {
+				    $all_term_ids[$term_id] = $term_id;
 			    }
 		    }
 		}
 
 		if (!$attributes) return;
-
-		$attribute_list = Attributes::get_attributes();
-
-		foreach ($attributes as $attr_id => $attr_label) {
-			if (isset($attribute_list[$attr_id])) {
-				$attributes[$attr_id] = $attribute_list[$attr_id]['label'];
-			} else {
-				unset($attributes[$attr_id]);
-			}
-		}
-
-		if (!$attributes) return;
-
 		asort($attributes);
 
-		$taxonomies = [];
-
-		foreach ($attributes as $attr_id => $attr_label) {
-			$taxonomies[] = 'pa_' . $attribute_list[$attr_id]['name'];
-		}
+		Multilang::toggle_term_filters(false);
 
 		$all_term_labels = $all_term_ids ? get_terms([
-			'include' => $all_term_ids,
-			'taxonomy' => $taxonomies,
+			'include' => array_values($all_term_ids),
+			'taxonomy' => array_values($taxonomies),
 			'fields' => 'id=>name',
 			'orderby' => 'none',
 			'hide_empty' => false,
 			'update_term_meta_cache' => false,
+			'suppress_filter' => true,
 		]) : [];
+
+		Multilang::toggle_term_filters(true);
 
 		$tags = [];
 

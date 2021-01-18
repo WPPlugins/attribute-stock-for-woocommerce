@@ -1,6 +1,8 @@
 <?php
 namespace Mewz\WCAS\Util;
 
+use Mewz\Framework\Compatibility\Multilang;
+
 class Attributes
 {
 	public static function get_attributes($refresh = false)
@@ -13,11 +15,13 @@ class Attributes
 
 			foreach ($attribute_list as $attribute) {
 				$id = (int)$attribute->attribute_id;
+				$name = (string)$attribute->attribute_name;
+				$label = (string)$attribute->attribute_label;
 
 				$attributes[$id] = [
 					'id' => $id,
-					'name' => $attribute->attribute_name,
-					'label' => $attribute->attribute_label,
+					'name' => $name,
+					'label' => $label !== '' ? $label : $name,
 				];
 			}
 		}
@@ -91,9 +95,13 @@ class Attributes
 		return wc_attribute_label($taxonomy);
 	}
 
-	public static function get_attribute_id_sets($attribute_data)
+	public static function get_attribute_id_sets($attribute_data, $bypass_multilang = true)
 	{
 		$sets = [];
+
+		if ($bypass_multilang) {
+			Multilang::toggle_term_filters(false);
+		}
 
 		foreach ($attribute_data as $attribute => $terms) {
 			$attribute_id = self::get_attribute_id($attribute);
@@ -111,12 +119,20 @@ class Attributes
 					$term_id = (int)$term;
 				}
 
+				if ($bypass_multilang && $term_id > 0) {
+					$term_id = Multilang::get_default_object_id($term_id, $taxonomy);
+				}
+
 				$sets[$attribute_id][$term_id] = $term_id;
 			}
 
 			if (!empty($sets[$attribute_id])) {
 				sort($sets[$attribute_id]);
 			}
+		}
+
+		if ($bypass_multilang) {
+			Multilang::toggle_term_filters(true);
 		}
 
 		ksort($sets);
@@ -201,5 +217,22 @@ class Attributes
 		}
 
 		return $attributes;
+	}
+
+	public static function filter_attributes($attributes, $filter)
+	{
+		$filtered = [];
+
+	    foreach ($attributes as $taxonomy => $terms) {
+	    	if (empty($filter[$taxonomy])) continue;
+
+	    	foreach ($terms as $term) {
+	    		if (isset($filter[$taxonomy][$term])) {
+				    $filtered[$taxonomy][] = $term;
+	    		}
+	    	}
+	    }
+
+	    return $filtered;
 	}
 }

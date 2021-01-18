@@ -46,13 +46,8 @@ class Admin
 			$class .= ' is-dismissible';
 		}
 
-		$output = '<div class="' . $class . '">';
+		$output = '<div id="message" class="' . $class . '">';
 		$output .= $html ? $message : '<p>' . esc_html($message) . '</p>';
-
-		if ($dismissible) {
-			$output .= ' <button type="button" class="notice-dismiss"><span class="screen-reader-text">' . esc_html__('Dismiss this notice.') . '</span></button>';
-		}
-
 		$output .= '</div>';
 
 		return $output;

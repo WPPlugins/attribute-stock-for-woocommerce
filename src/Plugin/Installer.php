@@ -39,13 +39,6 @@ class Installer extends Plugin\Installer
 		";
 	}
 
-	public function update()
-	{
-	    parent::update();
-
-		$this->plugin->cache->invalidate('match_sets', 'stock', 'attribute_level');
-	}
-
 	public function uninstall()
 	{
 		if (defined('MEWZ_DELETE_DATA') && MEWZ_DELETE_DATA) {

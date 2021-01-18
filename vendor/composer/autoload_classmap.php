@@ -13,6 +13,7 @@ return array(
     'Mewz\\Framework\\Base\\ServiceAccess' => $vendorDir . '/mewz/framework/src/Base/ServiceAccess.php',
     'Mewz\\Framework\\Base\\ServiceProxy' => $vendorDir . '/mewz/framework/src/Base/ServiceProxy.php',
     'Mewz\\Framework\\Compatibility\\I18n' => $vendorDir . '/mewz/framework/src/Compatibility/I18n.php',
+    'Mewz\\Framework\\Compatibility\\Multilang' => $vendorDir . '/mewz/framework/src/Compatibility/Multilang.php',
     'Mewz\\Framework\\Plugin' => $vendorDir . '/mewz/framework/src/Plugin.php',
     'Mewz\\Framework\\Plugin\\Authorizer' => $vendorDir . '/mewz/framework/src/Plugin/Authorizer.php',
     'Mewz\\Framework\\Plugin\\Installer' => $vendorDir . '/mewz/framework/src/Plugin/Installer.php',

@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Compatibility\Multilang;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
@@ -47,9 +48,7 @@ class StockEdit extends Action
 	public function add_meta_boxes()
 	{
 		add_meta_box('mewz-wcas-status-metabox', __('Status'), [$this, 'display_status_metabox'], 'mewz_attribute_stock', 'side', 'high');
-
 		add_meta_box('mewz-wcas-details-metabox', __('Stock details', 'woocommerce-attribute-stock'), [$this, 'display_details_metabox'], 'mewz_attribute_stock', 'normal', 'high');
-
 		add_meta_box('mewz-wcas-matches-metabox', __('Match rules', 'woocommerce-attribute-stock'), [$this, 'display_matches_metabox'], 'mewz_attribute_stock', 'normal');
 
 		remove_meta_box('submitdiv', 'mewz_attribute_stock', 'side');
@@ -152,6 +151,10 @@ class StockEdit extends Action
 	{
 		$attributes = Attributes::get_attributes();
 
+		if (Multilang::active()) {
+			$reset_lang = Multilang::set_lang(Multilang::get_lang('default'));
+		}
+
 		foreach ($attributes as &$attr) {
 			$attr['taxonomy'] = 'pa_' . $attr['name'];
 
@@ -163,10 +166,20 @@ class StockEdit extends Action
 			]);
 
 			foreach ($terms as $term_id => $term_label) {
+				$term_label = trim($term_label);
+
+				if ($term_label === '') {
+					$term_label = Attributes::get_term_prop($term_id, $attr['taxonomy'], 'slug') ?: (string)$term_id;
+				}
+
 				$attr['terms'][] = [$term_id, $term_label];
 			}
 
 			unset($attr['id'], $attr['name']);
+		}
+
+		if (!empty($reset_lang)) {
+			Multilang::reset_lang();
 		}
 
 		return $attributes;

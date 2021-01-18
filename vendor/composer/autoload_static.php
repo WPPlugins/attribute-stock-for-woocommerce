@@ -38,6 +38,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\Framework\\Base\\ServiceAccess' => __DIR__ . '/..' . '/mewz/framework/src/Base/ServiceAccess.php',
         'Mewz\\Framework\\Base\\ServiceProxy' => __DIR__ . '/..' . '/mewz/framework/src/Base/ServiceProxy.php',
         'Mewz\\Framework\\Compatibility\\I18n' => __DIR__ . '/..' . '/mewz/framework/src/Compatibility/I18n.php',
+        'Mewz\\Framework\\Compatibility\\Multilang' => __DIR__ . '/..' . '/mewz/framework/src/Compatibility/Multilang.php',
         'Mewz\\Framework\\Plugin' => __DIR__ . '/..' . '/mewz/framework/src/Plugin.php',
         'Mewz\\Framework\\Plugin\\Authorizer' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Authorizer.php',
         'Mewz\\Framework\\Plugin\\Installer' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Installer.php',

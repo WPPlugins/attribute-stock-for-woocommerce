@@ -1,15 +1,15 @@
-# Copyright (C) 2020 Mewz
+# Copyright (C) 2021 Mewz
 # This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.5.1\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2020-12-03T23:34:21+00:00\n"
+"POT-Creation-Date: 2021-01-18T17:25:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: woocommerce-attribute-stock\n"
@@ -204,93 +204,93 @@ msgstr[1] ""
 msgid "Stock details"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:53
+#: src/Actions/Admin/Stock/StockEdit.php:52
 msgid "Match rules"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:71
+#: src/Actions/Admin/Stock/StockEdit.php:70
 msgid "Inventory"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:72
+#: src/Actions/Admin/Stock/StockEdit.php:71
 msgid "Settings"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:98
+#: src/Actions/Admin/Stock/StockEdit.php:97
 msgid "Attributes"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:99
-#: src/Actions/Admin/Stock/StockList.php:45
+#: src/Actions/Admin/Stock/StockEdit.php:98
+#: src/Actions/Admin/Stock/StockList.php:46
 msgid "Filters"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:239
-#: src/Actions/Admin/Stock/StockEdit.php:242
-#: src/Actions/Admin/Stock/StockEdit.php:244
 #: src/Actions/Admin/Stock/StockEdit.php:252
+#: src/Actions/Admin/Stock/StockEdit.php:255
+#: src/Actions/Admin/Stock/StockEdit.php:257
+#: src/Actions/Admin/Stock/StockEdit.php:265
 msgid "Attribute stock updated."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:240
+#: src/Actions/Admin/Stock/StockEdit.php:253
 msgid "Attribute stock field updated."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:241
+#: src/Actions/Admin/Stock/StockEdit.php:254
 msgid "Attribute stock field deleted."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:243
+#: src/Actions/Admin/Stock/StockEdit.php:256
 msgid "Revision restored."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:245
+#: src/Actions/Admin/Stock/StockEdit.php:258
 msgid "Attribute stock saved."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:246
+#: src/Actions/Admin/Stock/StockEdit.php:259
 msgid "Attribute stock submitted."
 msgstr ""
 
 #. translators: %s: date
-#: src/Actions/Admin/Stock/StockEdit.php:249
+#: src/Actions/Admin/Stock/StockEdit.php:262
 msgid "Attribute stock scheduled for: %s."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:268
-#: src/Actions/Admin/Stock/StockEdit.php:300
+#: src/Actions/Admin/Stock/StockEdit.php:281
+#: src/Actions/Admin/Stock/StockEdit.php:313
 msgid "Back to attribute stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:272
+#: src/Actions/Admin/Stock/StockEdit.php:285
 msgid "Back to \"%s\" attribute term"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:274
+#: src/Actions/Admin/Stock/StockEdit.php:287
 msgid "Back to attribute term"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:279
+#: src/Actions/Admin/Stock/StockEdit.php:292
 msgid "Back to \"%s\" attribute terms"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:281
+#: src/Actions/Admin/Stock/StockEdit.php:294
 msgid "Back to attribute terms"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:286
+#: src/Actions/Admin/Stock/StockEdit.php:299
 msgid "Back to \"%s\" attribute"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:288
+#: src/Actions/Admin/Stock/StockEdit.php:301
 msgid "Back to attribute"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:292
+#: src/Actions/Admin/Stock/StockEdit.php:305
 msgid "Back to attributes"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:295
+#: src/Actions/Admin/Stock/StockEdit.php:308
 msgid "Back to stock report"
 msgstr ""
 
@@ -319,31 +319,31 @@ msgstr[1] ""
 msgid "No attribute stocks were imported. Make sure the CSV file is valid and contains unique items that don't already exist."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:43
+#: src/Actions/Admin/Stock/StockList.php:44
 #: templates/admin/stock/panel-inventory.php:29
 msgid "Notes"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:47
+#: src/Actions/Admin/Stock/StockList.php:48
 #: templates/admin/stock/metabox-status.php:26
 msgid "Modified"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:122
+#: src/Actions/Admin/Stock/StockList.php:123
 msgid "Edit Stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:124
+#: src/Actions/Admin/Stock/StockList.php:125
 msgid "Add/Subtract Stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:195
+#: src/Actions/Admin/Stock/StockList.php:191
 #: src/Actions/Admin/Stock/StockListFilters.php:113
 #: assets/dist/admin/stock-edit.js:9217
 msgid "Any"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:316
+#: src/Actions/Admin/Stock/StockList.php:312
 #: src/Actions/Admin/Stock/StockListFilters.php:22
 #: templates/admin/attributes/edit-associated.php:35
 #: assets/dist/admin/stock-edit.js:9237

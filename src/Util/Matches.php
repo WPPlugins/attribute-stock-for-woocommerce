@@ -1,6 +1,7 @@
 <?php
 namespace Mewz\WCAS\Util;
 
+use Mewz\Framework\Compatibility\Multilang;
 use Mewz\Framework\Util\WooCommerce;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
@@ -227,27 +228,38 @@ class Matches
 	 *
 	 * @param AttributeStock $stock
 	 * @param \WC_Product|\WC_Product[] $product
+	 * @param bool $bypass_multilang
 	 *
 	 * @return bool|mixed
 	 */
-	public static function validate_filters(AttributeStock $stock, $product)
+	public static function validate_filters(AttributeStock $stock, $product, $bypass_multilang = true)
 	{
+		$bypass_multilang = $bypass_multilang && Multilang::active();
+
 		if (is_array($product)) {
 			foreach ($product as $prod) {
+				if ($bypass_multilang) {
+					$prod = Multilang::get_default_product($prod);
+				}
+
 				$valid = self::_validate_filters($stock, $prod);
 				$valid = apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $prod);
 
 				if ($valid) return true;
 			}
 		} else {
+			if ($bypass_multilang) {
+				$product = Multilang::get_default_product($product);
+			}
+
 			$valid = self::_validate_filters($stock, $product);
+
 			return apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $product);
 		}
 	}
 
 	protected static function _validate_filters(AttributeStock $stock, \WC_Product $product)
 	{
-		$product_id = $product->get_id();
 		$parent_id = $product->get_parent_id();
 
 		// if product or product's parent is specifically excluded, immediately fail
@@ -717,17 +729,16 @@ class Matches
 	/**
 	 * @param \WC_Product|\WC_Product[] $product
 	 * @param array $attributes
-	 * @param bool $include_max
 	 *
-	 * @return array
+	 * @return array|false
 	 */
-	public static function get_all_match_data($product, array $attributes, $include_max = false)
+	public static function get_all_match_data($product, array $attributes)
 	{
-		if (!$attributes) return [];
+		if (!$attributes) return false;
 
 		$attribute_ids = Attributes::get_attribute_id_sets($attributes);
 
-		if (!$attribute_ids) return [];
+		if (!$attribute_ids) return false;
 
 		$set_ids = self::query()
 			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
@@ -738,7 +749,7 @@ class Matches
 			->where('r.term_id', array_merge([0], ...$attribute_ids))
 			->col('s.id');
 
-		if (!$set_ids) return [];
+		if (!$set_ids) return false;
 
 		// get ALL match rows from found stock match sets
 		$rows = self::query()
@@ -747,11 +758,13 @@ class Matches
 			->asc('s.stock_id', 's.priority')
 			->get();
 
-		if (!$rows) return [];
+		if (!$rows) return false;
 
 		$matches = [];
 		$attr_cache = [];
-		$max_quantity = $include_max ? 0 : null;
+
+		$used_attributes = [];
+		$max_quantity = 0;
 
 		foreach ($rows as $row) {
 			$stock_id = (int)$row['stock_id'];
@@ -774,8 +787,10 @@ class Matches
 				$attr_name = $attr_cache[$attr_id] = Attributes::get_attribute_name((int)$row['attribute_id']);
 			}
 
+			$taxonomy = 'pa_' . $attr_name;
+
 			if ($term_id = (int)$row['term_id']) {
-				$term_slug = Attributes::get_term_prop($term_id, 'pa_' . $attr_name, 'slug');
+				$term_slug = Attributes::get_term_prop($term_id, $taxonomy, 'slug');
 				if ($term_slug === false) continue;
 			} else {
 				$term_slug = ''; // any
@@ -785,7 +800,7 @@ class Matches
 				$quantity = $stock->quantity();
 				$matches[$stock_id]['q'] = $quantity;
 
-				if ($include_max && $quantity > $max_quantity) {
+				if ($quantity > $max_quantity) {
 					$max_quantity = $quantity;
 				}
 
@@ -803,6 +818,10 @@ class Matches
 			}
 
 			$matches[$stock_id]['s'][$set_id]['r'][$attr_name] = $term_slug;
+
+			if (!isset($used_attributes[$taxonomy][$term_slug])) {
+				$used_attributes[$taxonomy][$term_slug] = $term_slug;
+			}
 		}
 
 		$matches = apply_filters('mewz_wcas_all_product_match_data', $matches, $product, $attributes, $max_quantity);
@@ -816,42 +835,11 @@ class Matches
 			$matches = array_values($matches);
 		}
 
-		if ($include_max) {
-			$matches['max_quantity'] = $max_quantity;
-		}
-
-		return $matches;
-	}
-
-	/**
-	 * Finds all match sets containing attributes/terms.
-	 *
-	 * @param array $attributes
-	 * @param bool $exists
-	 *
-	 * @return array|bool
-	 */
-	public static function get_all_match_sets(array $attributes, $exists = false)
-	{
-		if (!$attributes) return [];
-
-		$attribute_ids = Attributes::get_attribute_id_sets($attributes);
-
-		if (!$attribute_ids) return [];
-
-		$query = self::query()
-			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
-			->where('p.post_type', AttributeStock::POST_TYPE)
-			->where('p.post_status', 'publish')
-			->where("s.multiplier != '0'")
-			->where('r.attribute_id', array_keys($attribute_ids))
-			->where('r.term_id', array_merge([0], ...$attribute_ids));
-
-		if ($exists) {
-			return $query->exists();
-		} else {
-			return $query->col('s.id');
-		}
+		return [
+			'matches' => $matches,
+			'attributes' => $used_attributes,
+			'max_quantity' => $max_quantity,
+		];
 	}
 
 	/**

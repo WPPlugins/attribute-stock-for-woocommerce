@@ -1,6 +1,7 @@
 <?php
 namespace Mewz\Framework;
 
+use Mewz\Framework\Compatibility\Multilang;
 use Mewz\Framework\Services\Envato;
 
 /**
@@ -159,7 +160,9 @@ class Plugin implements Base\ServiceAccess
 
 	protected function get_cache()
 	{
-		return new Services\Cache($this->prefix, defined('MEWZ_CACHE') ? !MEWZ_CACHE : WP_DEBUG);
+		$version = $this->version . Multilang::get_lang_suffix(null, '_');
+
+		return new Services\Cache($this->prefix, $version, defined('MEWZ_CACHE') ? !MEWZ_CACHE : WP_DEBUG);
 	}
 
 	protected function get_context()

@@ -9,19 +9,32 @@ class Cache
 	/** @var string */
 	protected $prefix;
 
-	/** @var array */
-	protected $tokens = [];
+	/** @var string */
+	protected $version;
+
+	/** @var string */
+	protected $prefix_version;
+
+	/** @var string */
+	protected $cache_tokens_group;
 
 	/** @var bool */
 	protected $disabled = false;
 
+	/** @var array */
+	protected $tokens = [];
+
 	/**
 	 * @param string $prefix Prefix to use for object cache groups and transient keys
+	 * @param string $version Optional version string to group entries in sites with multiple versions/languages
 	 * @param bool $disable Start disabled (e.g. during development or debugging)
 	 */
-	public function __construct($prefix, $disable = false)
+	public function __construct($prefix, $version = null, $disable = false)
 	{
 		$this->prefix = $prefix . '_';
+		$this->version = $version;
+		$this->prefix_version = $this->prefix . $this->version . '_';
+		$this->cache_tokens_group = $this->prefix . 'cache_tokens';
 		$this->disabled = $disable;
 	}
 
@@ -94,7 +107,7 @@ class Cache
 	public function group_name($tags, $tokenize = true)
 	{
 		if ($tags === null) {
-			return $this->prefix . 'default';
+			return $this->prefix_version . 'default';
 		}
 
 		if ($tokenize) {
@@ -104,7 +117,7 @@ class Cache
 				$tag = $this->get_token($tag) . $tag;
 			}
 
-			return $this->prefix . implode('|', $tags);
+			return $this->prefix_version . implode('|', $tags);
 		}
 
 		if (is_array($tags)) {
@@ -125,7 +138,7 @@ class Cache
 			return $this->tokens[$tag];
 		}
 
-		$tokens_group = $this->prefix . 'cache_tokens';
+		$tokens_group = $this->cache_tokens_group;
 		$token = wp_cache_get($tag, $tokens_group);
 
 		if ($token === false) {
@@ -144,7 +157,7 @@ class Cache
 	public function invalidate(...$tags)
 	{
 		foreach ($tags as $tag) {
-			$this->tokens[$tag] = wp_cache_incr($tag, 1, $this->prefix . 'cache_tokens');
+			$this->tokens[$tag] = wp_cache_incr($tag, 1, $this->cache_tokens_group);
 		}
 	}
 
@@ -158,7 +171,7 @@ class Cache
 	{
 		if ($this->disabled) return $default;
 
-		$value = get_transient($this->prefix . $key);
+		$value = get_transient($this->prefix_version . $key);
 
 		return $value !== false ? $value : $default;
 	}
@@ -174,7 +187,7 @@ class Cache
 	{
 		if ($this->disabled) return false;
 
-		return set_transient($this->prefix . $key, $value, $ttl);
+		return set_transient($this->prefix_version . $key, $value, $ttl);
 	}
 
 	/**
@@ -184,6 +197,6 @@ class Cache
 	 */
 	public function delete_transient($key)
 	{
-		return delete_transient($this->prefix . $key);
+		return delete_transient($this->prefix_version . $key);
 	}
 }
