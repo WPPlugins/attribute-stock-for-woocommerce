@@ -260,6 +260,7 @@ class Matches
 
 	protected static function _validate_filters(AttributeStock $stock, \WC_Product $product)
 	{
+		$product_id = $product->get_id();
 		$parent_id = $product->get_parent_id();
 
 		// if product or product's parent is specifically excluded, immediately fail
@@ -840,45 +841,5 @@ class Matches
 			'attributes' => $used_attributes,
 			'max_quantity' => $max_quantity,
 		];
-	}
-
-	/**
-	 * @param \WC_Product|int $product
-	 * @param bool $check_parent
-	 *
-	 * @return bool
-	 */
-	public static function product_is_limited_by_attribute_stock($product, $check_parent = true)
-	{
-		static $result = [];
-
-		if (!$product) return false;
-
-		if ($is_object = ($product instanceof \WC_Product)) {
-			$product_id = $product->get_id();
-		} else {
-			$product_id = $product;
-		}
-
-		if (isset($result[$product_id])) {
-			return $result[$product_id];
-		}
-
-		if (!$is_object) {
-			$product = wc_get_product($product_id);
-			if (!$product) return false;
-		}
-
-		if ($check_parent) {
-			$parent_id = $product->get_parent_id();
-
-			if ($parent_id > 0) {
-
-
-				return self::product_matches_any_attribute_stock($parent_id, false);
-			}
-		}
-
-		$attributes = Products::get_product_attributes($product, null, true);
 	}
 }

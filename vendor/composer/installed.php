@@ -6,7 +6,7 @@
     'aliases' => 
     array (
     ),
-    'reference' => '6a8a202cf4e5e426dcd1efaeda4eeeec0b1bd09e',
+    'reference' => 'f41a8395f72581bdd86e9f6eeea43070df0b72cc',
     'name' => 'mewz/woocommerce-attribute-stock',
   ),
   'versions' => 
@@ -36,7 +36,7 @@
       'aliases' => 
       array (
       ),
-      'reference' => '6a8a202cf4e5e426dcd1efaeda4eeeec0b1bd09e',
+      'reference' => 'f41a8395f72581bdd86e9f6eeea43070df0b72cc',
     ),
   ),
 );
