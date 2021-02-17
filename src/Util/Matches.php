@@ -483,6 +483,8 @@ class Matches
 	 */
 	public static function delete_sets($stock_id, $set_id = null, $invalidate_cache = true)
 	{
+		do_action('mewz_wcas_match_sets_before_delete', $stock_id, $set_id);
+
 		$query = self::query('left_join')
 			->table('r', true)
 			->where('s.stock_id', $stock_id);
