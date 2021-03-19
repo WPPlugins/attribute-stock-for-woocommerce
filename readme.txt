@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.6
+Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -118,6 +118,12 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.5.5 (2021-03-19) =
+* Fixed "Hide out of stock items" setting not working with "Any" variations.
+* Fixed stock being reduced incorrectly when manually adding items to an unpaid order.
+* Fixed HTML characters in attribute names not being decoded properly.
+* Added compatibility for WooCommerce Order Status & Actions Manager plugin stock restoration.
 
 = 1.5.4 (2021-02-17) =
 * WooCommerce 5.0 compatibility.

@@ -1,4 +1,6 @@
 /******/ (function() { // webpackBootstrap
+var __webpack_exports__ = {};
+// This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
 !function() {
 var $ = jQuery;
 var __ = mewz.i18n.__;
@@ -58,6 +60,7 @@ function addAttributesTableStockColumn() {
   });
 }
 }();
+// This entry need to be wrapped in an IIFE because it need to be in strict mode.
 !function() {
 "use strict";
 // extracted by mini-css-extract-plugin

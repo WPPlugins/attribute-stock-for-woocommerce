@@ -39,6 +39,10 @@ class Loader extends Plugin\Loader
 			$this->action(Compatibility\Actions\WPLister::class);
 		}
 
+		if (function_exists('WC_SA')) {
+			$this->action(Compatibility\Actions\OrderStatusActions::class);
+		}
+
 		// load admin actions
 		if ($this->context->admin) {
 			add_action('current_screen', [$this, 'current_screen'], 0);

@@ -12,7 +12,6 @@ class UpdateOrderStock extends Action
 
 	    add_action('woocommerce_reduce_order_stock', [$this, 'reduce_order_stock']);
 	    add_action('woocommerce_restore_order_stock', [$this, 'restore_order_stock']);
-	    add_action('woocommerce_ajax_order_items_added', [$this, 'ajax_order_items_added']);
 	    add_action('woocommerce_before_delete_order_item', [$this, 'before_delete_order_item']);
 	    add_action('woocommerce_before_save_order_items', [$this, 'before_save_order_items'], 10, 2);
 	    add_action('woocommerce_refund_created', [$this, 'refund_created'], 10, 2);
@@ -35,13 +34,6 @@ class UpdateOrderStock extends Action
 		Orders::update_order_attribute_stock($order, 'restore');
 	}
 
-	public function ajax_order_items_added($added_items)
-	{
-		if ($added_items) {
-			Orders::update_order_items_attribute_stock($added_items, 'reduce');
-		}
-	}
-
 	public function before_delete_order_item($item_id)
 	{
 		Orders::update_order_items_attribute_stock($item_id, 'restore');
@@ -49,9 +41,12 @@ class UpdateOrderStock extends Action
 
 	public function before_save_order_items($order_id, $item_data)
 	{
-		if (empty($item_data['order_item_id'])) {
+		if (empty($item_data['order_item_id']) || !$order_status = get_post_status($order_id)) {
 			return;
 		}
+
+		$order_status = substr($order_status, 3);
+		$has_valid_status = in_array($order_status, ['processing', 'completed', 'on-hold']);
 
 		$order_items = [];
 
@@ -59,16 +54,19 @@ class UpdateOrderStock extends Action
 			/** @var \WC_Order_Item_Product $item */
 			$item = \WC_Order_Factory::get_order_item((int)$item_id);
 
-			if (!$item || $item->get_type() !== 'line_item' || !$item->meta_exists(Orders::REDUCED_STOCK_META)) {
+			if (!$item || $item->get_type() !== 'line_item') {
 				continue;
 			}
 
-			$item->set_quantity((float)$item_data['order_item_qty'][$item_id]);
-
-			$order_items[] = $item;
+			if ($has_valid_status || $item->meta_exists(Orders::REDUCED_STOCK_META)) {
+				$item->set_quantity((float)$item_data['order_item_qty'][$item_id]);
+				$order_items[] = $item;
+			}
 		}
 
-		Orders::update_order_items_attribute_stock($order_items, 'sync', $order_id);
+		if ($order_items) {
+			Orders::update_order_items_attribute_stock($order_items, 'sync', $order_id);
+		}
 	}
 
 	public function refund_created($refund_id, $args)

@@ -96,9 +96,11 @@ class StockListFilters extends Action
 				$terms = [];
 
 				if ($term_ids) {
+					$taxonomy = 'pa_' . $attributes[$attr_id]['name'];
+
 					$term_labels = get_terms([
 						'include' => array_filter($term_ids),
-						'taxonomy' => 'pa_' . $attributes[$attr_id]['name'],
+						'taxonomy' => $taxonomy,
 						'fields' => 'id=>name',
 						'orderby' => 'none',
 						'hide_empty' => false,
@@ -106,6 +108,14 @@ class StockListFilters extends Action
 					]);
 
 					foreach ($term_labels as $term_id => $term_label) {
+						$term_label = trim($term_label);
+
+						if ($term_label === '') {
+							$term_label = Attributes::get_term_prop($term_id, $taxonomy, 'slug') ?: (string)$term_id;
+						} else {
+							$term_label = html_entity_decode($term_label);
+						}
+
 						$terms[] = [$term_id, $term_label];
 					}
 

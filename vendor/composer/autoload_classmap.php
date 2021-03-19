@@ -61,6 +61,7 @@ return array(
     'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => $baseDir . '/src/Actions/Front/ProductLimits.php',
     'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => $baseDir . '/src/Actions/Front/VariableLimits.php',
     'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => $baseDir . '/src/Actions/Front/VariableLimitsAjax.php',
+    'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => $baseDir . '/src/Compatibility/Actions/OrderStatusActions.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => $baseDir . '/src/Compatibility/Actions/WPLister.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\WooCommerce' => $baseDir . '/src/Compatibility/Actions/WooCommerce.php',
     'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducer' => $baseDir . '/src/Compatibility/Components/WCCartStockReducer.php',

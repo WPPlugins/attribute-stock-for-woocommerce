@@ -30,7 +30,7 @@ private static $installed = array (
     'aliases' => 
     array (
     ),
-    'reference' => 'b910cc6c690af16a05b25c530198c82e99ca2090',
+    'reference' => '6105e656bd561f050ea7e4589b4cdfe668186357',
     'name' => 'mewz/woocommerce-attribute-stock',
   ),
   'versions' => 
@@ -60,7 +60,7 @@ private static $installed = array (
       'aliases' => 
       array (
       ),
-      'reference' => 'b910cc6c690af16a05b25c530198c82e99ca2090',
+      'reference' => '6105e656bd561f050ea7e4589b4cdfe668186357',
     ),
   ),
 );
@@ -285,7 +285,6 @@ self::$canGetVendors = method_exists('Composer\Autoload\ClassLoader', 'getRegist
 $installed = array();
 
 if (self::$canGetVendors) {
-
 foreach (ClassLoader::getRegisteredLoaders() as $vendorDir => $loader) {
 if (isset(self::$installedByVendor[$vendorDir])) {
 $installed[] = self::$installedByVendor[$vendorDir];

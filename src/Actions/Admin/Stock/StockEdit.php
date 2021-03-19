@@ -156,6 +156,7 @@ class StockEdit extends Action
 		}
 
 		foreach ($attributes as &$attr) {
+			$attr['label'] = html_entity_decode($attr['label']);
 			$attr['taxonomy'] = 'pa_' . $attr['name'];
 
 			$terms = get_terms([
@@ -170,6 +171,8 @@ class StockEdit extends Action
 
 				if ($term_label === '') {
 					$term_label = Attributes::get_term_prop($term_id, $attr['taxonomy'], 'slug') ?: (string)$term_id;
+				} else {
+					$term_label = html_entity_decode($term_label);
 				}
 
 				$attr['terms'][] = [$term_id, $term_label];

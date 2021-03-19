@@ -1,5 +1,7 @@
 /******/ (function() { // webpackBootstrap
 /******/ 	"use strict";
+var __webpack_exports__ = {};
+// This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
 !function() {
 
 ;// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
@@ -33,7 +35,9 @@ var $attrFilter, $termFilter;
 function filters_load() {
   $attrFilter = filters_$('#filter_attribute');
   $termFilter = filters_$('#filter_term');
-  $attrFilter.on('change', populateTermOptions);
+  $attrFilter.on('change', populateTermOptions); // prevent prefilled values due to browser bfcache
+
+  $attrFilter.closest('form')[0].reset();
 }
 
 function populateTermOptions() {
@@ -222,6 +226,7 @@ jQuery(function () {
   inline_edit_load();
 });
 }();
+// This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
 !function() {
 // extracted by mini-css-extract-plugin
 

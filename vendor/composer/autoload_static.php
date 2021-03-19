@@ -86,6 +86,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => __DIR__ . '/../..' . '/src/Actions/Front/ProductLimits.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimits.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimitsAjax.php',
+        'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OrderStatusActions.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPLister.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\WooCommerce' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WooCommerce.php',
         'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducer' => __DIR__ . '/../..' . '/src/Compatibility/Components/WCCartStockReducer.php',
