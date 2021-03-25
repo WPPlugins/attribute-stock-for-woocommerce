@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.5.5\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.5.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-03-19T00:18:51+00:00\n"
+"POT-Creation-Date: 2021-03-25T15:18:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: woocommerce-attribute-stock\n"
@@ -409,16 +409,6 @@ msgstr ""
 #: src/Plugin/Loader.php:89
 msgctxt "post type singular name"
 msgid "Attribute Stock"
-msgstr ""
-
-#: src/Util/Cart.php:193
-msgid "You cannot add that amount to the cart &mdash; we have insufficient stock of %s."
-msgid_plural "You cannot add that amount to the cart &mdash; we have insufficient stock shared by %s and %s."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Util/Cart.php:233
-msgid "Sorry, we do not have sufficient stock shared by %s and %s."
 msgstr ""
 
 #: src/Util/Orders.php:322

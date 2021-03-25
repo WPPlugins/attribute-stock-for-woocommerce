@@ -37,12 +37,12 @@ class WCCartStockReducer extends \WC_Cart_Stock_Reducer
 			add_action('woocommerce_add_to_cart', [$this, 'clear_cache'], 100);
 
 			add_filter('mewz_wcas_product_stock_limits_uncached', [$this, 'product_attribute_stock_limits'], 0, 3);
-			add_filter('mewz_wcas_all_product_match_data', [$this, 'all_product_match_data'], 0, 4);
+			add_filter('mewz_wcas_all_product_match_data', [$this, 'all_product_match_data'], 0);
 
 			add_action('mewz_wcas_before_validate_add_to_cart', [$this, 'disable_attribute_stock_override'], 0);
 			add_action('mewz_wcas_after_validate_add_to_cart', [$this, 'enable_attribute_stock_override'], 0);
 
-			add_action('woocommerce_check_cart_items', [$this, 'disable_attribute_stock_override'], 0);
+			add_action('woocommerce_check_cart_items', [$this, 'disable_attribute_stock_override'], -1);
 			add_action('woocommerce_check_cart_items', [$this, 'enable_attribute_stock_override'], 999999);
 
 			add_filter('mewz_wcas_cart_validation_items', [$this, 'attribute_stock_cart_validation_items'], 0);
@@ -51,11 +51,7 @@ class WCCartStockReducer extends \WC_Cart_Stock_Reducer
 
 	public function clear_cache()
 	{
-		$cache = Mewz_WCAS()->cache;
-
-		$cache->delete('csr_stock_quantities', ['stock']);
-		$cache->invalidate('stock');
-
+		Mewz_WCAS()->cache->invalidate('stock');
 		$this->sessions->items = null;
 	}
 
@@ -111,7 +107,7 @@ class WCCartStockReducer extends \WC_Cart_Stock_Reducer
 		return $limits;
 	}
 
-	public function all_product_match_data($match_data, $product, $attributes, $max_quantity)
+	public function all_product_match_data($match_data)
 	{
 		if (!$match_data) return $match_data;
 

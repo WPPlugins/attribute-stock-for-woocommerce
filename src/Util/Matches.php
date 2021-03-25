@@ -827,7 +827,7 @@ class Matches
 			}
 		}
 
-		$matches = apply_filters('mewz_wcas_all_product_match_data', $matches, $product, $attributes, $max_quantity);
+		$matches = apply_filters('mewz_wcas_all_product_match_data', $matches, $product, $attributes, $max_quantity, $used_attributes);
 
 		if ($matches) {
 			// remove id keys from lists as they're not needed
