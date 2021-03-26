@@ -30,7 +30,7 @@ private static $installed = array (
     'aliases' => 
     array (
     ),
-    'reference' => '01e88ceabc1e80a9e9ae3ef7158c8508dbf3ded8',
+    'reference' => 'c5df2c80be3a30843cf12b9256c9d3ccca2a1019',
     'name' => 'mewz/woocommerce-attribute-stock',
   ),
   'versions' => 
@@ -60,7 +60,7 @@ private static $installed = array (
       'aliases' => 
       array (
       ),
-      'reference' => '01e88ceabc1e80a9e9ae3ef7158c8508dbf3ded8',
+      'reference' => 'c5df2c80be3a30843cf12b9256c9d3ccca2a1019',
     ),
   ),
 );

@@ -32,16 +32,8 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
 
-		// load common compatibility actions
-		$this->action(Compatibility\Actions\WooCommerce::class);
-
-		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
-			$this->action(Compatibility\Actions\WPLister::class);
-		}
-
-		if (function_exists('WC_SA')) {
-			$this->action(Compatibility\Actions\OrderStatusActions::class);
-		}
+		// load compatibility for certain plugins to play nice with attribute stock
+		$this->load_compatibility_actions();
 
 		// load admin actions
 		if ($this->context->admin) {
@@ -191,6 +183,26 @@ class Loader extends Plugin\Loader
 	public function wc_ajax_get_variation()
 	{
 		$this->action(Actions\Front\VariableLimitsAjax::class);
+	}
+
+	public function load_compatibility_actions()
+	{
+		$this->action(Compatibility\Actions\WooCommerce::class);
+
+		// WP-Lister (for eBay and Amazon)
+		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
+			$this->action(Compatibility\Actions\WPLister::class);
+		}
+
+		// Lumise Product Designer
+		if (defined('LUMISE_WOO')) {
+			$this->action(Compatibility\Actions\LumiseProductDesigner::class);
+		}
+
+		// WooCommerce Order Status & Actions Manager
+		if (function_exists('WC_SA')) {
+			$this->action(Compatibility\Actions\OrderStatusActions::class);
+		}
 	}
 
 	public function integrations_compatibility($integrations)
