@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.5.7
+Stable tag: 1.5.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -118,6 +118,10 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.5.8 (2021-03-31) =
+* Fixed partial refunds restoring attribute stock for all items.
+* Fixed Cart Stock Reducer compatibility trying to load in the Lite version.
 
 = 1.5.7 (2021-03-26) =
 * Added basic compatibility for Lumise Product Designer.

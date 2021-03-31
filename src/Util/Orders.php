@@ -61,8 +61,8 @@ class Orders
 			if (is_array($order_item)) {
 				if (empty($order_item[0])) continue;
 
-				$order_item = $order_item[0];
 				$quantity = isset($order_item[1]) ? $order_item[1] : null;
+				$order_item = $order_item[0];
 			} else {
 				$quantity = null;
 			}

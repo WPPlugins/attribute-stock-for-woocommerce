@@ -208,7 +208,7 @@ class Loader extends Plugin\Loader
 	public function integrations_compatibility($integrations)
 	{
 		// WooCommerce Cart Stock Reducer
-		if ($this->context->front && class_exists(\WC_Cart_Stock_Reducer::class, false)) {
+		if (!MEWZ_WCAS_LITE && $this->context->front && class_exists(\WC_Cart_Stock_Reducer::class, false)) {
 			$csr_index = array_search(\WC_Cart_Stock_Reducer::class, $integrations, true);
 
 			if ($csr_index !== false) {
