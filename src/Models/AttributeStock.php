@@ -10,11 +10,11 @@ class AttributeStock extends PostModel
 	const POST_TYPE = 'mewz_attribute_stock';
 
 	protected static $alias_props = [
-		'sku' => 'excerpt',
 		'notes' => 'content',
 	];
 
 	protected $data = [
+		'sku' => '',
 		'quantity' => null,
 		'low_stock' => null,
 		'limit_products' => true,
@@ -32,14 +32,6 @@ class AttributeStock extends PostModel
 	public function enabled()
 	{
 		return $this->status() === 'publish';
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function disabled()
-	{
-		return $this->status() === 'draft';
 	}
 
 	/**

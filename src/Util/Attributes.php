@@ -114,13 +114,18 @@ class Attributes
 					}
 
 					$term = get_term_by('slug', $term, $taxonomy);
+
 					$term_id = $term ? $term->term_id : 0;
 				} else {
 					$term_id = (int)$term;
 				}
 
 				if ($bypass_multilang && $term_id > 0) {
-					$term_id = Multilang::get_default_object_id($term_id, $taxonomy);
+					if ($taxonomy === null) {
+						$taxonomy = self::get_attribute_name($attribute_id, true);
+					}
+
+					$term_id = Multilang::get_translated_object_id($term_id, 'term', $taxonomy, 'default');
 				}
 
 				$sets[$attribute_id][$term_id] = $term_id;

@@ -76,7 +76,7 @@ class Products
 			$excluded = self::is_product_excluded($parent);
 		}
 
-		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product);
+		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product_id);
 
 		return self::$excluded[$check_parent][$product_id] = $excluded;
 	}
@@ -139,13 +139,17 @@ class Products
 	}
 
 	/**
-	 * @param \WC_Product $product
+	 * @param \WC_Product|int $product
 	 *
 	 * @return array
 	 */
-	public static function get_all_product_category_ids(\WC_Product $product)
+	public static function get_all_product_category_ids($product)
 	{
-		$product_id = $product->get_parent_id() ?: $product->get_id();
+		if ($product instanceof \WC_Product) {
+			$product_id = $product->get_parent_id() ?: $product->get_id();
+		} else {
+			$product_id = (int)$product;
+		}
 
 		if (!isset(self::$categories[$product_id])) {
 			$categories = wc_get_product_term_ids($product_id, 'product_cat');

@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Compatibility\Multilang;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
 
@@ -37,8 +38,22 @@ class StockListFilters extends Action
 
 	    ob_clean(); // removes all default post list filters
 
+		$this->list_filter_stock();
 		$this->list_filter_attribute();
 		$this->list_filter_term();
+	}
+
+	public function list_filter_stock()
+	{
+		$this->view->render('admin/stock/list-filter', [
+			'name' => 'stock',
+			'placeholder' => __('All Stock', 'woocommerce-attribute-stock'),
+			'options' => [
+				'in-stock' => __('In stock', 'woocommerce'),
+				'low-stock' => __('Low in stock', 'woocommerce'),
+				'out-of-stock' => __('Out of stock', 'woocommerce'),
+			],
+		]);
 	}
 
 	public function list_filter_attribute()
@@ -88,6 +103,8 @@ class StockListFilters extends Action
 			$attributes = Attributes::get_attributes();
 			$options = [];
 
+			Multilang::toggle_term_filters(false);
+
 			foreach ($stock_attributes as $attr_id => $term_ids) {
 				if (!isset($attributes[$attr_id])) {
 					continue;
@@ -129,6 +146,8 @@ class StockListFilters extends Action
 					'terms' => $terms,
 				];
 			}
+
+			Multilang::toggle_term_filters(true);
 
 			uasort($options, static function($a, $b) {
 				return strcmp($a['label'], $b['label']);

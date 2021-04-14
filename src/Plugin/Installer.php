@@ -77,4 +77,29 @@ class Installer extends Plugin\Installer
 		DB::table(Matches::SETS_TABLE)->drop();
 		DB::table(Matches::ROWS_TABLE)->drop();
 	}
+
+	public function migrations()
+	{
+		if (version_compare($this->plugin->db_version, '1.6.0', '<')) {
+			$this->migration_skus_to_metadata();
+		}
+	}
+
+	public function migration_skus_to_metadata()
+	{
+		$query = DB::table('posts')->where('post_type', 'mewz_attribute_stock');
+		$skus = $query->pairs('ID', 'post_excerpt');
+
+		if ($skus) {
+			foreach ($skus as $stock_id => $sku) {
+				$sku = trim($sku);
+
+				if ($sku !== '') {
+					update_post_meta($stock_id, '_sku', $sku);
+				}
+			}
+
+			$query->update(['post_excerpt' => '']);
+		}
+	}
 }

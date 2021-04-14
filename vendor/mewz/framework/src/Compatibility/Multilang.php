@@ -3,11 +3,34 @@ namespace Mewz\Framework\Compatibility;
 
 class Multilang
 {
+	public static function plugin()
+	{
+		static $plugin;
+
+		if ($plugin === null) {
+			global $sitepress;
+
+			if ($sitepress) {
+				$plugin = 'wpml';
+			} elseif (defined('POLYLANG')) {
+				$plugin = 'polylang';
+			} else {
+				$plugin = false;
+			}
+		}
+
+		return $plugin;
+	}
+
 	public static function active()
 	{
-		global $sitepress;
+		static $active;
 
-		return (bool)$sitepress;
+		if ($active === null) {
+			$active = (bool)self::plugin();
+		}
+
+		return $active;
 	}
 
 	public static function get_lang($type = 'current')
@@ -19,6 +42,8 @@ class Multilang
 		if (!isset($lang[$type])) {
 			if ($sitepress) {
 				$lang[$type] = $type === 'current' ? $sitepress->get_current_language() : $sitepress->get_default_language();
+			} elseif (defined('POLYLANG')) {
+				$lang[$type] = $type === 'current' ? pll_current_language() : pll_default_language();
 			} else {
 				$lang[$type] = false;
 			}
@@ -51,6 +76,15 @@ class Multilang
 
 			$lang_prop->setValue($sitepress, $lang);
 		}
+		elseif (defined('POLYLANG')) {
+			$current_lang = self::get_lang();
+
+			if ($lang === $current_lang) {
+				return false;
+			}
+
+			PLL()->curlang = PLL()->model->get_language($lang);
+		}
 
 		return true;
 	}
@@ -60,35 +94,32 @@ class Multilang
 	    self::set_lang(self::get_lang());
 	}
 
-	public static function get_default_object_id($id, $type)
+	public static function get_translated_object_id($id, $content_type, $object_type, $lang = 'current')
 	{
-		static $translated = [];
+		static $cache = [];
 
-		global $sitepress;
-
-		$id = (int)$id;
-
-		if (isset($translated[$type][$id])) {
-			return $translated[$type][$id];
+		if ($lang === 'current' || $lang === 'default') {
+			$lang = self::get_lang($lang);
 		}
 
-		$lang = self::get_lang('default');
-		if (!$lang) return $id;
+		if (!isset($cache[$content_type][$lang][$id])) {
+			global $sitepress;
 
-		if ($lang === self::get_lang()) {
-			return $id;
+			if ($sitepress) {
+				$translated_id = wpml_object_id_filter($id, $object_type, true, $lang);
+			}
+			elseif (defined('POLYLANG')) {
+				if ($content_type === 'post') {
+					$translated_id = pll_get_post($id, $lang);
+				} elseif ($content_type === 'term') {
+					$translated_id = pll_get_term($id, $lang);
+				}
+			}
+
+			$cache[$content_type][$lang][$id] = !empty($translated_id) ? $translated_id : $id;
 		}
 
-		if ($sitepress) {
-			$translated_id = wpml_object_id_filter($id, $type, true, $lang);
-		}
-
-		if (!empty($translated_id)) {
-			$translated[$type][$id] = $translated_id;
-			$id = $translated_id;
-		}
-
-		return $id;
+		return $cache[$content_type][$lang][$id];
 	}
 
 	public static function get_lang_suffix($lang = null, $sep = '-')
@@ -121,27 +152,6 @@ class Multilang
 		return $slug;
 	}
 
-	public static function get_default_product(\WC_Product $product)
-	{
-		static $cache = [];
-
-		$product_id = $product->get_id();
-
-		if (isset($cache[$product_id])) {
-			return $cache[$product_id];
-		}
-
-		$default_id = self::get_default_object_id($product_id, 'product');
-
-		if ($default_id && $default_id !== $product_id && $default_product = wc_get_product($default_id)) {
-			$product = $default_product;
-		}
-
-		$cache[$product_id] = $product;
-
-		return $product;
-	}
-
 	public static function toggle_term_filters($value)
 	{
 		global $sitepress;
@@ -155,6 +165,15 @@ class Multilang
 				remove_filter('get_terms_args', [$sitepress, 'get_terms_args_filter']);
 				remove_filter('get_term', [$sitepress, 'get_term_adjust_id'], 1);
 				remove_filter('terms_clauses', [$sitepress, 'terms_clauses']);
+			}
+		}
+		elseif (defined('POLYLANG')) {
+			$object = PLL()->terms;
+
+			if ($value) {
+				add_filter('terms_clauses', [$object, 'terms_clauses'], 10, 3);
+			} else {
+				remove_filter('terms_clauses', [$object, 'terms_clauses']);
 			}
 		}
 	}

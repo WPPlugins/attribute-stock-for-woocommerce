@@ -24,6 +24,7 @@ class StockListQuery extends Action
 		$query->set('meta_query', []);
 
 		$this->query_orderby($query);
+		$this->query_filter_stock($query);
 		$this->query_filter_attribute($query);
 	}
 
@@ -98,6 +99,45 @@ class StockListQuery extends Action
 		return $clause;
 	}
 
+	public function query_filter_stock(\WP_Query $query)
+	{
+		if (empty($_REQUEST['stock'])) return;
+
+		switch ($_REQUEST['stock']) {
+			case 'in-stock':
+				$this->add_meta_query($query, [
+					'key' => '_quantity',
+					'value' => (float)get_option('woocommerce_notify_no_stock_amount', 0),
+					'compare' => '>',
+				]);
+				break;
+
+			case 'out-of-stock':
+				$this->add_meta_query($query, [
+					'key' => '_quantity',
+					'value' => (float)get_option('woocommerce_notify_no_stock_amount', 0),
+					'compare' => '<=',
+				]);
+				break;
+
+			case 'low-stock':
+				$no_stock = (float)get_option('woocommerce_notify_no_stock_amount', 0);
+				$low_stock = (float)get_option('woocommerce_notify_low_stock_amount', 2);
+
+				$stock_ids = DB::table('posts', 'p')
+					->left_join('postmeta', 'qty')->on('qty.post_id = p.ID AND qty.meta_key = ?', '_quantity')
+					->left_join('postmeta', 'lowstock')->on('lowstock.post_id = p.ID AND lowstock.meta_key = ?', '_low_stock')
+					->where('p.post_type', 'mewz_attribute_stock')
+					->where('0+qty.meta_value', '>', $no_stock)
+					->where('0+qty.meta_value <= 0+IFNULL(lowstock.meta_value, ?)', $low_stock)
+					->distinct()
+					->col('p.ID');
+
+				$this->set_query_post_ids($query, $stock_ids);
+				break;
+		}
+	}
+
 	public function query_filter_attribute(\WP_Query $query)
 	{
 		if (!empty($_REQUEST['attribute'])) {
@@ -125,11 +165,7 @@ class StockListQuery extends Action
 				}
 			}
 
-			if ($stock_ids) {
-				$query->set('post__in', $stock_ids);
-			} else {
-				$query->set('p', -1);
-			}
+			$this->set_query_post_ids($query, $stock_ids);
 		}
 		elseif (!empty($_REQUEST['attribute_level'])) {
 			$this->add_meta_query($query, [
@@ -145,5 +181,24 @@ class StockListQuery extends Action
 		$meta_queries[] = $meta_query;
 
 		$query->set('meta_query', $meta_queries);
+	}
+
+	public function set_query_post_ids(\WP_Query $query, $post_ids)
+	{
+		if ($query->get('p') === -1) return;
+
+		$post_ids = $post_ids ? (array)$post_ids : [];
+		$current = $query->get('post__in');
+
+		if ($current) {
+			$post_ids = array_values(array_intersect((array)$current, $post_ids));
+	    }
+
+		if ($post_ids) {
+			$query->set('post__in', $post_ids);
+		} else {
+			unset($query->query_vars['post__in']);
+			$query->set('p', -1);
+		}
 	}
 }

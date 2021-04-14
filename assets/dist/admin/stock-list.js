@@ -216,7 +216,29 @@ function getNextRow($tr) {
 
   return $nextRow;
 }
+;// CONCATENATED MODULE: ./admin/stock-list/modules/confirmations.js
+var confirmations_$ = jQuery;
+var _mewz$i18n = mewz.i18n,
+    __ = _mewz$i18n.__,
+    sprintf = _mewz$i18n.sprintf;
+function confirmations_load() {
+  var $tableList = confirmations_$('#the-list');
+
+  if ($tableList.length) {
+    $tableList.on('click', 'tr.status-publish .action-trash', onTableListClick);
+  }
+}
+
+function onTableListClick(e) {
+  var title = confirmations_$(this).closest('tr').find('td.column-title .row-title').text();
+  var message = sprintf(__('Are you sure you want to delete %s?'), "\"".concat(title, "\""));
+
+  if (!confirm(message)) {
+    e.preventDefault();
+  }
+}
 ;// CONCATENATED MODULE: ./admin/stock-list/index.js
+
 
 
 
@@ -224,6 +246,7 @@ jQuery(function () {
   load();
   filters_load();
   inline_edit_load();
+  confirmations_load();
 });
 }();
 // This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.

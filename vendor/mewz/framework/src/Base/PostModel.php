@@ -64,14 +64,18 @@ abstract class PostModel extends Model
 	 *
 	 * @param int|static|\WP_Post $id The post ID, model object, or WP_Post object
 	 * @param string $context Context for accessing the object
-	 *                        ('view' = filtered values, 'edit' = raw values, 'object' should not be used here)
+	 *                        ('view' = filtered values, 'edit' = raw values, 'object' creates a new empty object)
 	 */
 	public static function instance($id = null, $context = 'view')
 	{
+		if ($context === 'object') {
+			return new static($id, $context);
+		}
+
 		if ($id instanceof \WP_Post) {
 			$post_id = $id->ID;
 		} elseif ($id instanceof static) {
-			$post_id = $id->id;
+			$post_id = $id = $id->id();
 		} else {
 			$post_id = $id;
 		}
@@ -192,10 +196,16 @@ abstract class PostModel extends Model
 	}
 
 	/**
+	 * IMPORTANT: This post object could be outdated. If you need an up-to-date post object, use {@see get_post()}.
+	 *
 	 * @return \WP_Post
 	 */
 	public function get_post()
 	{
+		if (!$this->post) {
+			$this->post = \WP_Post::get_instance($this->id());
+		}
+
 		return $this->post;
 	}
 
@@ -204,7 +214,7 @@ abstract class PostModel extends Model
 	 */
 	public function is_new()
 	{
-		return !$this->id || !$this->post || $this->status() === 'auto-draft';
+		return !$this->id || $this->status() === 'auto-draft';
 	}
 
 	/**
@@ -244,7 +254,7 @@ abstract class PostModel extends Model
 	 */
 	public function set_slug($value)
 	{
-		$this->set('slug', (string)$value !== '' ? sanitize_title($value) : '');
+		$this->set('slug', $value);
 	}
 
 	/**
@@ -632,6 +642,7 @@ abstract class PostModel extends Model
 		}
 		else return [];
 
+		$this->post = null;
 		self::unset_instances($this->id);
 
 		do_action(static::hook_name('saved'), $this, $operation, $updated);
@@ -866,7 +877,11 @@ abstract class PostModel extends Model
 		$copy->data = $this->data;
 
 		if (!isset($data['slug'])) {
-			$copy->set_slug('');
+			$copy->set_slug(sanitize_title($copy->get('title', 'edit')));
+		}
+
+		if (!isset($data['author_id']) && $author_id = get_current_user_id()) {
+			$copy->set_author_id($author_id);
 		}
 
 		$now = current_time('mysql');

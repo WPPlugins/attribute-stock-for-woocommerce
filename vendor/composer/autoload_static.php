@@ -79,6 +79,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockSave' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockSave.php',
         'Mewz\\WCAS\\Actions\\Common\\ClearCaches' => __DIR__ . '/../..' . '/src/Actions/Common/ClearCaches.php',
         'Mewz\\WCAS\\Actions\\Common\\DeleteMatches' => __DIR__ . '/../..' . '/src/Actions/Common/DeleteMatches.php',
+        'Mewz\\WCAS\\Actions\\Common\\StockChange' => __DIR__ . '/../..' . '/src/Actions/Common/StockChange.php',
         'Mewz\\WCAS\\Actions\\Common\\StockNotifications' => __DIR__ . '/../..' . '/src/Actions/Common/StockNotifications.php',
         'Mewz\\WCAS\\Actions\\Common\\UpdateOrderStock' => __DIR__ . '/../..' . '/src/Actions/Common/UpdateOrderStock.php',
         'Mewz\\WCAS\\Actions\\Front\\CartAdd' => __DIR__ . '/../..' . '/src/Actions/Front/CartAdd.php',
@@ -86,13 +87,16 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => __DIR__ . '/../..' . '/src/Actions/Front/ProductLimits.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimits.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimitsAjax.php',
+        'Mewz\\WCAS\\Compatibility\\Actions\\Facebook' => __DIR__ . '/../..' . '/src/Compatibility/Actions/Facebook.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\LumiseProductDesigner' => __DIR__ . '/../..' . '/src/Compatibility/Actions/LumiseProductDesigner.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OrderStatusActions.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPLister.php',
+        'Mewz\\WCAS\\Compatibility\\Actions\\WPRocket' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPRocket.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\WooCommerce' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WooCommerce.php',
         'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducer' => __DIR__ . '/../..' . '/src/Compatibility/Components/WCCartStockReducer.php',
         'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducerSessions' => __DIR__ . '/../..' . '/src/Compatibility/Components/WCCartStockReducerSessions.php',
         'Mewz\\WCAS\\Components\\AttributeStockReport' => __DIR__ . '/../..' . '/src/Components/AttributeStockReport.php',
+        'Mewz\\WCAS\\Components\\RestApiController' => __DIR__ . '/../..' . '/src/Components/RestApiController.php',
         'Mewz\\WCAS\\Models\\AttributeStock' => __DIR__ . '/../..' . '/src/Models/AttributeStock.php',
         'Mewz\\WCAS\\Plugin' => __DIR__ . '/../..' . '/src/Plugin.php',
         'Mewz\\WCAS\\Plugin\\Installer' => __DIR__ . '/../..' . '/src/Plugin/Installer.php',
@@ -106,6 +110,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Util\\Matches' => __DIR__ . '/../..' . '/src/Util/Matches.php',
         'Mewz\\WCAS\\Util\\Orders' => __DIR__ . '/../..' . '/src/Util/Orders.php',
         'Mewz\\WCAS\\Util\\Products' => __DIR__ . '/../..' . '/src/Util/Products.php',
+        'Mewz\\WCAS\\Util\\Remote' => __DIR__ . '/../..' . '/src/Util/Remote.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

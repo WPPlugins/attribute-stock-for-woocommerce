@@ -5,6 +5,7 @@ use Mewz\Framework\Plugin;
 use Mewz\Framework\Util\PostTypes;
 use Mewz\WCAS\Actions;
 use Mewz\WCAS\Compatibility;
+use Mewz\WCAS\Components;
 
 class Loader extends Plugin\Loader
 {
@@ -24,13 +25,14 @@ class Loader extends Plugin\Loader
 	    parent::init();
 
 		add_action('init', [$this, 'register_post_types'], 5);
-		add_action('rest_api_init', [$this, 'load_rest_api']);
+		add_action('rest_api_init', [$this, 'rest_api_init'], 5);
 
 		// load common actions
-		$this->action(Actions\Common\DeleteMatches::class);
-		$this->action(Actions\Common\UpdateOrderStock::class);
-		$this->action(Actions\Common\StockNotifications::class);
 		$this->action(Actions\Common\ClearCaches::class);
+		$this->action(Actions\Common\DeleteMatches::class);
+		$this->action(Actions\Common\StockNotifications::class);
+		$this->action(Actions\Common\StockChange::class);
+		$this->action(Actions\Common\UpdateOrderStock::class);
 
 		// load compatibility for certain plugins to play nice with attribute stock
 		$this->load_compatibility_actions();
@@ -44,7 +46,7 @@ class Loader extends Plugin\Loader
 		}
 
 		// load frontend actions
-		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front)) {
+		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front || $this->context->cron)) {
 			$this->action(Actions\Front\ProductLimits::class);
 
 			if ($this->context->front) {
@@ -90,7 +92,7 @@ class Loader extends Plugin\Loader
 			$this->scripts->register_js('@admin/attributes', ['translate' => true]);
 
 			$this->scripts->register_css('@admin/stock-list');
-			$this->scripts->register_js('@admin/stock-list');
+			$this->scripts->register_js('@admin/stock-list', ['translate' => true]);
 
 			$this->scripts->register_css('@admin/stock-edit');
 			$this->scripts->register_js('@admin/stock-edit', ['translate' => true]);
@@ -102,9 +104,20 @@ class Loader extends Plugin\Loader
 		}
 	}
 
-	public function load_rest_api()
+	public function rest_api_init()
 	{
 		$this->action(Actions\Admin\Stock\StockAjax::class);
+
+		if (!MEWZ_WCAS_LITE) {
+			add_filter('woocommerce_rest_api_get_rest_namespaces', [$this, 'register_wc_rest_api_namespace']);
+		}
+	}
+
+	public function register_wc_rest_api_namespace($namespaces)
+	{
+		$namespaces['wc/v3']['attribute-stock'] = Components\RestApiController::class;
+
+	    return $namespaces;
 	}
 
 	public function admin_init()
@@ -189,9 +202,21 @@ class Loader extends Plugin\Loader
 	{
 		$this->action(Compatibility\Actions\WooCommerce::class);
 
-		// WP-Lister (for eBay and Amazon)
-		if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
-			$this->action(Compatibility\Actions\WPLister::class);
+		if (!MEWZ_WCAS_LITE) {
+			// WP Rocket
+			if (defined('WP_ROCKET_VERSION')) {
+				$this->action(Compatibility\Actions\WPRocket::class);
+			}
+
+			// WP-Lister (for eBay and Amazon)
+			if (defined('WPLE_PLUGIN_VERSION') || defined('WPLA_VERSION')) {
+				$this->action(Compatibility\Actions\WPLister::class);
+			}
+
+			// Facebook for WooCommerce
+			if (class_exists('WC_Facebook_Loader', false)) {
+				$this->action(Compatibility\Actions\Facebook::class);
+			}
 		}
 
 		// Lumise Product Designer

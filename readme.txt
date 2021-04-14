@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.5.8
+Stable tag: 1.6.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -43,7 +43,7 @@ Manage stock at the attribute level. Share stock between all products/variations
 Display the effective product stock available on the frontend and prevent over-purchasing.
 
 **Quantity multiplier**
-Specify the amount of stock reduced per purchase, including decimal values. Useful for measurements, weights, packs, lengths, etc.
+Specify the amount of stock reduced per purchase (including decimal values). Useful for measurements, weights, packs, lengths, etc.
 
 **Stock management**
 Admin page for easy management of attribute stock items. Set SKUs, internal notes, low stock threshold, product filters, and more.
@@ -52,10 +52,13 @@ Admin page for easy management of attribute stock items. Set SKUs, internal note
 Keep track of your attribute stock with WooCommerce stock reports.
 
 **Low stock emails**
-Email notifications for low stock and out of stock attributes.
+Receive email notifications for low stock and out of stock attributes.
+
+**REST API** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
+Manage your attribute stock from external software with our fully integrated WooCommerce REST API endpoint.
 
 **Highly compatible**
-Works with 99% of other plugins, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, WPML, etc.
+Works with 99% of other plugins, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, WPML, Polylang, etc.
 
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
@@ -119,9 +122,20 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 
 == Changelog ==
 
+= 1.6.0 (2021-04-14) =
+* Added WooCommerce REST API endpoint.
+* Added stock status filter to attribute stock admin list.
+* Added delete confirmation for attribute stock list items.
+* Added compatibility for Polylang, WP Rocket, and Facebook for WooCommerce.
+* Improved compatibility for WP-Lister.
+* Moved attribute stock SKU from 'post_excerpt' to '_sku' meta data.
+* Enabled product stock limiting during WP-Cron by default.
+* Fixed duplicated stock items not updating author ID.
+* Various tweaks and improvements.
+
 = 1.5.8 (2021-03-31) =
 * Fixed partial refunds restoring attribute stock for all items.
-* Fixed Cart Stock Reducer compatibility trying to load in the Lite version.
+* Fixed Cart Stock Reducer compatibility loading in the Lite version.
 
 = 1.5.7 (2021-03-26) =
 * Added basic compatibility for Lumise Product Designer.
@@ -292,4 +306,5 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 * Fixed Freemius opt-in plugin icon image.
 
 = 1.0.0 (2020-01-08) =
+
 * Initial release.

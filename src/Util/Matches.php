@@ -224,44 +224,59 @@ class Matches
 	}
 
 	/**
-	 * Check all configured attribute stock item filters to see if product should be matched.
+	 * Check all configured attribute stock item filters to see if the specified
+	 * product (or one of the products in a list) should be matched.
 	 *
 	 * @param AttributeStock $stock
-	 * @param \WC_Product|\WC_Product[] $product
+	 * @param \WC_Product|\WC_Product[]|int|int[] $product
+	 * @param bool $check_parent
 	 * @param bool $bypass_multilang
 	 *
 	 * @return bool|mixed
 	 */
-	public static function validate_filters(AttributeStock $stock, $product, $bypass_multilang = true)
+	public static function validate_filters(AttributeStock $stock, $product, $check_parent = true, $bypass_multilang = true)
 	{
 		$bypass_multilang = $bypass_multilang && Multilang::active();
 
 		if (is_array($product)) {
 			foreach ($product as $prod) {
-				if ($bypass_multilang) {
-					$prod = Multilang::get_default_product($prod);
+				if (self::_validate_filters($stock, $prod, $check_parent, $bypass_multilang)) {
+					return true;
 				}
-
-				$valid = self::_validate_filters($stock, $prod);
-				$valid = apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $prod);
-
-				if ($valid) return true;
 			}
 		} else {
-			if ($bypass_multilang) {
-				$product = Multilang::get_default_product($product);
-			}
-
-			$valid = self::_validate_filters($stock, $product);
-
-			return apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $product);
+			return self::_validate_filters($stock, $product, $check_parent, $bypass_multilang);
 		}
 	}
 
-	protected static function _validate_filters(AttributeStock $stock, \WC_Product $product)
+	protected static function _validate_filters(AttributeStock $stock, $product, $check_parent = true, $bypass_multilang = true)
 	{
-		$product_id = $product->get_id();
-		$parent_id = $product->get_parent_id();
+		if ($bypass_multilang) {
+			$product_id = $product instanceof \WC_Product ? $product->get_id() : (int)$product;
+			$product = Multilang::get_translated_object_id($product_id, 'post', 'product', 'default');
+		}
+
+		$valid = self::validate_filters_raw($stock, $product, $check_parent);
+
+		return apply_filters('mewz_wcas_validate_stock_filters', $valid, $stock, $product);
+	}
+
+	/**
+	 * @param AttributeStock $stock
+	 * @param \WC_Product|int $product
+	 * @param bool $check_parent
+	 *
+	 * @return bool
+	 */
+	public static function validate_filters_raw(AttributeStock $stock, $product, $check_parent = true)
+	{
+		if ($product instanceof \WC_Product) {
+			$product_id = $product->get_id();
+			$parent_id = $check_parent ? $product->get_parent_id() : 0;
+		} else {
+			$product_id = $product = (int)$product;
+			$parent_id = $check_parent ? wp_get_post_parent_id($product_id) : 0;
+		}
 
 		// if product or product's parent is specifically excluded, immediately fail
 		$excl_products = $stock->exclude_products();
@@ -305,7 +320,7 @@ class Matches
 		}
 
 		// if product filters are specified but don't match, and no other filters are specified, fail
-		if ($incl_products && !$valid_types && !$incl_cats && !$excl_cats) {
+		if ($incl_products && !$valid_types && !$stock->categories() && !$stock->exclude_categories()) {
 			return false;
 		}
 
@@ -793,6 +808,11 @@ class Matches
 			$taxonomy = 'pa_' . $attr_name;
 
 			if ($term_id = (int)$row['term_id']) {
+				// we need the translated slug, and polylang doesn't auto translate get_term()
+				if (Multilang::plugin() === 'polylang') {
+					$term_id = Multilang::get_translated_object_id($term_id, 'term', $taxonomy);
+				}
+
 				$term_slug = Attributes::get_term_prop($term_id, $taxonomy, 'slug');
 				if ($term_slug === false) continue;
 			} else {
@@ -843,5 +863,139 @@ class Matches
 			'attributes' => $used_attributes,
 			'max_quantity' => $max_quantity,
 		];
+	}
+
+	/**
+	 * @param array $match_sets
+	 *
+	 * @return array
+	 */
+	public static function get_sets_tax_query($match_sets)
+	{
+		$tax_query_list = [];
+
+		foreach ($match_sets as $match_set) {
+			if (isset($match_set['multiplier']) && $match_set['multiplier'] == 0) {
+				continue;
+			}
+
+			$tax_queries = [];
+
+			// build tax query
+			foreach ($match_set['rows'] as $row) {
+				$taxonomy = Attributes::get_attribute_name($row['attribute'], true);
+				if (!$taxonomy) continue;
+
+				$tax_query['taxonomy'] = $taxonomy;
+
+				if ($row['term']) {
+					$tax_query['terms'] = $row['term'];
+				}
+
+				$tax_queries[] = $tax_query;
+			}
+
+			if (!$tax_queries) continue;
+
+			if (!isset($tax_queries[1])) {
+				$tax_queries = $tax_queries[0];
+			}
+
+			$tax_query_list[] = $tax_queries;
+		}
+
+		if ($tax_query_list) {
+			if (!isset($tax_query_list[1])) {
+				$tax_query_list = $tax_query_list[0];
+			} else {
+				$tax_query_list = ['relation' => 'OR'] + $tax_query_list;
+			}
+		}
+
+		return $tax_query_list;
+	}
+
+	/**
+	 * @param AttributeStock|int $stock
+	 * @param array $exclude
+	 *
+	 * @return array
+	 */
+	public static function get_matching_products($stock, $exclude = [])
+	{
+		if (!$stock instanceof AttributeStock) {
+			$stock = AttributeStock::instance($stock);
+		}
+
+		if (!$stock->exists()) return [];
+
+		$cache_key = 'matching_products_' . $stock->id();
+		$cache_tags = ['stock', 'match_sets'];
+
+		$product_ids = Mewz_WCAS()->cache->get($cache_key, $cache_tags);
+
+		if ($product_ids === null) {
+			$match_sets = self::get_sets($stock->id());
+
+			if (!$match_sets) {
+				Mewz_WCAS()->cache->set($cache_key, [], $cache_tags);
+				return [];
+			}
+
+			$tax_query = self::get_sets_tax_query($match_sets);
+
+			if (!$tax_query) {
+				Mewz_WCAS()->cache->set($cache_key, [], $cache_tags);
+				return [];
+			}
+
+			$args = [
+				'post_status' => ['publish', 'private', 'pending'],
+				'return' => 'ids',
+				'tax_query' => [$tax_query],
+				'limit' => -1,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'no_found_rows' => true,
+			];
+
+			if ($products = $stock->products()) {
+				$args['include'] = $products;
+			}
+
+			if ($exclude) {
+				$args['exclude'] = $exclude;
+			}
+
+			if ($exclude_products = $stock->exclude_products()) {
+				$args['exclude'] = !empty($args['exclude']) ? array_unique(array_merge($args['exclude'], $exclude_products)) : $exclude_products;
+			}
+
+			if ($product_types = $stock->product_types()) {
+				$args['type'] = $product_types;
+			}
+
+			$found_ids = wc_get_products($args);
+			$product_ids = [];
+
+			foreach ($found_ids as $found_id) {
+				$found_id = (int)$found_id;
+
+				if (!Products::is_product_excluded($found_id) && self::validate_filters($stock, $found_id, false)) {
+					$product_ids[] = $found_id;
+				}
+			}
+
+			$product_ids = apply_filters('mewz_wcas_matching_products', $product_ids, $stock, $match_sets, $exclude);
+
+			if (!$exclude) {
+				Mewz_WCAS()->cache->set($cache_key, $product_ids, $cache_tags);
+			}
+		}
+		elseif ($exclude) {
+			$product_ids = array_diff($product_ids, $exclude);
+		}
+
+		return $product_ids;
 	}
 }
