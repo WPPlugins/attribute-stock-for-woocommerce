@@ -871,7 +871,7 @@ abstract class PostModel extends Model
 	 */
 	public function duplicate($data = [], $context = 'view')
 	{
-		if (!$this->post) return false;
+		if (!$this->data) return false;
 
 		$copy = new static(null, $context);
 		$copy->data = $this->data;

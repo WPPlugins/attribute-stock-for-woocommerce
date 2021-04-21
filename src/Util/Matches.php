@@ -294,7 +294,15 @@ class Matches
 
 		// if product type isn't valid, fail
 		if ($valid_types = $stock->product_types()) {
-			$product_type = \WC_Product_Factory::get_product_type($parent_id ?: $product_id);
+			if ($product instanceof \WC_Product) {
+				$product_type = $product->get_type();
+			} else {
+				$product_type = \WC_Product_Factory::get_product_type($parent_id ?: $product_id);
+			}
+
+			if ($product_type === 'variation') {
+				$product_type = 'variable';
+			}
 
 			if (!in_array($product_type, $valid_types)) {
 				return false;
@@ -866,6 +874,8 @@ class Matches
 	}
 
 	/**
+	 * Generates a tax_query that matches attribute match rules to product attribute terms.
+	 *
 	 * @param array $match_sets
 	 *
 	 * @return array
@@ -890,6 +900,9 @@ class Matches
 
 				if ($row['term']) {
 					$tax_query['terms'] = $row['term'];
+					$tax_query['operator'] = 'AND';
+				} else {
+					$tax_query['operator'] = 'EXISTS';
 				}
 
 				$tax_queries[] = $tax_query;

@@ -15,7 +15,7 @@ use Mewz\Framework\Services\Envato;
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.1.3';
+	public $fw_version = '1.2.0';
 
 	public $version;
 	public $name;

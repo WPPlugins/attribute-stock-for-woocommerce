@@ -214,7 +214,7 @@ class Loader extends Plugin\Loader
 			}
 
 			// Facebook for WooCommerce
-			if (class_exists('WC_Facebook_Loader', false)) {
+			if (class_exists('WC_Facebook_Loader', false) && facebook_for_woocommerce()->get_integration()->is_product_sync_enabled()) {
 				$this->action(Compatibility\Actions\Facebook::class);
 			}
 		}

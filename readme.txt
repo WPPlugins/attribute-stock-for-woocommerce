@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,11 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.6.1 (2021-04-21) =
+* Fixed Facebook for WooCommerce compatibility loading when sync is disabled.
+* Fixed a slow database query when matching products to sync after stock is updated.
+* Updated Mewz plugin framework.
 
 = 1.6.0 (2021-04-14) =
 * Added WooCommerce REST API endpoint.
