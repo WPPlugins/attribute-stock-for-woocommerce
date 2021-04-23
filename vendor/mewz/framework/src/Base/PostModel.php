@@ -154,9 +154,10 @@ abstract class PostModel extends Model
 
 		$this->id = $post->ID;
 
-		if ($post->post_status === 'auto-draft') {
+		/*if ($post->post_status === 'auto-draft') {
+			$this->data['status'] = 'auto-draft';
 			return null;
-		}
+		}*/
 
 		$this->post = $post;
 

@@ -47,7 +47,7 @@ class AttributeTermSave extends Action
 		}
 		else return;
 
-		$new = !$stock->id();
+		$new = $stock->is_new();
 
 		if (!empty($data['manage_stock'])) {
 			if ($new) {
