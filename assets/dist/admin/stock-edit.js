@@ -1,4 +1,4 @@
-/******/ (function() { // webpackBootstrap
+/******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
 /***/ 971:
@@ -1120,7 +1120,7 @@ Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/global */
-/******/ 	!function() {
+/******/ 	(() => {
 /******/ 		__webpack_require__.g = (function() {
 /******/ 			if (typeof globalThis === 'object') return globalThis;
 /******/ 			try {
@@ -1129,12 +1129,12 @@ Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 				if (typeof window === 'object') return window;
 /******/ 			}
 /******/ 		})();
-/******/ 	}();
+/******/ 	})();
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be in strict mode.
-!function() {
+(() => {
 "use strict";
 
 ;// CONCATENATED MODULE: ../../node_modules/vue/dist/vue.runtime.esm.js
@@ -8987,12 +8987,6 @@ var staticRenderFns = []
 // EXTERNAL MODULE: ../../node_modules/vue-slicksort/dist/vue-slicksort.umd.js
 var vue_slicksort_umd = __webpack_require__(971);
 ;// CONCATENATED MODULE: ../../node_modules/babel-loader/lib/index.js!../../node_modules/vue-loader/lib/index.js??vue-loader-options!./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
-function _createForOfIteratorHelper(o, allowArrayLike) { var it; if (typeof Symbol === "undefined" || o[Symbol.iterator] == null) { if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") { if (it) o = it; var i = 0; var F = function F() {}; return { s: F, n: function n() { if (i >= o.length) return { done: true }; return { done: false, value: o[i++] }; }, e: function e(_e) { throw _e; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var normalCompletion = true, didErr = false, err; return { s: function s() { it = o[Symbol.iterator](); }, n: function n() { var step = it.next(); normalCompletion = step.done; return step; }, e: function e(_e2) { didErr = true; err = _e2; }, f: function f() { try { if (!normalCompletion && it.return != null) it.return(); } finally { if (didErr) throw err; } } }; }
-
-function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
-
-function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
-
 //
 //
 //
@@ -9070,9 +9064,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
 /* global mewz_wcas_data */
 
-var _mewz$i18n = mewz.i18n,
-    __ = _mewz$i18n.__,
-    sprintf = _mewz$i18n.sprintf;
+const {
+  __,
+  sprintf
+} = mewz.i18n;
 /* harmony default export */ var AttributeMatchervue_type_script_lang_js_ = ({
   components: {
     SlickList: vue_slicksort_umd.SlickList,
@@ -9087,36 +9082,26 @@ var _mewz$i18n = mewz.i18n,
       default: 'mewz_wcas_attributes'
     }
   },
-  data: function data() {
+
+  data() {
     return {
       sets: [],
       changed: false
     };
   },
-  created: function created() {
-    var _this = this;
 
+  created() {
     this.attributes = mewz_wcas_data.attributes;
     this.attributesLength = Object.keys(this.attributes).length; // set initial match sets data
 
-    var sets = mewz_wcas_data.match_sets;
+    const sets = mewz_wcas_data.match_sets;
 
     if (sets.length) {
       if (sets.length === 1) {
         sets[0].open = true;
       } else {
-        var _iterator = _createForOfIteratorHelper(sets),
-            _step;
-
-        try {
-          for (_iterator.s(); !(_step = _iterator.n()).done;) {
-            var set = _step.value;
-            set.open = false;
-          }
-        } catch (err) {
-          _iterator.e(err);
-        } finally {
-          _iterator.f();
+        for (let set of sets) {
+          set.open = false;
         }
       }
 
@@ -9126,104 +9111,99 @@ var _mewz$i18n = mewz.i18n,
     } // compute attribute select options (sorted by label) and term label lookup object
 
 
-    var attributeOptions = [];
-    var termLabels = {};
+    const attributeOptions = [];
+    const termLabels = {};
 
-    for (var id in this.attributes) {
+    for (const id in this.attributes) {
       if (!this.attributes.hasOwnProperty(id)) continue;
-      var attr = this.attributes[id];
+      const attr = this.attributes[id];
       attributeOptions.push({
         value: id,
         label: attr.label
       });
 
-      for (var i in attr.terms) {
+      for (const i in attr.terms) {
         if (this.attributes.hasOwnProperty(id)) {
           termLabels[attr.terms[i][0]] = attr.terms[i][1];
         }
       }
     }
 
-    this.attributeOptions = attributeOptions.sort(function (a, b) {
-      return a.label.localeCompare(b.label);
-    });
+    this.attributeOptions = attributeOptions.sort((a, b) => a.label.localeCompare(b.label));
     this.termLabels = termLabels;
-    this.$nextTick(function () {
-      _this.changed = false;
+    this.$nextTick(() => {
+      this.changed = false;
     });
-    var unwatch = this.$watch('sets', function () {
+    const unwatch = this.$watch('sets', function () {
       this.changed = true;
       unwatch();
     }, {
       deep: true
     });
   },
-  mounted: function mounted() {
+
+  mounted() {
     this.$nextTick(this.initTooltips);
   },
-  updated: function updated() {
+
+  updated() {
     this.$nextTick(this.initTooltips);
   },
+
   computed: {
-    toggleButtonText: function toggleButtonText() {
+    toggleButtonText() {
       if (this.isAllOpen()) {
         return __('Collapse all', 'woocommerce-attribute-stock');
       } else {
         return __('Expand all', 'woocommerce-attribute-stock');
       }
     },
-    toggleButtonClass: function toggleButtonClass() {
+
+    toggleButtonClass() {
       return this.isAllOpen() ? 'collapse' : 'expand';
     }
+
   },
   methods: {
-    __: __,
-    sprintf: sprintf,
-    addSet: function addSet() {
-      var length = this.sets.push({
+    __,
+    sprintf,
+
+    addSet() {
+      const length = this.sets.push({
         open: true,
         multiplier: '',
         rows: []
       });
       this.addRow(length - 1);
     },
-    addRow: function addRow(setIndex) {
-      var set = this.sets[setIndex];
+
+    addRow(setIndex) {
+      const set = this.sets[setIndex];
 
       if (set.rows.length >= this.attributesLength) {
         return;
       }
 
-      var row = {
+      const row = {
         attribute: '',
         term: 0
       };
       set.rows.push(row);
     },
-    getSelectedRows: function getSelectedRows(set) {
-      return set.rows.filter(function (row) {
-        return row.attribute && row.term >= 0;
-      });
+
+    getSelectedRows(set) {
+      return set.rows.filter(row => row.attribute && row.term >= 0);
     },
-    getSelectedRowLabels: function getSelectedRowLabels(set) {
-      var labels = [];
 
-      var _iterator2 = _createForOfIteratorHelper(this.getSelectedRows(set)),
-          _step2;
+    getSelectedRowLabels(set) {
+      const labels = [];
 
-      try {
-        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-          var row = _step2.value;
-          labels.push({
-            type: 'attribute',
-            name: this.getAttributeLabel(row.attribute),
-            value: row.term ? this.getTermLabel(row.term) : __('Any', 'woocommerce-attribute-stock')
-          });
-        }
-      } catch (err) {
-        _iterator2.e(err);
-      } finally {
-        _iterator2.f();
+      for (let row of this.getSelectedRows(set)) {
+        labels.push({
+          type: 'attribute',
+          name: this.getAttributeLabel(row.attribute),
+          value: row.term ? this.getTermLabel(row.term) : __('Any', 'woocommerce-attribute-stock')
+        });
       }
 
       if (!labels.length) {
@@ -9242,7 +9222,7 @@ var _mewz$i18n = mewz.i18n,
         } else {
           labels.push({
             type: 'multiplier',
-            value: "\xD7" + (+set.multiplier).toLocaleString(undefined, {
+            value: `×` + (+set.multiplier).toLocaleString(undefined, {
               maximumSignificantDigits: 20,
               maximumFractionDigits: 20
             })
@@ -9252,20 +9232,24 @@ var _mewz$i18n = mewz.i18n,
 
       return labels;
     },
-    getSetFieldName: function getSetFieldName(setIndex, name) {
-      return "".concat(this.name, "[").concat(setIndex, "][").concat(name, "]");
+
+    getSetFieldName(setIndex, name) {
+      return `${this.name}[${setIndex}][${name}]`;
     },
-    getRowFieldName: function getRowFieldName(setIndex, rowIndex, name) {
-      return "".concat(this.name, "[").concat(setIndex, "][rows][").concat(rowIndex, "][").concat(name, "]");
+
+    getRowFieldName(setIndex, rowIndex, name) {
+      return `${this.name}[${setIndex}][rows][${rowIndex}][${name}]`;
     },
-    duplicateSet: function duplicateSet(setIndex) {
-      var copy = JSON.parse(JSON.stringify(this.sets[setIndex]));
+
+    duplicateSet(setIndex) {
+      const copy = JSON.parse(JSON.stringify(this.sets[setIndex]));
       copy.open = true;
       this.sets.splice(setIndex + 1, 0, copy);
     },
-    removeSet: function removeSet(setIndex) {
+
+    removeSet(setIndex) {
       if (this.isSetEdited(setIndex)) {
-        var confirmation = __('Remove this attribute match set?', 'woocommerce-attribute-stock');
+        const confirmation = __('Remove this attribute match set?', 'woocommerce-attribute-stock');
 
         if (!confirm(confirmation)) return;
       }
@@ -9276,82 +9260,60 @@ var _mewz$i18n = mewz.i18n,
         this.addSet();
       }
     },
-    removeRow: function removeRow(setIndex, rowIndex) {
+
+    removeRow(setIndex, rowIndex) {
       this.sets[setIndex].rows.splice(rowIndex, 1);
 
       if (!this.sets[setIndex].rows.length) {
         this.addRow(setIndex);
       }
     },
-    getAttributeLabel: function getAttributeLabel(attribute) {
+
+    getAttributeLabel(attribute) {
       return this.attributes[attribute].label;
     },
-    getTermLabel: function getTermLabel(termId) {
+
+    getTermLabel(termId) {
       return this.termLabels[termId];
     },
-    getTerms: function getTerms(attribute) {
+
+    getTerms(attribute) {
       return this.attributes[attribute].terms;
     },
-    toggleSetOpen: function toggleSetOpen(setIndex, event) {
+
+    toggleSetOpen(setIndex, event) {
       if (event && event.target.closest('button')) {
         return;
       }
 
       this.sets[setIndex].open = !this.sets[setIndex].open;
     },
-    toggleAllOpen: function toggleAllOpen() {
-      if (this.isAllOpen()) {
-        var _iterator3 = _createForOfIteratorHelper(this.sets),
-            _step3;
 
-        try {
-          for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
-            var set = _step3.value;
-            set.open = false;
-          }
-        } catch (err) {
-          _iterator3.e(err);
-        } finally {
-          _iterator3.f();
+    toggleAllOpen() {
+      if (this.isAllOpen()) {
+        for (let set of this.sets) {
+          set.open = false;
         }
       } else {
-        var _iterator4 = _createForOfIteratorHelper(this.sets),
-            _step4;
-
-        try {
-          for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
-            var _set = _step4.value;
-            if (!_set.open) _set.open = true;
-          }
-        } catch (err) {
-          _iterator4.e(err);
-        } finally {
-          _iterator4.f();
+        for (let set of this.sets) {
+          if (!set.open) set.open = true;
         }
       }
     },
-    isAllOpen: function isAllOpen() {
-      var _iterator5 = _createForOfIteratorHelper(this.sets),
-          _step5;
 
-      try {
-        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
-          var set = _step5.value;
-          if (!set.open) return false;
-        }
-      } catch (err) {
-        _iterator5.e(err);
-      } finally {
-        _iterator5.f();
+    isAllOpen() {
+      for (let set of this.sets) {
+        if (!set.open) return false;
       }
 
       return true;
     },
-    getSelectedAttributes: function getSelectedAttributes(setIndex, excludeRowIndex) {
-      var selected = [];
-      var rows = this.sets[setIndex].rows;
 
-      for (var i = 0; i < rows.length; i++) {
+    getSelectedAttributes(setIndex, excludeRowIndex) {
+      const selected = [];
+      const rows = this.sets[setIndex].rows;
+
+      for (let i = 0; i < rows.length; i++) {
         if (i !== excludeRowIndex && rows[i].attribute) {
           selected.push(rows[i].attribute);
         }
@@ -9359,11 +9321,13 @@ var _mewz$i18n = mewz.i18n,
 
       return selected;
     },
-    isAttributeSelected: function isAttributeSelected(attributeId, setIndex, excludeRowIndex) {
+
+    isAttributeSelected(attributeId, setIndex, excludeRowIndex) {
       return this.getSelectedAttributes(setIndex, excludeRowIndex).indexOf(+attributeId) !== -1;
     },
-    isSetEdited: function isSetEdited(setIndex) {
-      var set = this.sets[setIndex];
+
+    isSetEdited(setIndex) {
+      const set = this.sets[setIndex];
 
       if (set.rows.length !== 1) {
         return true;
@@ -9373,7 +9337,7 @@ var _mewz$i18n = mewz.i18n,
         return true;
       }
 
-      for (var key in set.options) {
+      for (let key in set.options) {
         if (set.options.hasOwnProperty(key) && set.options[key] !== '') {
           return true;
         }
@@ -9381,13 +9345,15 @@ var _mewz$i18n = mewz.i18n,
 
       return false;
     },
-    initTooltips: function initTooltips() {
+
+    initTooltips() {
       jQuery('.mewz-wcas-attribute-matcher .woocommerce-help-tip').tipTip({
         fadeIn: 50,
         fadeOut: 50,
         delay: 200
       });
     }
+
   }
 });
 ;// CONCATENATED MODULE: ./admin/stock-edit/vue/AttributeMatcher.vue?vue&type=script&lang=js&
@@ -9515,28 +9481,28 @@ var component = normalizeComponent(
 ;// CONCATENATED MODULE: ./admin/stock-edit/index.js
 
 
-var $ = jQuery;
-jQuery(function () {
+const $ = jQuery;
+jQuery(() => {
   new vue_runtime_esm({
     el: '#mewz_wcas_attribute_matcher',
-    render: function render(h) {
-      return h(AttributeMatcher);
-    }
+    render: h => h(AttributeMatcher)
   });
   $('#post').on('submit', stock_edit_submit);
 });
 
 function stock_edit_submit() {
-  var $statusBox = $('#mewz-wcas-stock-status');
+  const $statusBox = $('#mewz-wcas-stock-status');
   $statusBox.find('.spinner').addClass('is-active');
   $statusBox.find('#submit').prop('disabled', true);
 }
-}();
+})();
+
 // This entry need to be wrapped in an IIFE because it need to be in strict mode.
-!function() {
+(() => {
 "use strict";
 // extracted by mini-css-extract-plugin
 
-}();
+})();
+
 /******/ })()
 ;

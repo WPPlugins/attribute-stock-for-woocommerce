@@ -85,6 +85,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Front\\CartAdd' => __DIR__ . '/../..' . '/src/Actions/Front/CartAdd.php',
         'Mewz\\WCAS\\Actions\\Front\\CartItems' => __DIR__ . '/../..' . '/src/Actions/Front/CartItems.php',
         'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => __DIR__ . '/../..' . '/src/Actions/Front/ProductLimits.php',
+        'Mewz\\WCAS\\Actions\\Front\\ProductQuery' => __DIR__ . '/../..' . '/src/Actions/Front/ProductQuery.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimits.php',
         'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimitsAjax.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\Facebook' => __DIR__ . '/../..' . '/src/Compatibility/Actions/Facebook.php',

@@ -1,37 +1,35 @@
-/******/ (function() { // webpackBootstrap
+/******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
-!function() {
+(() => {
 
 ;// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
-var $ = jQuery;
-var headerActions = window.mewz_wcas_header_actions || {};
-var $importFileInput;
+const $ = jQuery;
+const headerActions = window.mewz_wcas_header_actions || {};
+let $importFileInput;
 function load() {
-  var $actions = $(headerActions.html);
+  const $actions = $(headerActions.html);
   $actions.insertAfter('.wrap > .page-title-action');
   $('#mewz-wcas-import-button').on('click', handleImportAction);
 }
 
 function handleImportAction() {
-  var $button = $(this);
+  const $button = $(this);
 
   if (!$importFileInput) {
-    var $form = $("<form action=\"".concat($button.data('action'), "\" method=\"post\" enctype=\"multipart/form-data\" style=\"display: none;\"></form>"));
+    const $form = $(`<form action="${$button.data('action')}" method="post" enctype="multipart/form-data" style="display: none;"></form>`);
     $importFileInput = $('<input type="file" name="import_file" />');
-    $importFileInput.on('change', function () {
-      return $form.submit();
-    });
+    $importFileInput.on('change', () => $form.submit());
     $('body').append($form.append($importFileInput));
   }
 
   $importFileInput[0].click();
 }
 ;// CONCATENATED MODULE: ./admin/stock-list/modules/filters.js
-var filters_$ = jQuery;
-var attrData = window.mewz_wcas_attribute_options || {};
-var $attrFilter, $termFilter;
+const filters_$ = jQuery;
+const attrData = window.mewz_wcas_attribute_options || {};
+let $attrFilter, $termFilter;
 function filters_load() {
   $attrFilter = filters_$('#filter_attribute');
   $termFilter = filters_$('#filter_term');
@@ -41,7 +39,7 @@ function filters_load() {
 }
 
 function populateTermOptions() {
-  var attrId = +$attrFilter.val();
+  const attrId = +$attrFilter.val();
   $termFilter.find('option:not([value=""])').remove();
   $termFilter.append(getTermOptions(attrId));
   $termFilter.val('');
@@ -52,10 +50,10 @@ function getTermOptions(attributeId) {
     return [];
   }
 
-  var options = [];
-  var terms = attrData[attributeId].terms;
+  let options = [];
+  const terms = attrData[attributeId].terms;
 
-  for (var i = 0; i < terms.length; i++) {
+  for (let i = 0; i < terms.length; i++) {
     options.push(filters_$('<option/>', {
       value: terms[i][0],
       text: terms[i][1]
@@ -65,33 +63,34 @@ function getTermOptions(attributeId) {
   return options;
 }
 ;// CONCATENATED MODULE: ./admin/stock-list/modules/inline-edit.js
-var inline_edit_$ = jQuery;
-var _window$mewz_wcas_sto = window.mewz_wcas_stock_list_data,
-    rest_url = _window$mewz_wcas_sto.rest_url,
-    rest_nonce = _window$mewz_wcas_sto.rest_nonce;
-var placeholder = 0 .toLocaleString(undefined, {
+const inline_edit_$ = jQuery;
+const {
+  rest_url,
+  rest_nonce
+} = window.mewz_wcas_stock_list_data;
+const placeholder = 0 .toLocaleString(undefined, {
   minimumFractionDigits: 2
 });
-var localeStringParams = {
+const localeStringParams = {
   maximumSignificantDigits: 20,
   maximumFractionDigits: 20
 };
-var $table;
+let $table;
 function inline_edit_load() {
   $table = inline_edit_$('#the-list');
   $table.on('click', '.inline-edit-quantity .action-button', inlineEditQuantity);
 }
 
 function inlineEditQuantity(e) {
-  var $button = inline_edit_$(this);
-  var $edit = $button.parent();
-  var $td = $edit.closest('td');
-  var action = $button.data('action');
-  var currentQty = +$edit.data('quantity');
-  var value = action === 'adjust' ? '' : currentQty;
-  var $input = makeInput('number', value, placeholder);
-  var $inputIcon = inline_edit_$('<span class="icon"></span>');
-  var $inputWrap = inline_edit_$("<span class=\"inline-edit-input-wrap ".concat(action, "\"></span>"));
+  const $button = inline_edit_$(this);
+  const $edit = $button.parent();
+  const $td = $edit.closest('td');
+  const action = $button.data('action');
+  const currentQty = +$edit.data('quantity');
+  const value = action === 'adjust' ? '' : currentQty;
+  const $input = makeInput('number', value, placeholder);
+  const $inputIcon = inline_edit_$('<span class="icon"></span>');
+  const $inputWrap = inline_edit_$(`<span class="inline-edit-input-wrap ${action}"></span>`);
   $td.append($inputWrap.append($input, $inputIcon));
   $input.select();
   $td.addClass('inline-editing');
@@ -104,9 +103,9 @@ function inlineEditQuantity(e) {
       handleUpdateStock();
     } else if (e.key === 'Tab') {
       handleUpdateStock();
-      var $tr = $td.parent('tr');
-      var buttonSelector = ".".concat(action, "-quantity-button");
-      var $nextButton = getNextButton($tr, buttonSelector, e.shiftKey);
+      const $tr = $td.parent('tr');
+      const buttonSelector = `.${action}-quantity-button`;
+      const $nextButton = getNextButton($tr, buttonSelector, e.shiftKey);
 
       if ($nextButton) {
         e.preventDefault();
@@ -114,10 +113,10 @@ function inlineEditQuantity(e) {
       }
     }
   });
-  var $stockQuantity, origStockQtyHtml;
+  let $stockQuantity, origStockQtyHtml;
 
   function handleUpdateStock() {
-    var newQty = +$input.val();
+    const newQty = +$input.val();
     stopEditing();
 
     if (action === 'adjust' ? !newQty : newQty === currentQty) {
@@ -133,7 +132,7 @@ function inlineEditQuantity(e) {
 
     $td.addClass('inline-edit-pending');
     $td.find('.action-button').prop('disabled', true);
-    var data = action === 'adjust' ? {
+    const data = action === 'adjust' ? {
       adjust_quantity: newQty
     } : {
       quantity: newQty
@@ -170,11 +169,11 @@ function inlineEditQuantity(e) {
 
 function makeInput(type, value, placeholder) {
   return inline_edit_$('<input/>', {
-    type: type,
-    value: value,
+    type,
+    value,
     class: 'inline-edit-input inline-edit-input-quantity',
     step: 'any',
-    placeholder: placeholder
+    placeholder
   });
 }
 
@@ -182,18 +181,19 @@ function ajaxUpdateStock(stockId, data) {
   return inline_edit_$.ajax({
     url: rest_url + '/stock/' + stockId,
     method: 'POST',
-    data: data,
-    beforeSend: function beforeSend(xhr) {
+    data,
+
+    beforeSend(xhr) {
       xhr.setRequestHeader('X-WP-Nonce', rest_nonce);
     }
+
   });
 }
 
-function getNextButton($tr, buttonSelector) {
-  var prev = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
-  var $nextRow = getNextRow($tr, prev);
+function getNextButton($tr, buttonSelector, prev = false) {
+  let $nextRow = getNextRow($tr, prev);
   if ($nextRow.is($tr)) return false;
-  var $nextButton = $nextRow.find(buttonSelector);
+  let $nextButton = $nextRow.find(buttonSelector);
   if (!$nextButton.length) return false;
 
   while ($nextButton.prop('disabled')) {
@@ -206,9 +206,8 @@ function getNextButton($tr, buttonSelector) {
   return $nextButton;
 }
 
-function getNextRow($tr) {
-  var prev = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-  var $nextRow = prev ? $tr.prev('tr') : $tr.next('tr');
+function getNextRow($tr, prev = false) {
+  let $nextRow = prev ? $tr.prev('tr') : $tr.next('tr');
 
   if (!$nextRow.length) {
     $nextRow = prev ? $tr.siblings('tr:last-of-type') : $tr.siblings('tr:first-of-type');
@@ -217,12 +216,13 @@ function getNextRow($tr) {
   return $nextRow;
 }
 ;// CONCATENATED MODULE: ./admin/stock-list/modules/confirmations.js
-var confirmations_$ = jQuery;
-var _mewz$i18n = mewz.i18n,
-    __ = _mewz$i18n.__,
-    sprintf = _mewz$i18n.sprintf;
+const confirmations_$ = jQuery;
+const {
+  __,
+  sprintf
+} = mewz.i18n;
 function confirmations_load() {
-  var $tableList = confirmations_$('#the-list');
+  const $tableList = confirmations_$('#the-list');
 
   if ($tableList.length) {
     $tableList.on('click', 'tr.status-publish .action-trash', onTableListClick);
@@ -230,8 +230,8 @@ function confirmations_load() {
 }
 
 function onTableListClick(e) {
-  var title = confirmations_$(this).closest('tr').find('td.column-title .row-title').text();
-  var message = sprintf(__('Are you sure you want to delete %s?'), "\"".concat(title, "\""));
+  const title = confirmations_$(this).closest('tr').find('td.column-title .row-title').text();
+  const message = sprintf(__('Are you sure you want to delete %s?'), `"${title}"`);
 
   if (!confirm(message)) {
     e.preventDefault();
@@ -242,17 +242,19 @@ function onTableListClick(e) {
 
 
 
-jQuery(function () {
+jQuery(() => {
   load();
   filters_load();
   inline_edit_load();
   confirmations_load();
 });
-}();
+})();
+
 // This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
-!function() {
+(() => {
 // extracted by mini-css-extract-plugin
 
-}();
+})();
+
 /******/ })()
 ;

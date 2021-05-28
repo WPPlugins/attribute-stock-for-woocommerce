@@ -60,6 +60,7 @@ return array(
     'Mewz\\WCAS\\Actions\\Front\\CartAdd' => $baseDir . '/src/Actions/Front/CartAdd.php',
     'Mewz\\WCAS\\Actions\\Front\\CartItems' => $baseDir . '/src/Actions/Front/CartItems.php',
     'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => $baseDir . '/src/Actions/Front/ProductLimits.php',
+    'Mewz\\WCAS\\Actions\\Front\\ProductQuery' => $baseDir . '/src/Actions/Front/ProductQuery.php',
     'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => $baseDir . '/src/Actions/Front/VariableLimits.php',
     'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => $baseDir . '/src/Actions/Front/VariableLimitsAjax.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\Facebook' => $baseDir . '/src/Compatibility/Actions/Facebook.php',

@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.6.2
+Stable tag: 1.6.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,12 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.6.3 (2021-05-28) =
+* WooCommerce 5.3 compatibility.
+* Improved compatibility for product queries when hiding out of stock items.
+* Added WooCommerce cart stock message filters.
+* Added Envato Authorize link to plugin links.
 
 = 1.6.2 (2021-04-23) =
 * Fixed new stock items being disabled by default.

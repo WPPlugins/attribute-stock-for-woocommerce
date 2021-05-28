@@ -46,24 +46,28 @@ class Loader extends Plugin\Loader
 		}
 
 		// load frontend actions
-		if (!MEWZ_WCAS_LITE && apply_filters('mewz_wcas_limit_product_stock', $this->context->front || $this->context->cron)) {
-			$this->action(Actions\Front\ProductLimits::class);
+		if (!MEWZ_WCAS_LITE) {
+			if (apply_filters('mewz_wcas_limit_product_stock', $this->context->front || $this->context->cron)) {
+				$this->action(Actions\Front\ProductLimits::class);
 
-			if ($this->context->front) {
-				// load frontend actions
-				add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
-				add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
+				if ($this->context->front) {
+					// load frontend actions
+					add_action('wp_loaded', [$this, 'wp_loaded_front'], 0);
+					add_action('wc_ajax_get_variation', [$this, 'wc_ajax_get_variation'], 0);
 
-				$this->action(Actions\Front\VariableLimits::class);
+					$this->action(Actions\Front\VariableLimits::class);
+				}
 			}
-		}
 
-		if (!MEWZ_WCAS_LITE && !class_exists(Plugin\Updater::class, false)) {
-			$this->plugin->__load_updater();
+			$this->action(Actions\Front\ProductQuery::class);
 
 			if (!class_exists(Plugin\Updater::class, false)) {
-				require_once ABSPATH . '/wp-admin/includes/plugin.php';
-				deactivate_plugins($this->plugin->basename);
+				$this->plugin->__load_updater();
+
+				if (!class_exists(Plugin\Updater::class, false)) {
+					require_once ABSPATH . '/wp-admin/includes/plugin.php';
+					deactivate_plugins($this->plugin->basename);
+				}
 			}
 		}
 	}

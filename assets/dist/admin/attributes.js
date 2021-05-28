@@ -1,10 +1,12 @@
-/******/ (function() { // webpackBootstrap
+/******/ (() => { // webpackBootstrap
 var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
-!function() {
-var $ = jQuery;
-var __ = mewz.i18n.__;
-var $attributesTable, $manageStock, $form; // add stock column to attributes table as early as possible
+(() => {
+const $ = jQuery;
+const {
+  __
+} = mewz.i18n;
+let $attributesTable, $manageStock, $form; // add stock column to attributes table as early as possible
 
 if (window.hasOwnProperty('mewz_wcas_attributes_table_stock')) {
   $attributesTable = $('.attributes-table');
@@ -14,7 +16,7 @@ if (window.hasOwnProperty('mewz_wcas_attributes_table_stock')) {
   }
 }
 
-jQuery(function () {
+jQuery(() => {
   $manageStock = $('#mewz_wcas_manage_stock');
   $form = $manageStock.closest('form');
   $manageStock.on('change', toggleManageStock);
@@ -31,9 +33,9 @@ function toggleManageStock() {
 }
 
 function clearAddFieldValues() {
-  var $fields = $('.mewz-wcas-attribute-fields');
+  const $fields = $('.mewz-wcas-attribute-fields');
   if (!$fields.length) return;
-  setTimeout(function () {
+  setTimeout(() => {
     if ($form.find('.form-invalid').length) {
       return;
     }
@@ -49,22 +51,24 @@ function addAttributesTableStockColumn() {
     return;
   }
 
-  var stocks = window.mewz_wcas_attributes_table_stock;
-  var $headRow = $attributesTable.find('> thead > tr');
-  var $th = $headRow.find('th:first-child').clone().text(__('Stock', 'woocommerce-attribute-stock'));
+  const stocks = window.mewz_wcas_attributes_table_stock;
+  const $headRow = $attributesTable.find('> thead > tr');
+  const $th = $headRow.find('th:first-child').clone().text(__('Stock', 'woocommerce-attribute-stock'));
   $headRow.find('th:nth-child(2)').after($th);
   $attributesTable.find('> tbody > tr').each(function () {
-    var $tr = $(this);
-    var attrId = parseInt($tr.find('.edit a').attr('href').match(/&edit=(\d+)/)[1]);
+    const $tr = $(this);
+    const attrId = parseInt($tr.find('.edit a').attr('href').match(/&edit=(\d+)/)[1]);
     $tr.find('td:nth-child(2)').after($('<td/>').html(stocks[attrId]));
   });
 }
-}();
+})();
+
 // This entry need to be wrapped in an IIFE because it need to be in strict mode.
-!function() {
+(() => {
 "use strict";
 // extracted by mini-css-extract-plugin
 
-}();
+})();
+
 /******/ })()
 ;

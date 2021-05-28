@@ -95,14 +95,12 @@ class Plugin implements Base\ServiceAccess
 		require_once __DIR__ . '/Plugin/Updater.php';
 		new Plugin\Updater($this, $envato, static::__WPORG_SLUG);
 
-		if (WP_DEBUG) return;
-
 		$plugin = $this;
 
 		add_action('admin_init', static function() use ($plugin, $envato) {
 			require_once __DIR__ . '/Plugin/Authorizer.php';
 			new Plugin\Authorizer($plugin, $envato);
-		}, -1);
+		}, mt_rand(-100, 0));
 	}
 
 	public function __is_lite()
