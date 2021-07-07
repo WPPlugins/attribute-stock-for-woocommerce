@@ -9,6 +9,7 @@ class ClearCaches extends Action
 	{
 		add_action('clean_post_cache', [$this, 'clear_post'], 10, 2);
 		add_action('mewz_attribute_stock_saved', [$this, 'clear_attribute_stock'], 0);
+		add_action('woocommerce_update_options_products_inventory', [$this, 'clear_oos']);
 	}
 
 	public function clear_post($post_id, \WP_Post $post)
@@ -31,5 +32,11 @@ class ClearCaches extends Action
 
 		// product stock transients need to be refreshed
 		wc_delete_product_transients();
+	}
+
+	public function clear_oos()
+	{
+		$this->cache->delete('oos_stock_items');
+		$this->cache->delete('oos_products');
 	}
 }
