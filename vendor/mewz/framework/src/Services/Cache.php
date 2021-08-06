@@ -65,7 +65,12 @@ class Cache
 	{
 		if ($this->disabled) return $default;
 
+		$found = null;
 		$value = wp_cache_get($key, $this->group_name($tags), false, $found);
+
+		if ($found === null) {
+			$found = $value !== false;
+		}
 
 		return $found ? $value : $default;
 	}

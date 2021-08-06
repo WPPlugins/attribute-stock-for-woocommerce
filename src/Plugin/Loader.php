@@ -65,7 +65,7 @@ class Loader extends Plugin\Loader
 				$this->plugin->__load_updater();
 
 				if (!class_exists(Plugin\Updater::class, false)) {
-					require_once ABSPATH . '/wp-admin/includes/plugin.php';
+					require_once ABSPATH . 'wp-admin/includes/plugin.php';
 					deactivate_plugins($this->plugin->basename);
 				}
 			}
@@ -139,7 +139,7 @@ class Loader extends Plugin\Loader
 		$this->action(Actions\Admin\Stock\StockExport::class);
 
 		if (!WP_DEBUG && !MEWZ_WCAS_LITE && !class_exists(Plugin\Authorizer::class, false)) {
-			require_once ABSPATH . '/wp-admin/includes/plugin.php';
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			deactivate_plugins($this->plugin->basename);
 		}
 	}

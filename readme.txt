@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.7
+Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.6.5
+Stable tag: 1.6.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,12 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.6.6 (2021-08-06) =
+* WordPress 5.8 compatibility.
+* WooCommerce 5.5 compatibility.
+* Fixed match rules with "Any" attribute term not being included in CSV exports.
+* Added workaround for object cache implementations that don't use the $found indicator variable.
 
 = 1.6.5 (2021-07-07) =
 * WooCommerce 5.4 compatibility.

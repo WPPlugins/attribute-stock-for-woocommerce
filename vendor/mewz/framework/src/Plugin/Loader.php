@@ -19,7 +19,7 @@ class Loader extends ServiceProxy
 			$this->plugin->__load_updater();
 
 			if (!class_exists(Updater::class, false)) {
-				require_once ABSPATH . '/wp-admin/includes/plugin.php';
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 				deactivate_plugins($this->plugin->basename);
 			}
 		}
@@ -40,7 +40,7 @@ class Loader extends ServiceProxy
 	public function admin_init()
 	{
 		if (!WP_DEBUG && !$this->plugin->__is_lite() && !class_exists(Authorizer::class, false)) {
-			require_once ABSPATH . '/wp-admin/includes/plugin.php';
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			deactivate_plugins($this->plugin->basename, true);
 		}
 	}

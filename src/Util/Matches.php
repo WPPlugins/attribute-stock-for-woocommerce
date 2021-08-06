@@ -140,7 +140,7 @@ class Matches
 
 		/**
 		 * IMPORTANT: The results from this filter are cached for performance reasons.
-		 * This means the input ($attribute_data) should always have the same output,
+		 * This means the input ($product, $attributes) should always have the same output,
 		 * or the cache must be invalidated accordingly.
 		 *
 		 * @see Limits::get_stock_limits()

@@ -172,15 +172,21 @@ class Export
 					continue;
 				}
 
-				$term = get_term($row['term']);
+				if ($row['term']) {
+					$term = get_term($row['term']);
 
-				if (!$term || is_wp_error($term)) {
-					continue;
+					if (!$term || is_wp_error($term)) {
+						continue;
+					}
+
+					$term_slug = $term->slug;
+				} else {
+					$term_slug = '';
 				}
 
 				$attribute['attr'][] = [
 					$attribute_list[$row['attribute']]['name'],
-					$term->slug,
+					$term_slug,
 				];
 			}
 
@@ -378,11 +384,16 @@ class Export
 				$attr_id = Attributes::get_attribute_id($row[0]);
 				if (!$attr_id) continue;
 
-				$term = get_term_by('slug', $row[1], 'pa_' . $row[0]);
+				if ($row[1] !== '') {
+					$term = get_term_by('slug', $row[1], 'pa_' . $row[0]);
+					$term_id = $term && !is_wp_error($term) ? $term->term_id : 0;
+				} else {
+					$term_id = 0;
+				}
 
 				$set['rows'][] = [
 					'attribute' => $attr_id,
-					'term' => $term && !is_wp_error($term) ? $term->term_id : 0,
+					'term' => $term_id,
 				];
 			}
 

@@ -78,7 +78,7 @@ class StockNotifications extends Action
 		static $prefix;
 
 		if ($prefix === null) {
-			$prefix = '[' . wp_specialchars_decode(get_option('blogname')) . '] ';
+			$prefix = '[' . wp_specialchars_decode(get_option('blogname'), ENT_QUOTES) . '] ';
 		}
 
 		return $prefix;
