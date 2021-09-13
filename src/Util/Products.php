@@ -38,10 +38,11 @@ class Products
 	}
 
 	/**
-	 * Check if a product is excluded from attribute stock
+	 * Checks if a product or variation has been excluded or ignored from attribute stock.
 	 *
-	 * @param \WC_Product|int $product
-	 * @param \WC_Product|false $parent
+	 * @param \WC_Product|int $product Product object or ID
+	 * @param \WC_Product|false $parent Provide the product's parent object if applicable
+	 *                                  for improved performance, or false to skip checking parent
 	 *
 	 * @return bool
 	 */

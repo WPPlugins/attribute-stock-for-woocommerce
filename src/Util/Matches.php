@@ -107,12 +107,13 @@ class Matches
 	}
 
 	/**
-	 * Finds all valid attribute stock items that match a product.
+	 * Finds all attribute stock items matching a product + attributes. Does not check for
+	 * the "Limit product stock" setting.
 	 *
 	 * @param \WC_Product|int $product The product object or ID
 	 * @param array $attributes Key/value pairs where key is an attribute id/name/taxonomy
 	 *                          and value is a term id/slug or an array of term ids and/or slugs.
-	 *                          Passed directly to {@see Matches::match_stock()}.
+	 *                          Passed directly to {@see Matches::match_raw_stock()}.
 	 *
 	 * @return array
 	 */
@@ -149,7 +150,8 @@ class Matches
 	}
 
 	/**
-	 * Matches a set of attributes/terms to stock items.
+	 * Finds attribute stock items based solely on attributes. Does not check product filters
+	 * or the "Limit product stock" setting.
 	 *
 	 * @param array $attributes Key/value pairs where key is an attribute id/name/taxonomy
 	 *                          and value is a term id/slug or an array of term ids and/or slugs
@@ -929,10 +931,16 @@ class Matches
 	}
 
 	/**
-	 * @param AttributeStock|int $stock
-	 * @param array $exclude
+	 * Retrieves a list of all products (not variations) matching an attribute stock item.
 	 *
-	 * @return array
+	 * Important: This can be a fairly intensive operation, depending on the number of products
+	 * being matched. It should be used sparingly only where necessary, with caching and the
+	 * `$exclude` parameter used appropriately.
+	 *
+	 * @param AttributeStock|int $stock Attribute stock item object or ID
+	 * @param int[] $exclude Product IDs to exclude
+	 *
+	 * @return array List of matching product IDs
 	 */
 	public static function get_matching_products($stock, $exclude = [])
 	{

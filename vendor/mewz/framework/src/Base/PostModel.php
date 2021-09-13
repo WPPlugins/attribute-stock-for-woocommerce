@@ -1045,7 +1045,7 @@ abstract class PostModel extends Model
 	}
 
 	/**
-	 * @param array $args
+	 * @param array $args WP_Query args
 	 * @param string $context 'view' or 'edit'
 	 * @param string $return 'object', 'id' or 'query'
 	 *

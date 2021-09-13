@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.6.6
+Stable tag: 1.6.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,11 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.6.7 (2021-09-13) =
+* WooCommerce 5.6 compatibility.
+* Fixed a PHP error when a cart item's "variations" value is not an array.
+* Added several additional helper functions for developers.
 
 = 1.6.6 (2021-08-06) =
 * WordPress 5.8 compatibility.

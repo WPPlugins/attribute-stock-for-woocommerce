@@ -59,7 +59,7 @@ class Loader extends Plugin\Loader
 				}
 			}
 
-			$this->action(Actions\Front\ProductQuery::class);
+			$this->action(Actions\Front\ProductQueryOOS::class);
 
 			if (!class_exists(Plugin\Updater::class, false)) {
 				$this->plugin->__load_updater();
