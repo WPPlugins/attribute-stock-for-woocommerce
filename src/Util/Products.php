@@ -1,6 +1,8 @@
 <?php
 namespace Mewz\WCAS\Util;
 
+use Mewz\Framework\Compatibility\Multilang;
+
 class Products
 {
 	/** @var bool[] */
@@ -83,7 +85,7 @@ class Products
 	}
 
 	/**
-	 * Get a complete list of product attribute data.
+	 * Gets a complete list of product attribute data.
 	 *
 	 * @param \WC_Product $product
 	 * @param array $variation Variation attribute data to merge
@@ -140,11 +142,14 @@ class Products
 	}
 
 	/**
-	 * @param \WC_Product|int $product
+	 * Gets a complete list of product category IDs (including ancestors).
+	 *
+	 * @param \WC_Product|int $product Checks for product parent only if object passed
+	 * @param bool $bypass_multilang
 	 *
 	 * @return array
 	 */
-	public static function get_all_product_category_ids($product)
+	public static function get_all_product_category_ids($product, $bypass_multilang = true)
 	{
 		if ($product instanceof \WC_Product) {
 			$product_id = $product->get_parent_id() ?: $product->get_id();
@@ -153,16 +158,27 @@ class Products
 		}
 
 		if (!isset(self::$categories[$product_id])) {
-			$categories = wc_get_product_term_ids($product_id, 'product_cat');
-			if (!$categories) return $categories;
-
-			$ancestors = [];
-
-			foreach ($categories as $cat_id) {
-				$ancestors[] = get_ancestors($cat_id, 'product_cat');
+			if ($bypass_multilang) {
+				Multilang::toggle_term_filters(false);
 			}
 
-			self::$categories[$product_id] = array_merge($categories, ...$ancestors);
+			$categories = wc_get_product_term_ids($product_id, 'product_cat');
+
+			if ($categories) {
+				$ancestors = [];
+
+				foreach ($categories as $cat_id) {
+					$ancestors[] = get_ancestors($cat_id, 'product_cat');
+				}
+
+				self::$categories[$product_id] = array_merge($categories, ...$ancestors);
+			} else {
+				self::$categories[$product_id] = [];
+			}
+
+			if ($bypass_multilang) {
+				Multilang::toggle_term_filters(true);
+			}
 		}
 
 		return self::$categories[$product_id];

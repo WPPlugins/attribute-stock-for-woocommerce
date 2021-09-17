@@ -6,6 +6,8 @@ use Mewz\Framework\Compatibility;
 
 class Loader extends ServiceProxy
 {
+	public function register_tables() {}
+
 	public function load()
 	{
 		load_plugin_textdomain('mewz-framework', false, $this->plugin->dirname . '/vendor/mewz/framework/languages');
@@ -57,7 +59,7 @@ class Loader extends ServiceProxy
 		}
 	}
 
-	protected function register_fw_scripts()
+	public function register_fw_scripts()
 	{
 		$dist_url = $this->plugin->base_url . 'vendor/mewz/framework/assets/dist/';
 		$i18n_deps = Compatibility\I18n::native_js_i18n() ? 'wp-i18n' : [];
@@ -65,7 +67,7 @@ class Loader extends ServiceProxy
 		$this->scripts->register_js('mewz-i18n', $dist_url . 'mewz-i18n.min.js', ['deps' => $i18n_deps, 'ver' => $this->plugin->fw_version]);
 	}
 
-	protected function register_scripts() {}
+	public function register_scripts() {}
 
 	/**
 	 * Loads/runs an action controller.

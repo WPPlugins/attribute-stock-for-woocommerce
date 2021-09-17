@@ -8,8 +8,8 @@ use Mewz\WCAS\Models\AttributeStock;
 
 class Matches
 {
-	const SETS_TABLE = 'wc_mewz_wcas_match_sets';
-	const ROWS_TABLE = 'wc_mewz_wcas_match_rows';
+	const SETS_TABLE = 'wcas_match_sets';
+	const ROWS_TABLE = 'wcas_match_rows';
 
 	/**
 	 * @param string $join
@@ -316,7 +316,7 @@ class Matches
 		$excl_cats = $stock->exclude_categories();
 
 		if ($incl_cats || $excl_cats) {
-			$product_cats = Products::get_all_product_category_ids($product);
+			$product_cats = Products::get_all_product_category_ids($parent_id ?: $product_id);
 
 			// if none of the product's categories are descendants of the included categories, fail
 			if ($incl_cats && (!$product_cats || !array_intersect($product_cats, $incl_cats))) {

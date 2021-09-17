@@ -59,9 +59,7 @@ class Multilang
 		if ($sitepress) {
 			static $lang_prop;
 
-			$current_lang = self::get_lang();
-
-			if ($lang === $current_lang) {
+			if ($lang === self::get_lang()) {
 				return false;
 			}
 
@@ -77,9 +75,7 @@ class Multilang
 			$lang_prop->setValue($sitepress, $lang);
 		}
 		elseif (defined('POLYLANG')) {
-			$current_lang = self::get_lang();
-
-			if ($lang === $current_lang) {
+			if ($lang === self::get_lang()) {
 				return false;
 			}
 

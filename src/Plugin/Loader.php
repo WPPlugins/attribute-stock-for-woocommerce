@@ -6,9 +6,22 @@ use Mewz\Framework\Util\PostTypes;
 use Mewz\WCAS\Actions;
 use Mewz\WCAS\Compatibility;
 use Mewz\WCAS\Components;
+use Mewz\WCAS\Util\Matches;
 
 class Loader extends Plugin\Loader
 {
+	public function register_tables()
+	{
+		global $wpdb;
+
+		$tables = [Matches::SETS_TABLE, Matches::ROWS_TABLE];
+
+		foreach ($tables as $table) {
+			$wpdb->$table = $wpdb->prefix . $table;
+			$wpdb->tables[] = $table;
+		}
+	}
+
 	public function load()
 	{
 		parent::load();

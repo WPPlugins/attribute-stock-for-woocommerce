@@ -46,7 +46,7 @@ class Admin
 			$class .= ' is-dismissible';
 		}
 
-		$output = '<div id="message" class="' . $class . '">';
+		$output = '<div class="' . $class . '">';
 		$output .= $html ? $message : '<p>' . esc_html($message) . '</p>';
 		$output .= '</div>';
 

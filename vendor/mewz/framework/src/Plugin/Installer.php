@@ -22,6 +22,9 @@ class Installer
 	{
 		if (!$this->plugin->db_version) {
 			$this->install();
+		} else {
+			// update db schema on re-activation in case tables have been externally removed
+			$this->update_schema();
 		}
 	}
 

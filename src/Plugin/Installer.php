@@ -80,26 +80,60 @@ class Installer extends Plugin\Installer
 
 	public function migrations()
 	{
-		if (version_compare($this->plugin->db_version, '1.6.0', '<')) {
-			$this->migration_skus_to_metadata();
+		$db_version = $this->plugin->db_version;
+
+		if (version_compare($db_version, '1.6.0', '<')) {
+			$this->migrate_skus_to_metadata();
+		}
+
+		if (version_compare($db_version, '1.6.8', '<')) {
+			$this->migrate_db_table_names();
 		}
 	}
 
-	public function migration_skus_to_metadata()
+	public function migrate_skus_to_metadata()
 	{
 		$query = DB::table('posts')->where('post_type', 'mewz_attribute_stock');
 		$skus = $query->pairs('ID', 'post_excerpt');
 
-		if ($skus) {
-			foreach ($skus as $stock_id => $sku) {
-				$sku = trim($sku);
+		if (!$skus) return;
 
-				if ($sku !== '') {
-					update_post_meta($stock_id, '_sku', $sku);
-				}
+		foreach ($skus as $stock_id => $sku) {
+			$sku = trim($sku);
+
+			if ($sku !== '') {
+				update_post_meta($stock_id, '_sku', $sku);
+			}
+		}
+
+		$query->update(['post_excerpt' => '']);
+	}
+
+	public function migrate_db_table_names()
+	{
+		$pfx = DB::$wpdb->prefix;
+		$old_tables = DB::$wpdb->get_col("SHOW TABLES LIKE '{$pfx}wc_mewz_wcas_%'");
+
+		if (!$old_tables) return;
+
+		$names = [
+			$pfx . 'wc_mewz_wcas_match_sets' => $pfx . Matches::SETS_TABLE,
+			$pfx . 'wc_mewz_wcas_match_rows' => $pfx . Matches::ROWS_TABLE,
+		];
+
+		foreach ($old_tables as $old_table) {
+			if (!isset($names[$old_table])) {
+				continue;
 			}
 
-			$query->update(['post_excerpt' => '']);
+			$new_table = $names[$old_table];
+
+			if (DB::table($new_table)->count()) {
+				DB::table($old_table)->drop();
+			} else {
+				DB::table($new_table)->drop();
+				DB::table($old_table)->alter('RENAME TO ' . $new_table);
+			}
 		}
 	}
 }

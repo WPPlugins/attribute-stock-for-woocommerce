@@ -40,6 +40,8 @@ class Plugin implements Base\ServiceAccess
 		register_deactivation_hook($plugin->base_file, [$plugin, '__deactivate']);
 		register_uninstall_hook($plugin->base_file, [static::class, '__uninstall']);
 
+		$plugin->loader->register_tables();
+
 		add_action('plugins_loaded', [$plugin, '__load']);
 
 		if (!static::__LITE) {

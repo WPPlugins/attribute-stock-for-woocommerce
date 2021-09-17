@@ -490,48 +490,32 @@ var sprintf_default = /*#__PURE__*/__webpack_require__.n(sprintf);
  * @param {...*} args Arguments to pass to `console.error`
  */
 
-var logErrorOnce = memize_default()(console.error); // eslint-disable-line no-console
+const logErrorOnce = memize_default()(console.error); // eslint-disable-line no-console
 
 /**
  * Returns a formatted string. If an error occurs in applying the format, the
  * original format string is returned.
  *
- * @param {string}    format The format of the string to generate.
- * @param {...*} args Arguments to apply to the format.
+ * @param {string} format The format of the string to generate.
+ * @param {...*}   args   Arguments to apply to the format.
  *
- * @see http://www.diveintojavascript.com/projects/javascript-sprintf
+ * @see https://www.npmjs.com/package/sprintf-js
  *
  * @return {string} The formatted string.
  */
 
-function sprintf_sprintf(format) {
+function sprintf_sprintf(format, ...args) {
   try {
-    for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-      args[_key - 1] = arguments[_key];
+    return sprintf_default().sprintf(format, ...args);
+  } catch (error) {
+    if (error instanceof Error) {
+      logErrorOnce('sprintf error: \n\n' + error.toString());
     }
 
-    return sprintf_default().sprintf.apply((sprintf_default()), [format].concat(args));
-  } catch (error) {
-    logErrorOnce('sprintf error: \n\n' + error.toString());
     return format;
   }
 }
 //# sourceMappingURL=sprintf.js.map
-;// CONCATENATED MODULE: ../../node_modules/@babel/runtime/helpers/esm/defineProperty.js
-function _defineProperty(obj, key, value) {
-  if (key in obj) {
-    Object.defineProperty(obj, key, {
-      value: value,
-      enumerable: true,
-      configurable: true,
-      writable: true
-    });
-  } else {
-    obj[key] = value;
-  }
-
-  return obj;
-}
 ;// CONCATENATED MODULE: ../../node_modules/@tannin/postfix/index.js
 var PRECEDENCE, OPENERS, TERMINATORS, PATTERN;
 
@@ -1037,12 +1021,6 @@ Tannin.prototype.dcnpgettext = function( domain, context, singular, plural, n ) 
 };
 
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/i18n/build-module/create-i18n.js
-
-
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); if (enumerableOnly) symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; }); keys.push.apply(keys, symbols); } return keys; }
-
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? arguments[i] : {}; if (i % 2) { ownKeys(Object(source), true).forEach(function (key) { _defineProperty(target, key, source[key]); }); } else if (Object.getOwnPropertyDescriptors) { Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)); } else { ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } } return target; }
-
 /**
  * External dependencies
  */
@@ -1058,12 +1036,13 @@ function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { va
  * @type {LocaleData}
  */
 
-var DEFAULT_LOCALE_DATA = {
+const DEFAULT_LOCALE_DATA = {
   '': {
     /** @param {number} n */
-    plural_forms: function plural_forms(n) {
+    plural_forms(n) {
       return n === 1 ? 0 : 1;
     }
+
   }
 };
 /*
@@ -1071,7 +1050,7 @@ var DEFAULT_LOCALE_DATA = {
  * `i18n.gettext_domain` or `i18n.ngettext_with_context` or `i18n.has_translation`.
  */
 
-var I18N_HOOK_REGEXP = /^i18n\.(n?gettext|has_translation)(_|$)/;
+const I18N_HOOK_REGEXP = /^i18n\.(n?gettext|has_translation)(_|$)/;
 /**
  * @typedef {(domain?: string) => LocaleData} GetLocaleData
  *
@@ -1086,6 +1065,15 @@ var I18N_HOOK_REGEXP = /^i18n\.(n?gettext|has_translation)(_|$)/;
  *
  * Merges locale data into the Tannin instance by domain. Accepts data in a
  * Jed-formatted JSON object shape.
+ *
+ * @see http://messageformat.github.io/Jed/
+ */
+
+/**
+ * @typedef {(data?: LocaleData, domain?: string) => void} ResetLocaleData
+ *
+ * Resets all current Tannin instance locale data and sets the specified
+ * locale data for the domain. Accepts data in a Jed-formatted JSON object shape.
  *
  * @see http://messageformat.github.io/Jed/
  */
@@ -1162,42 +1150,43 @@ var I18N_HOOK_REGEXP = /^i18n\.(n?gettext|has_translation)(_|$)/;
  * An i18n instance
  *
  * @typedef I18n
- * @property {GetLocaleData} getLocaleData Returns locale data by domain in a Jed-formatted JSON object shape.
- * @property {SetLocaleData} setLocaleData Merges locale data into the Tannin instance by domain. Accepts data in a
- *                                         Jed-formatted JSON object shape.
- * @property {Subscribe} subscribe         Subscribes to changes of Tannin locale data.
- * @property {__} __                       Retrieve the translation of text.
- * @property {_x} _x                       Retrieve translated string with gettext context.
- * @property {_n} _n                       Translates and retrieves the singular or plural form based on the supplied
- *                                         number.
- * @property {_nx} _nx                     Translates and retrieves the singular or plural form based on the supplied
- *                                         number, with gettext context.
- * @property {IsRtl} isRTL                 Check if current locale is RTL.
- * @property {HasTranslation} hasTranslation Check if there is a translation for a given string.
+ * @property {GetLocaleData}   getLocaleData   Returns locale data by domain in a Jed-formatted JSON object shape.
+ * @property {SetLocaleData}   setLocaleData   Merges locale data into the Tannin instance by domain. Accepts data in a
+ *                                             Jed-formatted JSON object shape.
+ * @property {ResetLocaleData} resetLocaleData Resets all current Tannin instance locale data and sets the specified
+ *                                             locale data for the domain. Accepts data in a Jed-formatted JSON object shape.
+ * @property {Subscribe}       subscribe       Subscribes to changes of Tannin locale data.
+ * @property {__}              __              Retrieve the translation of text.
+ * @property {_x}              _x              Retrieve translated string with gettext context.
+ * @property {_n}              _n              Translates and retrieves the singular or plural form based on the supplied
+ *                                             number.
+ * @property {_nx}             _nx             Translates and retrieves the singular or plural form based on the supplied
+ *                                             number, with gettext context.
+ * @property {IsRtl}           isRTL           Check if current locale is RTL.
+ * @property {HasTranslation}  hasTranslation  Check if there is a translation for a given string.
  */
 
 /**
  * Create an i18n instance
  *
- * @param {LocaleData} [initialData]    Locale data configuration.
- * @param {string}     [initialDomain]  Domain for which configuration applies.
- * @param {Hooks} [hooks]     Hooks implementation.
- * @return {I18n}                       I18n instance
+ * @param {LocaleData} [initialData]   Locale data configuration.
+ * @param {string}     [initialDomain] Domain for which configuration applies.
+ * @param {Hooks}      [hooks]         Hooks implementation.
+ *
+ * @return {I18n} I18n instance.
  */
 
-var createI18n = function createI18n(initialData, initialDomain, hooks) {
+const createI18n = (initialData, initialDomain, hooks) => {
   /**
    * The underlying instance of Tannin to which exported functions interface.
    *
    * @type {Tannin}
    */
-  var tannin = new Tannin({});
-  var listeners = new Set();
+  const tannin = new Tannin({});
+  const listeners = new Set();
 
-  var notifyListeners = function notifyListeners() {
-    listeners.forEach(function (listener) {
-      return listener();
-    });
+  const notifyListeners = () => {
+    listeners.forEach(listener => listener());
   };
   /**
    * Subscribe to changes of locale data.
@@ -1207,38 +1196,47 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
    */
 
 
-  var subscribe = function subscribe(callback) {
+  const subscribe = callback => {
     listeners.add(callback);
-    return function () {
-      return listeners.delete(callback);
-    };
+    return () => listeners.delete(callback);
   };
   /** @type {GetLocaleData} */
 
 
-  var getLocaleData = function getLocaleData() {
-    var domain = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'default';
-    return tannin.data[domain];
-  };
+  const getLocaleData = (domain = 'default') => tannin.data[domain];
   /**
    * @param {LocaleData} [data]
-   * @param {string} [domain]
+   * @param {string}     [domain]
    */
 
 
-  var doSetLocaleData = function doSetLocaleData(data) {
-    var domain = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 'default';
-    tannin.data[domain] = _objectSpread(_objectSpread(_objectSpread({}, DEFAULT_LOCALE_DATA), tannin.data[domain]), data); // Populate default domain configuration (supported locale date which omits
+  const doSetLocaleData = (data, domain = 'default') => {
+    tannin.data[domain] = { ...DEFAULT_LOCALE_DATA,
+      ...tannin.data[domain],
+      ...data
+    }; // Populate default domain configuration (supported locale date which omits
     // a plural forms expression).
 
-    tannin.data[domain][''] = _objectSpread(_objectSpread({}, DEFAULT_LOCALE_DATA['']), tannin.data[domain]['']);
+    tannin.data[domain][''] = { ...DEFAULT_LOCALE_DATA[''],
+      ...tannin.data[domain]['']
+    };
   };
   /** @type {SetLocaleData} */
 
 
-  var setLocaleData = function setLocaleData(data, domain) {
+  const setLocaleData = (data, domain) => {
     doSetLocaleData(data, domain);
     notifyListeners();
+  };
+  /** @type {ResetLocaleData} */
+
+
+  const resetLocaleData = (data, domain) => {
+    // Reset all current Tannin locale data.
+    tannin.data = {}; // Reset cached plural forms functions cache.
+
+    tannin.pluralForms = {};
+    setLocaleData(data, domain);
   };
   /**
    * Wrapper for Tannin's `dcnpgettext`. Populates default locale data if not
@@ -1257,13 +1255,7 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
    */
 
 
-  var dcnpgettext = function dcnpgettext() {
-    var domain = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'default';
-    var context = arguments.length > 1 ? arguments[1] : undefined;
-    var single = arguments.length > 2 ? arguments[2] : undefined;
-    var plural = arguments.length > 3 ? arguments[3] : undefined;
-    var number = arguments.length > 4 ? arguments[4] : undefined;
-
+  const dcnpgettext = (domain = 'default', context, single, plural, number) => {
     if (!tannin.data[domain]) {
       // use `doSetLocaleData` to set silently, without notifying listeners
       doSetLocaleData(undefined, domain);
@@ -1274,15 +1266,12 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   /** @type {GetFilterDomain} */
 
 
-  var getFilterDomain = function getFilterDomain() {
-    var domain = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'default';
-    return domain;
-  };
+  const getFilterDomain = (domain = 'default') => domain;
   /** @type {__} */
 
 
-  var __ = function __(text, domain) {
-    var translation = dcnpgettext(domain, undefined, text);
+  const __ = (text, domain) => {
+    let translation = dcnpgettext(domain, undefined, text);
 
     if (!hooks) {
       return translation;
@@ -1311,8 +1300,8 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   /** @type {_x} */
 
 
-  var _x = function _x(text, context, domain) {
-    var translation = dcnpgettext(domain, context, text);
+  const _x = (text, context, domain) => {
+    let translation = dcnpgettext(domain, context, text);
 
     if (!hooks) {
       return translation;
@@ -1342,8 +1331,8 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   /** @type {_n} */
 
 
-  var _n = function _n(single, plural, number, domain) {
-    var translation = dcnpgettext(domain, undefined, single, plural, number);
+  const _n = (single, plural, number, domain) => {
+    let translation = dcnpgettext(domain, undefined, single, plural, number);
 
     if (!hooks) {
       return translation;
@@ -1374,8 +1363,8 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   /** @type {_nx} */
 
 
-  var _nx = function _nx(single, plural, number, context, domain) {
-    var translation = dcnpgettext(domain, context, single, plural, number);
+  const _nx = (single, plural, number, context, domain) => {
+    let translation = dcnpgettext(domain, context, single, plural, number);
 
     if (!hooks) {
       return translation;
@@ -1407,26 +1396,26 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   /** @type {IsRtl} */
 
 
-  var isRTL = function isRTL() {
+  const isRTL = () => {
     return 'rtl' === _x('ltr', 'text direction');
   };
   /** @type {HasTranslation} */
 
 
-  var hasTranslation = function hasTranslation(single, context, domain) {
+  const hasTranslation = (single, context, domain) => {
     var _tannin$data, _tannin$data2;
 
-    var key = context ? context + "\x04" + single : single;
-    var result = !!((_tannin$data = tannin.data) !== null && _tannin$data !== void 0 && (_tannin$data2 = _tannin$data[domain !== null && domain !== void 0 ? domain : 'default']) !== null && _tannin$data2 !== void 0 && _tannin$data2[key]);
+    const key = context ? context + '\u0004' + single : single;
+    let result = !!((_tannin$data = tannin.data) !== null && _tannin$data !== void 0 && (_tannin$data2 = _tannin$data[domain !== null && domain !== void 0 ? domain : 'default']) !== null && _tannin$data2 !== void 0 && _tannin$data2[key]);
 
     if (hooks) {
       /**
        * Filters the presence of a translation in the locale data.
        *
        * @param {boolean} hasTranslation Whether the translation is present or not..
-       * @param {string} single The singular form of the translated text (used as key in locale data)
-       * @param {string} context Context information for the translators.
-       * @param {string} domain Text domain. Unique identifier for retrieving translated strings.
+       * @param {string}  single         The singular form of the translated text (used as key in locale data)
+       * @param {string}  context        Context information for the translators.
+       * @param {string}  domain         Text domain. Unique identifier for retrieving translated strings.
        */
       result =
       /** @type { boolean } */
@@ -1451,7 +1440,7 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
     /**
      * @param {string} hookName
      */
-    var onHookAddedOrRemoved = function onHookAddedOrRemoved(hookName) {
+    const onHookAddedOrRemoved = hookName => {
       if (I18N_HOOK_REGEXP.test(hookName)) {
         notifyListeners();
       }
@@ -1462,32 +1451,27 @@ var createI18n = function createI18n(initialData, initialDomain, hooks) {
   }
 
   return {
-    getLocaleData: getLocaleData,
-    setLocaleData: setLocaleData,
-    subscribe: subscribe,
-    __: __,
-    _x: _x,
-    _n: _n,
-    _nx: _nx,
-    isRTL: isRTL,
-    hasTranslation: hasTranslation
+    getLocaleData,
+    setLocaleData,
+    resetLocaleData,
+    subscribe,
+    __,
+    _x,
+    _n,
+    _nx,
+    isRTL,
+    hasTranslation
   };
 };
 //# sourceMappingURL=create-i18n.js.map
-;// CONCATENATED MODULE: ../../node_modules/@babel/runtime/helpers/esm/classCallCheck.js
-function _classCallCheck(instance, Constructor) {
-  if (!(instance instanceof Constructor)) {
-    throw new TypeError("Cannot call a class as a function");
-  }
-}
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/hooks/build-module/validateNamespace.js
 /**
  * Validate a namespace string.
  *
- * @param  {string} namespace The namespace to validate - should take the form
- *                            `vendor/plugin/function`.
+ * @param {string} namespace The namespace to validate - should take the form
+ *                           `vendor/plugin/function`.
  *
- * @return {boolean}             Whether the namespace is valid.
+ * @return {boolean} Whether the namespace is valid.
  */
 function validateNamespace(namespace) {
   if ('string' !== typeof namespace || '' === namespace) {
@@ -1511,11 +1495,11 @@ function validateNamespace(namespace) {
 /**
  * Validate a hookName string.
  *
- * @param  {string} hookName The hook name to validate. Should be a non empty string containing
- *                           only numbers, letters, dashes, periods and underscores. Also,
- *                           the hook name cannot begin with `__`.
+ * @param {string} hookName The hook name to validate. Should be a non empty string containing
+ *                          only numbers, letters, dashes, periods and underscores. Also,
+ *                          the hook name cannot begin with `__`.
  *
- * @return {boolean}            Whether the hook name is valid.
+ * @return {boolean} Whether the hook name is valid.
  */
 function validateHookName(hookName) {
   if ('string' !== typeof hookName || '' === hookName) {
@@ -1552,25 +1536,24 @@ function validateHookName(hookName) {
  *
  * Adds the hook to the appropriate hooks container.
  *
- * @param {string}               hookName  Name of hook to add
- * @param {string}               namespace The unique namespace identifying the callback in the form `vendor/plugin/function`.
- * @param {import('.').Callback} callback  Function to call when the hook is run
- * @param {number}               [priority=10]  Priority of this hook
+ * @param {string}               hookName      Name of hook to add
+ * @param {string}               namespace     The unique namespace identifying the callback in the form `vendor/plugin/function`.
+ * @param {import('.').Callback} callback      Function to call when the hook is run
+ * @param {number}               [priority=10] Priority of this hook
  */
 
 /**
  * Returns a function which, when invoked, will add a hook.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
+ * @param {import('.').Hooks}    hooks    Hooks instance.
+ * @param {import('.').StoreKey} storeKey
  *
  * @return {AddHook} Function that adds a new hook.
  */
 
 function createAddHook(hooks, storeKey) {
-  return function addHook(hookName, namespace, callback) {
-    var priority = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : 10;
-    var hooksStore = hooks[storeKey];
+  return function addHook(hookName, namespace, callback, priority = 10) {
+    const hooksStore = hooks[storeKey];
 
     if (!build_module_validateHookName(hookName)) {
       return;
@@ -1593,18 +1576,18 @@ function createAddHook(hooks, storeKey) {
       return;
     }
 
-    var handler = {
-      callback: callback,
-      priority: priority,
-      namespace: namespace
+    const handler = {
+      callback,
+      priority,
+      namespace
     };
 
     if (hooksStore[hookName]) {
       // Find the correct insert index of the new hook.
-      var handlers = hooksStore[hookName].handlers;
+      const handlers = hooksStore[hookName].handlers;
       /** @type {number} */
 
-      var i;
+      let i;
 
       for (i = handlers.length; i > 0; i--) {
         if (priority >= handlers[i - 1].priority) {
@@ -1624,7 +1607,7 @@ function createAddHook(hooks, storeKey) {
       // any other runs by 1 to account for the added element.
 
 
-      hooksStore.__current.forEach(function (hookInfo) {
+      hooksStore.__current.forEach(hookInfo => {
         if (hookInfo.name === hookName && hookInfo.currentIndex >= i) {
           hookInfo.currentIndex++;
         }
@@ -1667,19 +1650,18 @@ function createAddHook(hooks, storeKey) {
  * Returns a function which, when invoked, will remove a specified hook or all
  * hooks by the given name.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
- * @param  {boolean}              [removeAll=false] Whether to remove all callbacks for a hookName,
- *                                                  without regard to namespace. Used to create
- *                                                  `removeAll*` functions.
+ * @param {import('.').Hooks}    hooks             Hooks instance.
+ * @param {import('.').StoreKey} storeKey
+ * @param {boolean}              [removeAll=false] Whether to remove all callbacks for a hookName,
+ *                                                 without regard to namespace. Used to create
+ *                                                 `removeAll*` functions.
  *
  * @return {RemoveHook} Function that removes hooks.
  */
 
-function createRemoveHook(hooks, storeKey) {
-  var removeAll = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+function createRemoveHook(hooks, storeKey, removeAll = false) {
   return function removeHook(hookName, namespace) {
-    var hooksStore = hooks[storeKey];
+    const hooksStore = hooks[storeKey];
 
     if (!build_module_validateHookName(hookName)) {
       return;
@@ -1694,7 +1676,7 @@ function createRemoveHook(hooks, storeKey) {
       return 0;
     }
 
-    var handlersRemoved = 0;
+    let handlersRemoved = 0;
 
     if (removeAll) {
       handlersRemoved = hooksStore[hookName].handlers.length;
@@ -1704,9 +1686,9 @@ function createRemoveHook(hooks, storeKey) {
       };
     } else {
       // Try to find the specified callback to remove.
-      var handlers = hooksStore[hookName].handlers;
+      const handlers = hooksStore[hookName].handlers;
 
-      var _loop = function _loop(i) {
+      for (let i = handlers.length - 1; i >= 0; i--) {
         if (handlers[i].namespace === namespace) {
           handlers.splice(i, 1);
           handlersRemoved++; // This callback may also be part of a hook that is
@@ -1715,16 +1697,12 @@ function createRemoveHook(hooks, storeKey) {
           // otherwise we need to decrease the execution index of any
           // other runs by 1 to account for the removed element.
 
-          hooksStore.__current.forEach(function (hookInfo) {
+          hooksStore.__current.forEach(hookInfo => {
             if (hookInfo.name === hookName && hookInfo.currentIndex >= i) {
               hookInfo.currentIndex--;
             }
           });
         }
-      };
-
-      for (var i = handlers.length - 1; i >= 0; i--) {
-        _loop(i);
       }
     }
 
@@ -1755,20 +1733,18 @@ function createRemoveHook(hooks, storeKey) {
  * Returns a function which, when invoked, will return whether any handlers are
  * attached to a particular hook.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
+ * @param {import('.').Hooks}    hooks    Hooks instance.
+ * @param {import('.').StoreKey} storeKey
  *
  * @return {HasHook} Function that returns whether any handlers are
  *                   attached to a particular hook and optional namespace.
  */
 function createHasHook(hooks, storeKey) {
   return function hasHook(hookName, namespace) {
-    var hooksStore = hooks[storeKey]; // Use the namespace if provided.
+    const hooksStore = hooks[storeKey]; // Use the namespace if provided.
 
     if ('undefined' !== typeof namespace) {
-      return hookName in hooksStore && hooksStore[hookName].handlers.some(function (hook) {
-        return hook.namespace === namespace;
-      });
+      return hookName in hooksStore && hooksStore[hookName].handlers.some(hook => hook.namespace === namespace);
     }
 
     return hookName in hooksStore;
@@ -1778,24 +1754,21 @@ function createHasHook(hooks, storeKey) {
 /* harmony default export */ var build_module_createHasHook = (createHasHook);
 //# sourceMappingURL=createHasHook.js.map
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/hooks/build-module/createRunHook.js
-
-
 /**
  * Returns a function which, when invoked, will execute all callbacks
  * registered to a hook of the specified type, optionally returning the final
  * value of the call chain.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
- * @param  {boolean}              [returnFirstArg=false] Whether each hook callback is expected to
- *                                                       return its first argument.
+ * @param {import('.').Hooks}    hooks                  Hooks instance.
+ * @param {import('.').StoreKey} storeKey
+ * @param {boolean}              [returnFirstArg=false] Whether each hook callback is expected to
+ *                                                      return its first argument.
  *
  * @return {(hookName:string, ...args: unknown[]) => unknown} Function that runs hook callbacks.
  */
-function createRunHook(hooks, storeKey) {
-  var returnFirstArg = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
-  return function runHooks(hookName) {
-    var hooksStore = hooks[storeKey];
+function createRunHook(hooks, storeKey, returnFirstArg = false) {
+  return function runHooks(hookName, ...args) {
+    const hooksStore = hooks[storeKey];
 
     if (!hooksStore[hookName]) {
       hooksStore[hookName] = {
@@ -1805,19 +1778,15 @@ function createRunHook(hooks, storeKey) {
     }
 
     hooksStore[hookName].runs++;
-    var handlers = hooksStore[hookName].handlers; // The following code is stripped from production builds.
+    const handlers = hooksStore[hookName].handlers; // The following code is stripped from production builds.
 
     if (false) {}
-
-    for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
-      args[_key - 1] = arguments[_key];
-    }
 
     if (!handlers || !handlers.length) {
       return returnFirstArg ? args[0] : undefined;
     }
 
-    var hookInfo = {
+    const hookInfo = {
       name: hookName,
       currentIndex: 0
     };
@@ -1825,8 +1794,8 @@ function createRunHook(hooks, storeKey) {
     hooksStore.__current.push(hookInfo);
 
     while (hookInfo.currentIndex < handlers.length) {
-      var handler = handlers[hookInfo.currentIndex];
-      var result = handler.callback.apply(null, args);
+      const handler = handlers[hookInfo.currentIndex];
+      const result = handler.callback.apply(null, args);
 
       if (returnFirstArg) {
         args[0] = result;
@@ -1851,8 +1820,8 @@ function createRunHook(hooks, storeKey) {
  * currently running hook, or `null` if no hook of the given type is currently
  * running.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
+ * @param {import('.').Hooks}    hooks    Hooks instance.
+ * @param {import('.').StoreKey} storeKey
  *
  * @return {() => string | null} Function that returns the current hook name or null.
  */
@@ -1860,7 +1829,7 @@ function createCurrentHook(hooks, storeKey) {
   return function currentHook() {
     var _hooksStore$__current, _hooksStore$__current2;
 
-    var hooksStore = hooks[storeKey];
+    const hooksStore = hooks[storeKey];
     return (_hooksStore$__current = (_hooksStore$__current2 = hooksStore.__current[hooksStore.__current.length - 1]) === null || _hooksStore$__current2 === void 0 ? void 0 : _hooksStore$__current2.name) !== null && _hooksStore$__current !== void 0 ? _hooksStore$__current : null;
   };
 }
@@ -1872,8 +1841,8 @@ function createCurrentHook(hooks, storeKey) {
  * @callback DoingHook
  * Returns whether a hook is currently being executed.
  *
- * @param  {string} [hookName] The name of the hook to check for.  If
- *                             omitted, will check for any hook being executed.
+ * @param {string} [hookName] The name of the hook to check for.  If
+ *                            omitted, will check for any hook being executed.
  *
  * @return {boolean} Whether the hook is being executed.
  */
@@ -1882,15 +1851,15 @@ function createCurrentHook(hooks, storeKey) {
  * Returns a function which, when invoked, will return whether a hook is
  * currently being executed.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
+ * @param {import('.').Hooks}    hooks    Hooks instance.
+ * @param {import('.').StoreKey} storeKey
  *
  * @return {DoingHook} Function that returns whether a hook is currently
  *                     being executed.
  */
 function createDoingHook(hooks, storeKey) {
   return function doingHook(hookName) {
-    var hooksStore = hooks[storeKey]; // If the hookName was not passed, check for any current hook.
+    const hooksStore = hooks[storeKey]; // If the hookName was not passed, check for any current hook.
 
     if ('undefined' === typeof hookName) {
       return 'undefined' !== typeof hooksStore.__current[0];
@@ -1913,7 +1882,7 @@ function createDoingHook(hooks, storeKey) {
  *
  * Returns the number of times an action has been fired.
  *
- * @param  {string} hookName The hook name to check.
+ * @param {string} hookName The hook name to check.
  *
  * @return {number | undefined} The number of times the hook has run.
  */
@@ -1922,15 +1891,15 @@ function createDoingHook(hooks, storeKey) {
  * Returns a function which, when invoked, will return the number of times a
  * hook has been called.
  *
- * @param  {import('.').Hooks}    hooks Hooks instance.
- * @param  {import('.').StoreKey} storeKey
+ * @param {import('.').Hooks}    hooks    Hooks instance.
+ * @param {import('.').StoreKey} storeKey
  *
  * @return {DidHook} Function that returns a hook's call count.
  */
 
 function createDidHook(hooks, storeKey) {
   return function didHook(hookName) {
-    var hooksStore = hooks[storeKey];
+    const hooksStore = hooks[storeKey];
 
     if (!build_module_validateHookName(hookName)) {
       return;
@@ -1943,8 +1912,6 @@ function createDidHook(hooks, storeKey) {
 /* harmony default export */ var build_module_createDidHook = (createDidHook);
 //# sourceMappingURL=createDidHook.js.map
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/hooks/build-module/createHooks.js
-
-
 /**
  * Internal dependencies
  */
@@ -1963,33 +1930,34 @@ function createDidHook(hooks, storeKey) {
  * @private
  */
 
-var _Hooks = function _Hooks() {
-  _classCallCheck(this, _Hooks);
+class _Hooks {
+  constructor() {
+    /** @type {import('.').Store} actions */
+    this.actions = Object.create(null);
+    this.actions.__current = [];
+    /** @type {import('.').Store} filters */
 
-  /** @type {import('.').Store} actions */
-  this.actions = Object.create(null);
-  this.actions.__current = [];
-  /** @type {import('.').Store} filters */
+    this.filters = Object.create(null);
+    this.filters.__current = [];
+    this.addAction = build_module_createAddHook(this, 'actions');
+    this.addFilter = build_module_createAddHook(this, 'filters');
+    this.removeAction = build_module_createRemoveHook(this, 'actions');
+    this.removeFilter = build_module_createRemoveHook(this, 'filters');
+    this.hasAction = build_module_createHasHook(this, 'actions');
+    this.hasFilter = build_module_createHasHook(this, 'filters');
+    this.removeAllActions = build_module_createRemoveHook(this, 'actions', true);
+    this.removeAllFilters = build_module_createRemoveHook(this, 'filters', true);
+    this.doAction = build_module_createRunHook(this, 'actions');
+    this.applyFilters = build_module_createRunHook(this, 'filters', true);
+    this.currentAction = build_module_createCurrentHook(this, 'actions');
+    this.currentFilter = build_module_createCurrentHook(this, 'filters');
+    this.doingAction = build_module_createDoingHook(this, 'actions');
+    this.doingFilter = build_module_createDoingHook(this, 'filters');
+    this.didAction = build_module_createDidHook(this, 'actions');
+    this.didFilter = build_module_createDidHook(this, 'filters');
+  }
 
-  this.filters = Object.create(null);
-  this.filters.__current = [];
-  this.addAction = build_module_createAddHook(this, 'actions');
-  this.addFilter = build_module_createAddHook(this, 'filters');
-  this.removeAction = build_module_createRemoveHook(this, 'actions');
-  this.removeFilter = build_module_createRemoveHook(this, 'filters');
-  this.hasAction = build_module_createHasHook(this, 'actions');
-  this.hasFilter = build_module_createHasHook(this, 'filters');
-  this.removeAllActions = build_module_createRemoveHook(this, 'actions', true);
-  this.removeAllFilters = build_module_createRemoveHook(this, 'filters', true);
-  this.doAction = build_module_createRunHook(this, 'actions');
-  this.applyFilters = build_module_createRunHook(this, 'filters', true);
-  this.currentAction = build_module_createCurrentHook(this, 'actions');
-  this.currentFilter = build_module_createCurrentHook(this, 'filters');
-  this.doingAction = build_module_createDoingHook(this, 'actions');
-  this.doingFilter = build_module_createDoingHook(this, 'filters');
-  this.didAction = build_module_createDidHook(this, 'actions');
-  this.didFilter = build_module_createDidHook(this, 'filters');
-};
+}
 /** @typedef {_Hooks} Hooks */
 
 /**
@@ -2042,25 +2010,27 @@ function createHooks() {
  * @typedef {import('./createHooks').Hooks} Hooks
  */
 
-var defaultHooks = build_module_createHooks();
-var addAction = defaultHooks.addAction,
-    addFilter = defaultHooks.addFilter,
-    removeAction = defaultHooks.removeAction,
-    removeFilter = defaultHooks.removeFilter,
-    hasAction = defaultHooks.hasAction,
-    hasFilter = defaultHooks.hasFilter,
-    removeAllActions = defaultHooks.removeAllActions,
-    removeAllFilters = defaultHooks.removeAllFilters,
-    doAction = defaultHooks.doAction,
-    applyFilters = defaultHooks.applyFilters,
-    currentAction = defaultHooks.currentAction,
-    currentFilter = defaultHooks.currentFilter,
-    doingAction = defaultHooks.doingAction,
-    doingFilter = defaultHooks.doingFilter,
-    didAction = defaultHooks.didAction,
-    didFilter = defaultHooks.didFilter,
-    actions = defaultHooks.actions,
-    filters = defaultHooks.filters;
+const defaultHooks = build_module_createHooks();
+const {
+  addAction,
+  addFilter,
+  removeAction,
+  removeFilter,
+  hasAction,
+  hasFilter,
+  removeAllActions,
+  removeAllFilters,
+  doAction,
+  applyFilters,
+  currentAction,
+  currentFilter,
+  doingAction,
+  doingFilter,
+  didAction,
+  didFilter,
+  actions,
+  filters
+} = defaultHooks;
 
 //# sourceMappingURL=index.js.map
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/i18n/build-module/default-i18n.js
@@ -2073,7 +2043,7 @@ var addAction = defaultHooks.addAction,
  */
 
 
-var i18n = createI18n(undefined, undefined, defaultHooks);
+const i18n = createI18n(undefined, undefined, defaultHooks);
 /**
  * Default, singleton instance of `I18n`.
  */
@@ -2099,7 +2069,7 @@ var i18n = createI18n(undefined, undefined, defaultHooks);
  * @return {LocaleData} Locale data.
  */
 
-var getLocaleData = i18n.getLocaleData.bind(i18n);
+const getLocaleData = i18n.getLocaleData.bind(i18n);
 /**
  * Merges locale data into the Tannin instance by domain. Accepts data in a
  * Jed-formatted JSON object shape.
@@ -2110,7 +2080,18 @@ var getLocaleData = i18n.getLocaleData.bind(i18n);
  * @param {string}     [domain] Domain for which configuration applies.
  */
 
-var setLocaleData = i18n.setLocaleData.bind(i18n);
+const setLocaleData = i18n.setLocaleData.bind(i18n);
+/**
+ * Resets all current Tannin instance locale data and sets the specified
+ * locale data for the domain. Accepts data in a Jed-formatted JSON object shape.
+ *
+ * @see http://messageformat.github.io/Jed/
+ *
+ * @param {LocaleData} [data]   Locale data configuration.
+ * @param {string}     [domain] Domain for which configuration applies.
+ */
+
+const resetLocaleData = i18n.resetLocaleData.bind(i18n);
 /**
  * Subscribes to changes of locale data
  *
@@ -2118,7 +2099,7 @@ var setLocaleData = i18n.setLocaleData.bind(i18n);
  * @return {UnsubscribeCallback} Unsubscribe callback
  */
 
-var subscribe = i18n.subscribe.bind(i18n);
+const subscribe = i18n.subscribe.bind(i18n);
 /**
  * Retrieve the translation of text.
  *
@@ -2130,7 +2111,7 @@ var subscribe = i18n.subscribe.bind(i18n);
  * @return {string} Translated text.
  */
 
-var __ = i18n.__.bind(i18n);
+const __ = i18n.__.bind(i18n);
 /**
  * Retrieve translated string with gettext context.
  *
@@ -2143,7 +2124,7 @@ var __ = i18n.__.bind(i18n);
  * @return {string} Translated context string without pipe.
  */
 
-var _x = i18n._x.bind(i18n);
+const _x = i18n._x.bind(i18n);
 /**
  * Translates and retrieves the singular or plural form based on the supplied
  * number.
@@ -2159,7 +2140,7 @@ var _x = i18n._x.bind(i18n);
  * @return {string} The translated singular or plural form.
  */
 
-var _n = i18n._n.bind(i18n);
+const _n = i18n._n.bind(i18n);
 /**
  * Translates and retrieves the singular or plural form based on the supplied
  * number, with gettext context.
@@ -2176,7 +2157,7 @@ var _n = i18n._n.bind(i18n);
  * @return {string} The translated singular or plural form.
  */
 
-var _nx = i18n._nx.bind(i18n);
+const _nx = i18n._nx.bind(i18n);
 /**
  * Check if current locale is RTL.
  *
@@ -2188,17 +2169,17 @@ var _nx = i18n._nx.bind(i18n);
  * @return {boolean} Whether locale is RTL.
  */
 
-var isRTL = i18n.isRTL.bind(i18n);
+const isRTL = i18n.isRTL.bind(i18n);
 /**
  * Check if there is a translation for a given string (in singular form).
  *
- * @param {string} single Singular form of the string to look up.
+ * @param {string} single    Singular form of the string to look up.
  * @param {string} [context] Context information for the translators.
- * @param {string} [domain] Domain to retrieve the translated text.
+ * @param {string} [domain]  Domain to retrieve the translated text.
  * @return {boolean} Whether the translation exists or not.
  */
 
-var hasTranslation = i18n.hasTranslation.bind(i18n);
+const hasTranslation = i18n.hasTranslation.bind(i18n);
 //# sourceMappingURL=default-i18n.js.map
 ;// CONCATENATED MODULE: ../../node_modules/@wordpress/i18n/build-module/index.js
 
@@ -2233,7 +2214,7 @@ if (window.wp && window.wp.i18n) {
 
 
 window.mewz.loadTranslations = function (domain, translations) {
-  var localeData = translations ? translations.locale_data[domain] || translations.locale_data.messages : {
+  const localeData = translations ? translations.locale_data[domain] || translations.locale_data.messages : {
     "": {}
   };
   localeData[""].domain = domain;

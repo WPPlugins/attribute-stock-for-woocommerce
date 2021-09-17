@@ -9,6 +9,10 @@ class WooCommerce extends Action
 {
 	public function __hooks()
 	{
+		// product search multilang compatibility
+		add_action('wp_ajax_woocommerce_json_search_products', [$this, 'ajax_before_json_search_products'], 0);
+		add_action('wp_ajax_woocommerce_json_search_products_and_variations', [$this, 'ajax_before_json_search_products'], 0);
+
 		// fix product search field variation formatting (see https://github.com/woocommerce/woocommerce/issues/27154)
 		add_filter('woocommerce_json_search_found_products', [$this, 'json_search_found_products'], 5);
 
@@ -16,36 +20,22 @@ class WooCommerce extends Action
 		add_filter('mewz_wcas_limit_product_stock', [$this, 'limit_product_stock'], 99999);
 	}
 
+	public function ajax_before_json_search_products()
+	{
+		if (Multilang::active() && $this->check_referrer()) {
+			Multilang::set_lang(Multilang::get_lang('default'));
+		}
+	}
+
 	public function json_search_found_products($results)
 	{
-		// make sure we only modify the results for our own edit pages
-		$referer = wp_get_raw_referer();
-
-		if (
-			$referer
-			&& strpos($referer, '/post.php') !== false
-			&& preg_match('/[?&]post=(\d+)/', $referer, $matches)
-			&& !empty($matches[1])
-			&& get_post_type((int)$matches[1]) === 'mewz_attribute_stock'
-		) {
-			if (Multilang::active()) {
-				Multilang::set_lang(Multilang::get_lang('default'));
-				add_filter('woocommerce_json_search_found_products', [$this, 'reset_language'], 50);
-			}
-
+		if ($this->check_referrer()) {
 			foreach ($results as $product_id => &$label) {
 				$label = Products::get_formatted_product_name(wc_get_product($product_id));
 			}
 		}
 
 		return $results;
-	}
-
-	public function reset_language($results)
-	{
-		Multilang::reset_lang();
-
-	    return $results;
 	}
 
 	public function limit_product_stock($limit)
@@ -63,5 +53,24 @@ class WooCommerce extends Action
 		}
 
 		return $limit;
+	}
+
+	public function check_referrer()
+	{
+		// make sure we only modify the results for our own edit pages
+		$referer = wp_get_raw_referer();
+
+		if (strpos($referer, '/post.php') !== false) {
+			return (
+				preg_match('/[?&]post=(\d+)/', $referer, $matches)
+				&& !empty($matches[1])
+				&& get_post_type((int)$matches[1]) === 'mewz_attribute_stock'
+			);
+		} else {
+			return (
+				strpos($referer, '/post-new.php') !== false
+				&& strpos($referer, 'post_type=mewz_attribute_stock') !== false
+			);
+		}
 	}
 }

@@ -110,10 +110,18 @@ class StockEdit extends Action
 			}
 		}
 
+		if (Multilang::active()) {
+			$reset_lang = Multilang::set_lang(Multilang::get_lang('default'));
+		}
+
 		$this->view->render('admin/stock/metabox-matches', [
 			'stock' => $stock,
 			'tabs' => $tabs,
 		]);
+
+		if (!empty($reset_lang)) {
+			Multilang::reset_lang();
+		}
 	}
 
 	public function details_panel_inventory(AttributeStock $stock, $tab)
@@ -151,10 +159,6 @@ class StockEdit extends Action
 	{
 		$attributes = Attributes::get_attributes();
 
-		if (Multilang::active()) {
-			$reset_lang = Multilang::set_lang(Multilang::get_lang('default'));
-		}
-
 		foreach ($attributes as &$attr) {
 			$attr['label'] = html_entity_decode($attr['label']);
 			$attr['taxonomy'] = 'pa_' . $attr['name'];
@@ -179,10 +183,6 @@ class StockEdit extends Action
 			}
 
 			unset($attr['id'], $attr['name']);
-		}
-
-		if (!empty($reset_lang)) {
-			Multilang::reset_lang();
 		}
 
 		return $attributes;
@@ -218,7 +218,7 @@ class StockEdit extends Action
 
 		$tree = [];
 
-		foreach ($categories as $cat_id => $cat) {
+		foreach ($categories as $cat) {
 			if ($cat->parent === 0 || !isset($categories[$cat->parent])) {
 				$tree[] = $cat;
 			} else {
