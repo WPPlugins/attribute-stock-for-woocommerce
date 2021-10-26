@@ -35,8 +35,7 @@ defined('WPINC') or die;
 	</td>
 </tr>
 
-<tbody class="mewz-wcas-attribute-fields<?php if ($stock->enabled()) echo ' show' ?>">
-<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-sku">
+<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-sku form-field-mewz-wcas-hidden<?php if ($stock->enabled()) echo ' show'; ?>">
 	<th scope="row">
 		<label for="mewz_wcas_sku">
 			<?= esc_html__('SKU', 'woocommerce') ?>
@@ -51,22 +50,21 @@ defined('WPINC') or die;
 	</td>
 </tr>
 
-	<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-quantity">
-		<th scope="row">
-			<label for="mewz_wcas_quantity">
-				<?= esc_html__('Stock quantity', 'woocommerce') ?>
-			</label>
-		</th>
-		<td>
-			<input type="number" name="mewz_wcas[quantity]" id="mewz_wcas_quantity" value="<?= $stock->quantity() ?>" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
+<tr class="form-field form-field-mewz-wcas form-field-mewz-wcas-quantity form-field-mewz-wcas-hidden<?php if ($stock->enabled()) echo ' show'; ?>">
+	<th scope="row">
+		<label for="mewz_wcas_quantity">
+			<?= esc_html__('Stock quantity', 'woocommerce') ?>
+		</label>
+	</th>
+	<td>
+		<input type="number" name="mewz_wcas[quantity]" id="mewz_wcas_quantity" value="<?= $stock->quantity() ?>" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
 
-			<p class="description">
-				<?php if (!empty($attribute_level)): ?>
-					<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
-				<?php else: ?>
-					<?= esc_html__('Current stock quantity of this attribute term.', 'woocommerce-attribute-stock') ?>
-				<?php endif; ?>
-			</p>
-		</td>
-	</tr>
-</tbody>
+		<p class="description">
+			<?php if (!empty($attribute_level)): ?>
+				<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
+			<?php else: ?>
+				<?= esc_html__('Current stock quantity of this attribute term.', 'woocommerce-attribute-stock') ?>
+			<?php endif; ?>
+		</p>
+	</td>
+</tr>

@@ -26,24 +26,24 @@ class AttributeStockReport extends \WC_Report_Stock
 
 		$query = DB::table($wpdb->posts, 'p')
 			->select('p.ID id', 'p.post_title title', 'p.post_excerpt sku', '0+pm_quantity.meta_value quantity')
-			->left_join($wpdb->postmeta, 'pm_quantity')->on('pm_quantity.post_id = p.ID AND pm_quantity.meta_key = ?', '_quantity')
+			->left_join($wpdb->postmeta, 'pm_quantity')->on("pm_quantity.post_id = p.ID AND pm_quantity.meta_key = '_quantity'")
 			->where('p.post_type', 'mewz_attribute_stock')
 			->where('p.post_status', 'publish')
 			->asc('p.post_title');
 
 		if (in_array($this->type, ['low_in_stock', 'most_stocked'])) {
 			$low_stock_default = max((float)get_option('woocommerce_notify_low_stock_amount'), 1);
-			$low_stock_query = 'IF(CHAR_LENGTH(pm_low_stock.meta_value), pm_low_stock.meta_value, ' . $low_stock_default . ')';
+			$low_stock_expr = "IF(CHAR_LENGTH(pm_low_stock.meta_value), pm_low_stock.meta_value, $low_stock_default)";
 
-			$query->left_join($wpdb->postmeta, 'pm_low_stock')->on('pm_low_stock.post_id = p.ID AND pm_low_stock.meta_key = ?', '_low_stock');
+			$query->left_join($wpdb->postmeta, 'pm_low_stock')->on("pm_low_stock.post_id = p.ID AND pm_low_stock.meta_key = '_low_stock'");
 
 			if ($this->type === 'low_in_stock') {
 				$out_of_stock = max((float)get_option('woocommerce_notify_no_stock_amount'), 0);
 
-				$query->where('0+pm_quantity.meta_value <= ' . $low_stock_query);
+				$query->where('0+pm_quantity.meta_value <= ' . $low_stock_expr);
 				$query->where('0+pm_quantity.meta_value', '>', $out_of_stock);
 			} else {
-				$query->where('0+pm_quantity.meta_value > ' . $low_stock_query);
+				$query->where('0+pm_quantity.meta_value > ' . $low_stock_expr);
 			}
 		} elseif ($this->type === 'out_of_stock') {
 			$out_of_stock = max((float)get_option('woocommerce_notify_no_stock_amount'), 0);

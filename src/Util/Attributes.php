@@ -223,21 +223,4 @@ class Attributes
 
 		return $attributes;
 	}
-
-	public static function filter_attributes($attributes, $filter)
-	{
-		$filtered = [];
-
-	    foreach ($attributes as $taxonomy => $terms) {
-	    	if (empty($filter[$taxonomy])) continue;
-
-	    	foreach ($terms as $term) {
-	    		if (isset($filter[$taxonomy][$term])) {
-				    $filtered[$taxonomy][] = $term;
-	    		}
-	    	}
-	    }
-
-	    return $filtered;
-	}
 }

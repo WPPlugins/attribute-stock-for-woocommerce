@@ -105,44 +105,30 @@ class DB
 	 * @example DB::bind('user_login = ?', $username) => "user_login = 'ninja\'87%'" <-- Escaped
 	 * @example DB::bind(DB::RAW, '%?%', $wpdb->esc_like($username)) => "%ninja'87\%%" <-- Still needs escaping
 	 *
-	 * @param string $sql SQL query string containing ? placeholders for binding values to.
-	 * @param mixed ...$values Raw values to be escaped, quoted and inserted into the query.
-	 *                         Arrays will be converted into lists, e.g. (1, 2.3, 'etc')
+	 * @param string $expr SQL query or expression containing ? placeholders for binding values to.
+	 * @param mixed ...$values Raw values to be escaped, quoted and inserted into the query. If only a single value, it will replace all placeholders.
 	 *
 	 * @return string The prepared SQL string, ready to rock 'n roll.
 	 */
-	public static function bind($sql, ...$values)
+	public static function bind($expr, ...$values)
 	{
-		if ($sql === self::RAW) {
-			$sql = array_shift($values);
+		if ($expr === self::RAW) {
+			$expr = array_shift($values);
 		} elseif ($values) {
-			foreach ($values as &$value) {
-				$value = self::prepare_value($value);
+			foreach ($values as &$v) {
+				$v = self::prepare_value($v);
 			}
 		}
 
 		if ($values) {
-			$fragments = explode('?', $sql);
-			$last_index = count($fragments) - 1;
-
-			if ($last_index === 0) {
-				return $sql;
+			if (!isset($values[1])) {
+				return str_replace('?', $values[0], $expr);
+			} else {
+				return sprintf(str_replace(['%', '?'], ['%%', '%s'], $expr), ...$values);
 			}
-
-			$sql = '';
-
-			for ($i = 0; $i < $last_index; $i++) {
-				if (isset($values[$i])) {
-					$sql .= $fragments[$i] . $values[$i];
-				} else {
-					$sql .= $fragments[$i] . '?';
-				}
-			}
-
-			$sql .= $fragments[$last_index];
 		}
 
-		return $sql;
+		return $expr;
 	}
 
 	/**

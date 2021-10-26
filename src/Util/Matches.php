@@ -48,7 +48,8 @@ class Matches
 				->distinct();
 
 			if ($term_id === null) {
-				$query->left_join(DB::$wpdb->postmeta, 'pm_al')->on('pm_al.post_id = p.ID AND pm_al.meta_key = ?', 'attribute_level')
+				$query->left_join(DB::$wpdb->postmeta, 'pm_al')
+					->on("pm_al.post_id = p.ID AND pm_al.meta_key = 'attribute_level'")
 					->where('pm_al.meta_value', $attribute_id);
 			} else {
 				$query->left_join(self::SETS_TABLE, 's')->on('s.stock_id = p.ID')
@@ -58,7 +59,8 @@ class Matches
 					->where('r.term_id', $term_id);
 
 				if ($context === 'edit') {
-					$query->left_join(DB::$wpdb->postmeta, 'pm_al')->on('pm_al.post_id = p.ID AND pm_al.meta_key = ? AND pm_al.meta_value = ?', 'attribute_level', $attribute_id)
+					$query->left_join(DB::$wpdb->postmeta, 'pm_al')
+						->on("pm_al.post_id = p.ID AND pm_al.meta_key = 'attribute_level' AND pm_al.meta_value = $attribute_id")
 						->is_null('pm_al.meta_value');
 				}
 			}
@@ -627,7 +629,7 @@ class Matches
 
 		$rows = self::query()
 			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
-			->left_join(DB::$wpdb->postmeta, 'pm_al')->on('pm_al.post_id = p.ID AND pm_al.meta_key = ?', 'attribute_level')
+			->left_join(DB::$wpdb->postmeta, 'pm_al')->on("pm_al.post_id = p.ID AND pm_al.meta_key = 'attribute_level'")
 			->where('p.post_status', $post_status)
 			->select('r.attribute_id', 'r.term_id')
 			->distinct()
@@ -762,11 +764,11 @@ class Matches
 	 */
 	public static function get_all_match_data($product, array $attributes)
 	{
-		if (!$attributes) return false;
+		if (empty($attributes)) return false;
 
 		$attribute_ids = Attributes::get_attribute_id_sets($attributes);
 
-		if (!$attribute_ids) return false;
+		if (empty($attribute_ids)) return false;
 
 		$set_ids = self::query()
 			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
@@ -777,7 +779,7 @@ class Matches
 			->where('r.term_id', array_merge([0], ...$attribute_ids))
 			->col('s.id');
 
-		if (!$set_ids) return false;
+		if (empty($set_ids)) return false;
 
 		// get ALL match rows from found stock match sets
 		$rows = self::query()
@@ -786,7 +788,7 @@ class Matches
 			->asc('s.stock_id', 's.priority')
 			->get();
 
-		if (!$rows) return false;
+		if (empty($rows)) return false;
 
 		$matches = [];
 		$attr_cache = [];
@@ -797,13 +799,19 @@ class Matches
 		foreach ($rows as $row) {
 			$stock_id = (int)$row['stock_id'];
 
-			if (isset($skip_stock_ids[$stock_id])) continue;
+			if (isset($valid_stock[$stock_id]) && $valid_stock[$stock_id] === false) {
+				continue;
+			}
 
 			$stock = AttributeStock::instance($stock_id);
 
-			if (!$stock->exists() || !$stock->enabled() || !$stock->limit_products() || !self::validate_filters($stock, $product)) {
-				$skip_stock_ids[$stock_id] = true;
-				continue;
+			if (!isset($valid_stock[$stock_id])) {
+				if ($stock->exists() && $stock->enabled() && $stock->limit_products() && self::validate_filters($stock, $product)) {
+					$valid_stock[$stock_id] = true;
+				} else {
+					$valid_stock[$stock_id] = false;
+					continue;
+				}
 			}
 
 			$set_id = (int)$row['set_id'];
@@ -830,12 +838,7 @@ class Matches
 			}
 
 			if (!isset($matches[$stock_id])) {
-				$quantity = $stock->quantity();
-				$matches[$stock_id]['q'] = $quantity;
-
-				if ($quantity > $max_quantity) {
-					$max_quantity = $quantity;
-				}
+				$matches[$stock_id]['q'] = $stock->quantity();
 
 				if ($stock->match_all()) {
 					$matches[$stock_id]['ma'] = true;
@@ -847,6 +850,12 @@ class Matches
 
 				if ($multiplier != 1) {
 					$matches[$stock_id]['s'][$set_id]['x'] = $multiplier;
+				}
+
+				$available = floor($stock->quantity() / $multiplier);
+
+				if ($available > $max_quantity) {
+					$max_quantity = $available;
 				}
 			}
 

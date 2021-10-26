@@ -46,9 +46,6 @@ table.mewz-wcas-associated-table .column-quantity {
     padding-bottom: 15px !important;
   }
 }
-.mewz-wcas-attribute-fields:not(.show) {
-  display: none;
-}
 .form-field-mewz-wcas-manage-stock .mewz-wcas-edit-button {
   display: none;
   float: right;
@@ -71,6 +68,9 @@ table.mewz-wcas-associated-table .column-quantity {
 .form-field-mewz-wcas-manage-stock input:checked ~ .mewz-wcas-edit-button {
   display: inline-block;
 }
+.form-field-mewz-wcas-hidden:not(.show) {
+  display: none;
+}
 .product_page_product_attributes .form-field-mewz-wcas-manage-stock .input-wrap {
   width: 400px;
 }
@@ -87,7 +87,7 @@ table.mewz-wcas-associated-table .column-quantity {
   #addtag .form-field-mewz-wcas {
     width: 95%;
   }
-  .mewz-wcas-attribute-fields input[type="number"] {
+  .form-field-mewz-wcas input[type="number"] {
     width: 100%;
   }
 }

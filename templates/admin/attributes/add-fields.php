@@ -18,28 +18,26 @@ defined('WPINC') or die;
 	</p>
 </div>
 
-<div class="mewz-wcas-attribute-fields">
-	<div class="form-field form-field-mewz-wcas form-field-mewz-wcas-sku">
-		<label for="mewz_wcas_sku">
-			<?= esc_html__('SKU', 'woocommerce') ?>
-		</label>
-		<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="">
-		<p class="description">
-			<?= esc_html__('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock') ?>
-		</p>
-	</div>
+<div class="form-field form-field-mewz-wcas form-field-mewz-wcas-sku form-field-mewz-wcas-hidden">
+	<label for="mewz_wcas_sku">
+		<?= esc_html__('SKU', 'woocommerce') ?>
+	</label>
+	<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="">
+	<p class="description">
+		<?= esc_html__('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock') ?>
+	</p>
+</div>
 
-	<div class="form-field form-field-mewz-wcas form-field-mewz-wcas-quantity">
-		<label for="mewz_wcas_quantity">
-			<?= esc_html__('Stock quantity', 'woocommerce') ?>
-		</label>
-		<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
-		<p class="description">
-			<?php if (!empty($attribute_level)): ?>
-				<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
-			<?php else: ?>
-				<?= esc_html__('Current stock quantity of this attribute term.', 'woocommerce-attribute-stock') ?>
-			<?php endif; ?>
-		</p>
-	</div>
+<div class="form-field form-field-mewz-wcas form-field-mewz-wcas-quantity form-field-mewz-wcas-hidden">
+	<label for="mewz_wcas_quantity">
+		<?= esc_html__('Stock quantity', 'woocommerce') ?>
+	</label>
+	<input name="mewz_wcas[quantity]" id="mewz_wcas_quantity" type="number" value="" step="any" placeholder="<?= esc_attr(number_format_i18n(0, 2)) ?>">
+	<p class="description">
+		<?php if (!empty($attribute_level)): ?>
+			<?= esc_html__('Current stock quantity of this attribute.', 'woocommerce-attribute-stock') ?>
+		<?php else: ?>
+			<?= esc_html__('Current stock quantity of this attribute term.', 'woocommerce-attribute-stock') ?>
+		<?php endif; ?>
+	</p>
 </div>

@@ -125,11 +125,11 @@ class StockListQuery extends Action
 				$low_stock = (float)get_option('woocommerce_notify_low_stock_amount', 2);
 
 				$stock_ids = DB::table('posts', 'p')
-					->left_join('postmeta', 'qty')->on('qty.post_id = p.ID AND qty.meta_key = ?', '_quantity')
-					->left_join('postmeta', 'lowstock')->on('lowstock.post_id = p.ID AND lowstock.meta_key = ?', '_low_stock')
+					->left_join('postmeta', 'qty')->on("qty.post_id = p.ID AND qty.meta_key = '_quantity'")
+					->left_join('postmeta', 'lowstock')->on("lowstock.post_id = p.ID AND lowstock.meta_key = '_low_stock'")
 					->where('p.post_type', 'mewz_attribute_stock')
 					->where('0+qty.meta_value', '>', $no_stock)
-					->where('0+qty.meta_value <= 0+IFNULL(lowstock.meta_value, ?)', $low_stock)
+					->where("0+qty.meta_value <= 0+IFNULL(lowstock.meta_value, $low_stock)")
 					->distinct()
 					->col('p.ID');
 

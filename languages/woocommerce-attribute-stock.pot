@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.6.8\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.6.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2021-09-17T19:38:35+00:00\n"
+"POT-Creation-Date: 2021-10-26T22:08:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0-alpha\n"
 "X-Domain: woocommerce-attribute-stock\n"
@@ -437,19 +437,19 @@ msgstr ""
 msgid "Enable stock management at the attribute term level."
 msgstr ""
 
-#: templates/admin/attributes/add-fields.php:28
-#: templates/admin/attributes/edit-fields.php:49
+#: templates/admin/attributes/add-fields.php:27
+#: templates/admin/attributes/edit-fields.php:48
 #: templates/admin/stock/panel-inventory.php:10
 msgid "Unique identifier for stock keeping. Optional."
 msgstr ""
 
-#: templates/admin/attributes/add-fields.php:39
-#: templates/admin/attributes/edit-fields.php:65
+#: templates/admin/attributes/add-fields.php:38
+#: templates/admin/attributes/edit-fields.php:64
 msgid "Current stock quantity of this attribute."
 msgstr ""
 
-#: templates/admin/attributes/add-fields.php:41
-#: templates/admin/attributes/edit-fields.php:67
+#: templates/admin/attributes/add-fields.php:40
+#: templates/admin/attributes/edit-fields.php:66
 msgid "Current stock quantity of this attribute term."
 msgstr ""
 
@@ -556,6 +556,10 @@ msgstr ""
 
 #: templates/admin/stock/panel-settings.php:40
 msgid "Reduce stock for multiple matching attribute groups at the same time"
+msgstr ""
+
+#: woocommerce-attribute-stock.php:22
+msgid "A different version of %s is already installed. Please deactivate and uninstall it first. Your attribute stock data will not be deleted."
 msgstr ""
 
 #: assets/dist/admin/stock-edit.js:9028

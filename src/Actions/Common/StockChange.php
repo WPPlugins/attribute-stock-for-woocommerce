@@ -30,9 +30,11 @@ class StockChange extends Action
 		}
 	}
 
-	public function before_delete_post($post_id, $post)
+	public function before_delete_post($post_id, $post = null)
 	{
-		if ($post->post_type === 'mewz_attribute_stock') {
+		$post_type = $post ? $post->post_type : get_post_type($post_id);
+
+		if ($post_type=== 'mewz_attribute_stock') {
 			$this->trigger($post_id);
 		}
 	}

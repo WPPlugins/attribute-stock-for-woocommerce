@@ -29,11 +29,11 @@ jQuery(() => {
 });
 
 function toggleManageStock() {
-  $('.mewz-wcas-attribute-fields').toggleClass('show', $manageStock.prop('checked'));
+  $('.form-field-mewz-wcas-hidden').toggleClass('show', $manageStock.prop('checked'));
 }
 
 function clearAddFieldValues() {
-  const $fields = $('.mewz-wcas-attribute-fields');
+  const $fields = $('.form-field-mewz-wcas-hidden');
   if (!$fields.length) return;
   setTimeout(() => {
     if ($form.find('.form-invalid').length) {

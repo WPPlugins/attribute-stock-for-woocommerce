@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.6.8
+Stable tag: 1.6.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,7 +14,7 @@ Share stock between multiple products or variations. Easily track shared stock, 
 
 **Share stock between products/variations using attributes.**
 
-Our plugin allows you to create stock based on product attributes. A simple feature in concept, yet extremely versatile, fulfilling a wide range of use cases.
+Our plugin allows you to create stock based on global product attributes. A simple feature in concept, yet extremely versatile, fulfilling a wide range of use cases.
 
 Easily track and manage shared product stock, variable stock, linked stock, product addons, product combos, parts, measurements, ingredients, and much more!
 
@@ -121,6 +121,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.6.9 (2021-10-27) =
+* WooCommerce 5.8 compatibility.
+* Fixed several edge-case matching issues when using "Any" variations.
+* Fixed a fatal error in WordPress < 5.5.0 when deleting post items.
+* Fixed attribute term form fields conflicting with some plugins.
+* Added a filter to allow limiting stock for different product statuses.
 
 = 1.6.8 (2021-09-20) =
 * Fixed category filters not working properly with multi-language plugins.

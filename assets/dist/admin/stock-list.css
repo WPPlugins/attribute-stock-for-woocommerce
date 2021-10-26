@@ -330,6 +330,9 @@
   height: 100%;
   margin: 0;
 }
+.post-type-mewz_attribute_stock .wp-list-table .inline-edit-input::placeholder {
+  color: #999;
+}
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input.inline-edit-input-quantity {
   font-weight: 600;
 }
