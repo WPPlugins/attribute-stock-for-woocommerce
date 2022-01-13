@@ -24,7 +24,7 @@ class Products
 	 */
 	public static function is_product_allowed($product, $allow_variable = false)
 	{
-		if (!$product || !$product instanceof \WC_Product) {
+		if (!$product instanceof \WC_Product) {
 			return false;
 		}
 
@@ -68,7 +68,7 @@ class Products
 		if ($product) {
 			$excluded = (bool)$product->get_meta('_mewz_wcas_exclude');
 		} else {
-			$excluded = (bool)get_post_meta($product_id, '_mewz_wcas_exclude');
+			$excluded = (bool)get_post_meta($product_id, '_mewz_wcas_exclude', true);
 		}
 
 		if (!$excluded && $check_parent) {
@@ -134,7 +134,7 @@ class Products
 		}
 
 		// merge additional variation attribute data
-		if (is_array($variation) && !empty($variation)) {
+		if (is_array($variation) && $variation) {
 			$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
 		}
 
@@ -168,7 +168,7 @@ class Products
 				$ancestors = [];
 
 				foreach ($categories as $cat_id) {
-					$ancestors[] = get_ancestors($cat_id, 'product_cat');
+					$ancestors[] = get_ancestors($cat_id, 'product_cat', 'taxonomy');
 				}
 
 				self::$categories[$product_id] = array_merge($categories, ...$ancestors);

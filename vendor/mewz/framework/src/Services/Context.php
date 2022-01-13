@@ -1,6 +1,8 @@
 <?php
 namespace Mewz\Framework\Services;
 
+use Mewz\Framework\Plugin;
+
 /**
  * @property bool $admin
  * @property bool $ajax
@@ -8,6 +10,7 @@ namespace Mewz\Framework\Services;
  * @property bool $ajax_or_rest
  * @property bool $cron
  * @property bool $cli
+ * @property bool $task
  * @property bool $front
  * @property bool $front_referer
  * @property bool $referer
@@ -22,11 +25,32 @@ namespace Mewz\Framework\Services;
  */
 class Context
 {
+	/** @var Plugin */
+	protected $plugin;
+
+	public function __construct(Plugin $plugin)
+	{
+		$this->plugin = $plugin;
+	}
+
 	public function __get($name)
+	{
+		$value = apply_filters('mewz_context_' . $name, $this->$name());
+
+		if ($value !== null) {
+			$this->$name = $value;
+		}
+
+		return $value;
+	}
+
+	public function __call($name, $args)
 	{
 		$value = $this->$name();
 
-		if ($value !== null) {
+		if ($value === null) {
+			unset($this->$name);
+		} else {
 			$this->$name = $value;
 		}
 
@@ -86,6 +110,26 @@ class Context
 	protected function cli()
 	{
 		return defined('WP_CLI') && WP_CLI;
+	}
+
+	protected function task()
+	{
+		return (
+			(defined('MEWZ_DOING_TASK') && MEWZ_DOING_TASK)
+			|| (
+				$this->ajax && isset($_REQUEST['action'])
+				&& (
+					$_REQUEST['action'] === $this->plugin->tasks->get_action()
+					|| preg_match('/(sync|task|job|send|mail)/i', $_REQUEST['action'])
+				)
+			)
+			|| (
+				$this->admin
+				&& isset($_REQUEST['tab'], $_REQUEST['row_action'])
+				&& $_REQUEST['tab'] === 'action-scheduler'
+				&& $_REQUEST['row_action'] === 'run'
+			)
+		);
 	}
 
 	protected function front()

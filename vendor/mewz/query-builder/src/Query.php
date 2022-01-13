@@ -8,7 +8,7 @@ namespace Mewz\QueryBuilder;
 
 class Query
 {
-	/** @var array One or more tables to run the query on */
+	/** @var array One or more tables to dispatch the query on */
 	protected $tables = [];
 
 	/** @var array Columns for SELECT clause */
@@ -432,7 +432,7 @@ class Query
 	}
 
 	/**
-	 * Very quickly checks if any records exist for the current query.
+	 * Efficiently checks if any records exist for the current query.
 	 *
 	 * Query example: SELECT EXISTS (SELECT * FROM ...)
 	 *
@@ -440,14 +440,12 @@ class Query
 	 */
 	public function exists()
 	{
-		$this->override('limit', 1);
-
 		if ($sql = $this->build_select_query()) {
 			$sql = "SELECT EXISTS ($sql)";
 			$result = DB::$wpdb->get_var($sql);
 
 			if ($result !== null) {
-				return (int)$result;
+				return (bool)$result;
 			}
 		}
 
@@ -645,7 +643,11 @@ class Query
 					$name = $alias;
 				}
 			} else {
-				$name = DB::prefix($name, true);
+				if (isset(DB::$wpdb->$name) && is_string(DB::$wpdb->$name)) {
+					$name = DB::$wpdb->$name;
+				} else {
+					$name = DB::prefix($name, true);
+				}
 
 				if ($part !== 'name' && $alias) {
 					$name .= ' AS ' . $alias;
@@ -655,28 +657,6 @@ class Query
 
 		return $name;
 	}
-
-	/*protected function build_table_old($table, $part = null)
-	{
-		if ($part !== null && $space_pos = strpos($table, ' ')) {
-			if ($part === 'name') {
-				$table = substr($table, 0, $space_pos);
-			} elseif ($part === 'alias') {
-				$table = substr($table, $space_pos + 1);
-				$alias = true;
-			}
-		}
-
-		if (empty($alias)) {
-			if ($table[0] === '^') {
-				$table = substr($table, 1);
-			} else {
-				$table = DB::prefix($table, true);
-			}
-		}
-
-		return $table;
-	}*/
 
 	protected function build_select()
 	{

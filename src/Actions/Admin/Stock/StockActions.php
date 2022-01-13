@@ -37,7 +37,11 @@ class StockActions extends Action
 	{
 		foreach (['success', 'error', 'warning', 'info'] as $type) {
 			if (!empty($_GET[$type])) {
-				$this->notices[$type] = stripslashes($_GET[$type]);
+				if (is_array($_GET[$type])) {
+					$this->notices[$type] = array_map('stripslashes', $_GET[$type]);
+				} else {
+					$this->notices[$type] = stripslashes($_GET[$type]);
+				}
 			}
 		}
 	}
@@ -45,7 +49,13 @@ class StockActions extends Action
 	public function admin_notices()
 	{
 		foreach ($this->notices as $type => $message) {
-			Admin::display_notice($type, $message);
+			if (is_array($message)) {
+				foreach ($message as $msg) {
+					Admin::display_notice($type, $msg);
+				}
+			} else {
+				Admin::display_notice($type, $message);
+			}
 		}
 	}
 

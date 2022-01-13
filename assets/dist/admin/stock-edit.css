@@ -301,19 +301,13 @@
 .mewz-wcas-match-set .match-set-toolbar .toolbar-label-multiplier {
   display: inline-block;
   font-size: 12px;
-  color: #82878c;
-}
-.mewz-wcas-match-set .match-set-toolbar .toolbar-label-disabled {
-  font-size: 12px;
-  color: #cf5f5f;
+  color: #6c7878;
 }
 .mewz-wcas-match-set .match-set-toolbar .icon-button {
   transition: color 0.1s;
 }
-.mewz-wcas-match-set.disabled .match-set-toolbar .toolbar-label-group,
-.mewz-wcas-match-set.disabled .match-set-toolbar .toolbar-label-attribute,
-.mewz-wcas-match-set.disabled .match-set-toolbar .sep {
-  opacity: 0.45;
+.mewz-wcas-match-set.outofstock .match-set-toolbar .toolbar-label-multiplier {
+  color: #cf5f5f;
 }
 .mewz-wcas-match-set .match-set-toolbar-actions {
   display: table-cell;

@@ -33,11 +33,6 @@ class Plugin extends \Mewz\Framework\Plugin
 		return 'https://codecanyon.net/item/woocommerce-attribute-stock/25796765';
 	}
 
-	public function buy_url()
-	{
-		return 'https://codecanyon.net/cart/configure_before_adding/25796765';
-	}
-
 	public function support_url()
 	{
 		return MEWZ_WCAS_LITE

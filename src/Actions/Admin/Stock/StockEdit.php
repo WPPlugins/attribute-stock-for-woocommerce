@@ -3,6 +3,7 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Admin;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
@@ -150,7 +151,7 @@ class StockEdit extends Action
 			'stock' => $stock,
 			'products' => $this->get_product_options($stock->products()),
 			'exclude_products' => $this->get_product_options($stock->exclude_products()),
-			'categories' => $this->get_category_options(),
+			'categories' => Admin::get_category_options(),
 			'product_types' => Products::get_product_types(),
 		]);
 	}
@@ -195,49 +196,6 @@ class StockEdit extends Action
 		foreach ($product_ids as $product_id) {
 			if ($product = wc_get_product($product_id)) {
 				$options[$product_id] = htmlspecialchars(Products::get_formatted_product_name($product));
-			}
-		}
-
-		return $options;
-	}
-
-	public function get_category_options()
-	{
-		$terms = get_terms([
-			'taxonomy' => 'product_cat',
-			'hide_empty' => false,
-			'orderby' => 'name',
-		]);
-
-		$categories = [];
-
-		foreach ($terms as $term) {
-			$categories[$term->term_id] = $term;
-			$term->children = [];
-		}
-
-		$tree = [];
-
-		foreach ($categories as $cat) {
-			if ($cat->parent === 0 || !isset($categories[$cat->parent])) {
-				$tree[] = $cat;
-			} else {
-				$parent = $categories[$cat->parent];
-				$parent->children[] = $cat;
-				$cat->name = $parent->name . ' > ' . $cat->name;
-			}
-		}
-
-		return $this->build_category_options($tree);
-	}
-
-	public function build_category_options($tree, $options = [], $level = 0)
-	{
-		foreach ($tree as $cat) {
-			$options[$cat->term_id] = $cat->name;
-
-			if (!empty($cat->children)) {
-				$options = $this->build_category_options($cat->children, $options, $level + 1);
 			}
 		}
 

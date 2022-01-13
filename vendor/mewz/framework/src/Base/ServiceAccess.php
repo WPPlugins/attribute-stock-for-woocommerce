@@ -10,6 +10,7 @@ use Mewz\Framework\Services;
  * @property Services\Cache     $cache
  * @property Services\Context   $context
  * @property Services\Scripts   $scripts
+ * @property Services\Tasks     $tasks
  * @property Services\View      $view
  */
 interface ServiceAccess

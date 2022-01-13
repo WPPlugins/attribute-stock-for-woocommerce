@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.6.9
+Stable tag: 1.7.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,10 +58,12 @@ Receive email notifications for low stock and out of stock attributes.
 Manage your attribute stock from external software with our fully integrated WooCommerce REST API endpoint.
 
 **Highly compatible**
-Works with 99% of other plugins, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, WPML, Polylang, etc.
+Works with 99% of other plugins*, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, WPML, Polylang, etc.
 
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
+
+\* *Please note that WordPress Multisite and multi-store synchronisation is not currently supported.*
 
 ### 🧩 More Examples
 
@@ -121,6 +123,24 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.0 (2022-01-13) =
+* WooCommerce 6.1 compatibility.
+* Setting a quantity multiplier of 0 now forces out of stock.
+* Added several new settings under WooCommerce > Settings > Products > Inventory.
+* Added support for the new hide out of stock filtered attributes feature in WC 6.0.
+* Added the ability to update existing stock items when importing CSV files.
+* Added admin list category filtering when using stock category filters.
+* Added support for back in stock / waitlist plugins.
+* Added support for selecting product bundles as stock product filters.
+* Added several new filters to cart checking logic.
+* Improved general support for 3rd party plugins.
+* Fixed multiple backorder products using the same stock showing a cart error.
+* Fixed "Any" attribute match rules not matching in some cases.
+* Fixed PHP warnings on admin product attribute pages in some cases.
+* Fixed duplicated orders retaining metadata of reduced attribute stock.
+* Fixed a bug causing products to be incorrectly ignored sometimes.
+* Many more improvements and optimisations.
 
 = 1.6.9 (2021-10-27) =
 * WooCommerce 5.8 compatibility.
@@ -327,7 +347,7 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 
 = 1.1.1 (2020-02-22) =
 * Fixed some loader inconsistencies.
-* Optimized product stock limiting for larger stores.
+* Optimised product stock limiting for larger stores.
 
 = 1.1.0 (2020-01-23) =
 * Enabled attribute-level stock, quantity multipliers, multi-attribute stock and per-product exclusions in the free version!

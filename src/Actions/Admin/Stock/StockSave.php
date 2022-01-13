@@ -38,7 +38,7 @@ class StockSave extends Action
 			$data['limit_products'] = !empty($data['limit_products']);
 		}
 
-		// save empty mutliselect lists
+		// save empty multiselect lists
 		empty($data['products']) && $data['products'] = [];
 		empty($data['exclude_products']) && $data['exclude_products'] = [];
 		empty($data['categories']) && $data['categories'] = [];

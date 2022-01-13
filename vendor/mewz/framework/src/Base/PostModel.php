@@ -65,6 +65,8 @@ abstract class PostModel extends Model
 	 * @param int|static|\WP_Post $id The post ID, model object, or WP_Post object
 	 * @param string $context Context for accessing the object
 	 *                        ('view' = filtered values, 'edit' = raw values, 'object' creates a new empty object)
+	 *
+	 * @return static
 	 */
 	public static function instance($id = null, $context = 'view')
 	{
@@ -916,6 +918,8 @@ abstract class PostModel extends Model
 
 		if ($single && $value === '') {
 			$value = null;
+		} elseif (!$single && !is_array($value)) {
+			$value = [];
 		}
 
 		return $value;
@@ -1068,9 +1072,7 @@ abstract class PostModel extends Model
 		}
 
 		if ($args) {
-			foreach ($args as $key => $value) {
-				$query_args[$key] = $value;
-			}
+			$query_args = array_merge($query_args, $args);
 		}
 
 		$query = new \WP_Query($query_args);

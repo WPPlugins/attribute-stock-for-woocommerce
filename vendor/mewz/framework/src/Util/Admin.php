@@ -17,12 +17,8 @@ class Admin
 
 		if ($params) {
 			$query = http_build_query($params);
-
-			if (strpos($url, '?') !== false) {
-				$url .= '&' . $query;
-			} else {
-				$url .= '?' . $query;
-			}
+			$sep = strpos($url, '?') === false ? '?' : '&';
+			$url .= $sep . $query;
 		}
 
 		wp_redirect($url); die;
@@ -64,5 +60,53 @@ class Admin
 	public static function display_notice($type, $message, $dismissible = true, $html = false)
 	{
 		echo self::render_notice($type, $message, $dismissible, $html);
+	}
+
+	/**
+	 * Gets a list of all product categories for use in a dropdown list.
+	 *
+	 * @return array
+	 */
+	public static function get_category_options()
+	{
+		$terms = get_terms([
+			'taxonomy' => 'product_cat',
+			'hide_empty' => false,
+			'orderby' => 'name',
+		]);
+
+		$categories = [];
+
+		foreach ($terms as $term) {
+			$term->children = [];
+			$categories[$term->term_id] = $term;
+		}
+
+		$tree = [];
+
+		foreach ($categories as $cat) {
+			if ($cat->parent === 0 || !isset($categories[$cat->parent])) {
+				$tree[] = $cat;
+			} else {
+				$parent = $categories[$cat->parent];
+				$parent->children[] = $cat;
+				$cat->name = $parent->name . ' > ' . $cat->name;
+			}
+		}
+
+		return self::sort_category_options($tree);
+	}
+
+	protected static function sort_category_options($tree, $options = [], $level = 0)
+	{
+		foreach ($tree as $cat) {
+			$options[$cat->term_id] = $cat->name;
+
+			if (!empty($cat->children)) {
+				$options = self::sort_category_options($cat->children, $options, $level + 1);
+			}
+		}
+
+		return $options;
 	}
 }

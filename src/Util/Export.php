@@ -246,38 +246,59 @@ class Export
 	public static function import_row($row)
 	{
 		$row = apply_filters('mewz_wcas_import_row', $row);
+
+		if (!$row) {
+			return false;
+		}
+
 		$data = [];
 
 		foreach ($row as $key => $value) {
-		    if ($value != '' && $key !== 'attributes') {
-			    $data[$key] = $value;
-		    }
+			if ($value === '' || $key === 'attributes') {
+				continue;
+			}
+
+			if ($value === '()') {
+				$value = '';
+
+				if (in_array($key, ['title', 'sku'])) {
+					continue;
+				}
+			}
+
+			$data[$key] = $value;
 		}
 
 		$attributes = null;
 
-		if (!empty($row['attributes']) && $attributes = json_decode($row['attributes'], true)) {
-			$attributes = self::match_attributes($attributes);
-		}
-
-		if (!isset($data['title'])) {
-			if (isset($data['sku'])) {
-				$data['title'] = $data['sku'];
-			} elseif ($attributes) {
-				$data['title'] = self::attributes_to_title($attributes);
-			} else {
-				// not enough data to import row
-				return false;
+		if (!empty($row['attributes'])) {
+			if ($row['attributes'] === '()') {
+				$attributes = [];
+			} elseif ($attributes = json_decode($row['attributes'], true)) {
+				$attributes = self::match_attributes($attributes);
 			}
 		}
 
-		// skip if there's an existing stock item with the same title or sku
-		if (self::stock_exists($data)) {
+		if (isset($data['sku']) || isset($data['title'])) {
+			$stock = self::match_stock_item($data);
+			$update = $stock->exists();
+
+			if (!$update && !isset($data['title'])) {
+				$data['title'] = $data['sku'];
+			}
+		} elseif ($attributes) {
+			$data['title'] = self::attributes_to_title($attributes);
+			$stock = new AttributeStock(null, 'edit');
+			$update = false;
+		} else {
+			// no identifier fields to import
 			return false;
 		}
 
 		foreach (['match_all', 'limit_products', 'enabled'] as $key) {
-			$data[$key] = wc_string_to_bool($data[$key]);
+			if (isset($data[$key])) {
+				$data[$key] = wc_string_to_bool($data[$key]);
+			}
 		}
 
 		isset($data['products']) && $data['products'] = self::match_products($data['products']);
@@ -288,31 +309,44 @@ class Export
 
 		isset($data['product_types']) && $data['product_types'] = self::list_to_array($data['product_types']);
 
-		$stock = new AttributeStock(null, 'edit');
 		$stock->bind($data);
 
-		if ($stock->save() && $attributes) {
+		if ($stock->save() === false) {
+			return false;
+		}
+
+		if (is_array($attributes)) {
 			Matches::save_sets($stock->id(), $attributes);
 		}
 
-		do_action('mewz_wcas_imported_row', $row, $stock);
+		do_action('mewz_wcas_imported_row', $row, $stock, $update);
 
-		return $stock->exists();
+		return $update ? 'updated' : 'added';
 	}
 
-	public static function stock_exists($data)
+	public static function match_stock_item($data)
 	{
-		$stock = DB::table(DB::$wpdb->posts)
-			->where('post_type', 'mewz_attribute_stock')
-			->not('post_status', ['trash', 'auto-draft']);
+		$query = DB::table('posts', 'p')
+			->where('p.post_type', 'mewz_attribute_stock')
+			->where('p.post_status', ['publish', 'draft']);
 
 		if (isset($data['sku'])) {
-			$stock->where('post_title = ? OR post_excerpt = ?', $data['title'], $data['sku']);
-		} else {
-			$stock->where('post_title', $data['title']);
+			$query->left_join('postmeta', 'sku')->on("sku.post_id = p.ID AND sku.meta_key = '_sku'");
 		}
 
-		return $stock->exists();
+		if (isset($data['sku'], $data['title'])) {
+			$query->where('sku.meta_value = ? OR p.post_title = ?', $data['sku'], $data['title']);
+		}
+		elseif (isset($data['sku'])) {
+			$query->where('sku.meta_value', $data['sku']);
+		}
+		elseif (isset($data['title'])) {
+			$query->where('p.post_title', $data['title']);
+		}
+
+		$stock_id = $query->val('p.ID') ?: null;
+
+		return new AttributeStock($stock_id, 'edit');
 	}
 
 	public static function match_products($list)

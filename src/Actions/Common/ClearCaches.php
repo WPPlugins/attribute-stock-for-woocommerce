@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
+use Mewz\WCAS\Util;
 
 class ClearCaches extends Action
 {
@@ -9,7 +10,7 @@ class ClearCaches extends Action
 	{
 		add_action('clean_post_cache', [$this, 'clear_post'], 10, 2);
 		add_action('mewz_attribute_stock_saved', [$this, 'clear_attribute_stock'], 0);
-		add_action('woocommerce_update_options_products_inventory', [$this, 'clear_oos']);
+		add_action('mewz_attribute_stock_before_save', [$this, 'clear_attributes'], 100);
 	}
 
 	public function clear_post($post_id, \WP_Post $post)
@@ -30,13 +31,24 @@ class ClearCaches extends Action
 	{
 		$this->cache->invalidate('stock');
 
-		// product stock transients need to be refreshed
+		// clear product transients
 		wc_delete_product_transients();
 	}
 
-	public function clear_oos()
+	public function clear_attributes($stock)
 	{
-		$this->cache->delete('oos_stock_items');
-		$this->cache->delete('oos_products');
+		// clear attribute transients
+		$attribute_ids = Util\Matches::query()->where('s.stock_id', $stock->id())->col('attribute_id');
+		$taxonomies = [];
+
+		foreach ($attribute_ids as $attribute_id) {
+			if ($taxonomy = Util\Attributes::get_attribute_name($attribute_id, true)) {
+				$taxonomies[] = $taxonomy;
+			}
+		}
+
+		if ($taxonomies) {
+			\WC_Cache_Helper::invalidate_attribute_count($taxonomies);
+		}
 	}
 }

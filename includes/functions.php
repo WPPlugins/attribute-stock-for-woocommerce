@@ -43,9 +43,6 @@ function mewz_wcas_query_stock(array $args = [], $context = 'view', $return = 'o
  * Retrieves a list of matching attribute stock quantity data for a product or variation,
  * sorted from lowest to highest stock.
  *
- * This is the main method used to determine a product's available stock on the frontend
- * based on attribute stock items with the "Limit product stock" setting enabled.
- *
  * @param \WC_Product|int $product Product object or ID
  * @param array $variation Selected variation key/value pairs
  *
@@ -54,6 +51,22 @@ function mewz_wcas_query_stock(array $args = [], $context = 'view', $return = 'o
 function mewz_wcas_get_product_stock_limits($product, $variation = null)
 {
 	return Util\Limits::get_stock_limits($product, $variation);
+}
+
+/**
+ * Retrieves the lowest matching attribute stock quantity data for a product or variation.
+ *
+ * This is the main method used to determine a product's available stock on the frontend
+ * based on attribute stock items with the "Limit product stock" setting enabled.
+ *
+ * @param \WC_Product|int $product Product object or ID
+ * @param array $variation Selected variation key/value pairs
+ *
+ * @return array|false
+ */
+function mewz_wcas_get_product_stock_limit($product, $variation = null)
+{
+	return Util\Limits::get_stock_limit($product, $variation);
 }
 
 /**
@@ -122,7 +135,7 @@ function is_product_excluded($product, $parent = null)
  *
  * Important: This can be a fairly intensive operation, depending on the number of products
  * being matched. It should be used sparingly only where necessary, with caching and the
- * `$exclude` parameter used appropriately.
+ * `$exclude` parameter used where possible.
  *
  * @param AttributeStock|int $stock Attribute stock item object or ID
  * @param int[] $exclude Product IDs to exclude
@@ -131,7 +144,7 @@ function is_product_excluded($product, $parent = null)
  */
 function get_matching_products($stock, $exclude = [])
 {
-	return Util\Matches::get_matching_products($stock, $exclude);
+	return Util\Matches::query_matching_products($stock, $exclude);
 }
 
 /**

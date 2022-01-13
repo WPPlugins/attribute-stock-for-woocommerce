@@ -9,7 +9,7 @@ namespace Mewz\WCAS\Util;
 class MatchSets extends Matches
 {
 	/**
-	 * @deprecated 1.4.0 Use {@see Matches::match_raw_stock()} or {@see Matches::match_product_stock()} instead
+	 * @deprecated 1.4.0 Use {@see Matches::match_product_stock()} or {@see Matches::match_raw_stock()} instead
 	 *
 	 * @param array $attributes
 	 * @param null $product

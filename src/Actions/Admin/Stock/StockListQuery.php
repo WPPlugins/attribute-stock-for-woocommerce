@@ -25,6 +25,7 @@ class StockListQuery extends Action
 
 		$this->query_orderby($query);
 		$this->query_filter_stock($query);
+		$this->query_filter_category($query);
 		$this->query_filter_attribute($query);
 	}
 
@@ -71,7 +72,7 @@ class StockListQuery extends Action
 
 		$query->set('orderby', $_orderby);
 
-		// allow sorting by post_excerpt and post_content
+		// allow sorting by post_content
 		add_filter('posts_orderby', [$this, 'query_orderby_clause'], 10, 2);
 	}
 
@@ -89,10 +90,11 @@ class StockListQuery extends Action
 			return $clause;
 		}
 
-		// if the first (main) orderby field is post_excerpt or post_content, add it to the orderby query
+		// if the first (main) orderby field is post_content, add it to the orderby query
 		reset($orderby);
+		$key = key($orderby);
 
-		if (in_array($key = key($orderby), ['post_excerpt', 'post_content'])) {
+		if ($key === 'post_content') {
 			$clause = "{$wpdb->posts}.{$key} {$orderby[$key]}, {$clause}";
 		}
 
@@ -135,6 +137,26 @@ class StockListQuery extends Action
 
 				$this->set_query_post_ids($query, $stock_ids);
 				break;
+		}
+	}
+
+	public function query_filter_category(\WP_Query $query)
+	{
+		if (empty($_REQUEST['category'])) return;
+
+		$cat_id = (int)$_REQUEST['category'];
+		$post_status = !empty($_REQUEST['post_status']) && $_REQUEST['post_status'] !== 'all' ? $_REQUEST['post_status'] : ['publish', 'draft'];
+
+		$stock_ids = DB::table('posts', 'p')
+			->left_join('postmeta', 'pm')->on('pm.post_id = p.ID')
+			->where('p.post_type', 'mewz_attribute_stock')
+			->where('p.post_status', $post_status)
+			->where('pm.meta_key', '_categories')
+			->like('pm.meta_value', "a:%i:?;%", $cat_id)
+			->col('p.ID');
+
+		if ($stock_ids) {
+			$this->set_query_post_ids($query, $stock_ids);
 		}
 	}
 
@@ -191,7 +213,7 @@ class StockListQuery extends Action
 		$current = $query->get('post__in');
 
 		if ($current) {
-			$post_ids = array_values(array_intersect((array)$current, $post_ids));
+			$post_ids = array_keys(array_flip(array_merge((array)$current, $post_ids)));
 	    }
 
 		if ($post_ids) {

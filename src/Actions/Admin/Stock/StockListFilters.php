@@ -3,6 +3,8 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Admin;
+use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
 
@@ -39,6 +41,7 @@ class StockListFilters extends Action
 	    ob_clean(); // removes all default post list filters
 
 		$this->list_filter_stock();
+		$this->list_filter_category();
 		$this->list_filter_attribute();
 		$this->list_filter_term();
 	}
@@ -54,6 +57,45 @@ class StockListFilters extends Action
 				'out-of-stock' => __('Out of stock', 'woocommerce'),
 			],
 		]);
+	}
+
+	public function list_filter_category()
+	{
+		$post_status = !empty($_REQUEST['post_status']) && $_REQUEST['post_status'] !== 'all' ? $_REQUEST['post_status'] : ['publish', 'draft'];
+
+		$results = DB::table('postmeta', 'pm')
+			->left_join('posts', 'p')->on('p.ID = pm.post_id')
+			->where('p.post_type', 'mewz_attribute_stock')
+			->where('p.post_status', $post_status)
+			->where('pm.meta_key', '_categories')
+			->not('pm.meta_value', ['', 'a:0:{}'])
+			->col('pm.meta_value');
+
+		if ($results) {
+			$category_ids = [];
+
+			foreach ($results as $result) {
+				$ids = unserialize($result);
+
+				if ($ids && is_array($ids)) {
+					foreach ($ids as $id) {
+						$category_ids[$id] = true;
+					}
+				}
+			}
+
+			$options = Admin::get_category_options();
+
+			if ($category_ids) {
+				$options = array_intersect_key($options, $category_ids);
+			}
+
+			$this->view->render('admin/stock/list-filter', [
+				'name' => 'category',
+				'placeholder' => __('All Categories', 'woocommerce-attribute-stock'),
+				'options' => $options,
+			]);
+		}
 	}
 
 	public function list_filter_attribute()

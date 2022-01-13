@@ -31,7 +31,7 @@ class Matches
 	 * @param string $context 'view' or 'edit'
 	 * @param string $return 'object' or 'id'
 	 *
-	 * @return AttributeStock[]|int[]|\Mewz\QueryBuilder\Query
+	 * @return AttributeStock[]|int[]
 	 */
 	public static function query_stock($attribute, $term_id = null, $context = 'view', $return = 'object')
 	{
@@ -54,7 +54,6 @@ class Matches
 			} else {
 				$query->left_join(self::SETS_TABLE, 's')->on('s.stock_id = p.ID')
 					->left_join(self::ROWS_TABLE, 'r')->on('r.set_id = s.id')
-					->where("s.multiplier != '0'")
 					->where('r.attribute_id', $attribute_id)
 					->where('r.term_id', $term_id);
 
@@ -89,7 +88,9 @@ class Matches
 			Mewz_WCAS()->cache->set($cache_key, $stock_ids, $cache_tags);
 		}
 
-		if (!$stock_ids) return $stock_ids;
+		if (!$stock_ids || !is_array($stock_ids)) {
+			return [];
+		}
 
 		if ($return === 'object') {
 			$stocks = [];
@@ -200,7 +201,7 @@ class Matches
 					SELECT s.stock_id, r.set_id, IF(s.multiplier = '', 1, +s.multiplier) AS multiplier
 					FROM {$sets_table} s
 					JOIN {$rows_table} r ON r.set_id = s.id
-					WHERE s.multiplier != '0' AND {$conditions}
+					WHERE {$conditions}
 					GROUP BY r.set_id
 					HAVING COUNT(r.id) = (
 						SELECT COUNT(*) FROM {$rows_table} r2
@@ -228,8 +229,7 @@ class Matches
 	}
 
 	/**
-	 * Check all configured attribute stock item filters to see if the specified
-	 * product (or one of the products in a list) should be matched.
+	 * Checks if the configured attribute stock item filters match a product (or one of the products in a list).
 	 *
 	 * @param AttributeStock $stock
 	 * @param \WC_Product|\WC_Product[]|int|int[] $product
@@ -274,25 +274,41 @@ class Matches
 	 */
 	public static function validate_filters_raw(AttributeStock $stock, $product, $check_parent = true)
 	{
+		static $check_bundles;
+
+		if (!$product) return false;
+
 		if ($product instanceof \WC_Product) {
-			$product_id = $product->get_id();
-			$parent_id = $check_parent ? $product->get_parent_id() : 0;
+			$product_ids[] = $product->get_id();
+
+			if ($check_parent && $parent_id = $product->get_parent_id()) {
+				$product_ids[] = $parent_id;
+			}
 		} else {
-			$product_id = $product = (int)$product;
-			$parent_id = $check_parent ? wp_get_post_parent_id($product_id) : 0;
+			$product_ids[] = (int)$product;
+
+			if ($check_parent && $parent_id = wp_get_post_parent_id($product_ids[0])) {
+				$product_ids[] = $parent_id;
+			}
 		}
 
-		// if product or product's parent is specifically excluded, immediately fail
-		$excl_products = $stock->exclude_products();
+		$main_id = end($product_ids);
 
-		if ($excl_products && (in_array($product_id, $excl_products) || ($parent_id && in_array($parent_id, $excl_products)))) {
+		if ($check_bundles || ($check_bundles === null && $check_bundles = function_exists('wc_pb_get_bundled_product_map'))) {
+			$bundle_ids = wc_pb_get_bundled_product_map($main_id);
+
+			if ($bundle_ids) {
+				$product_ids = array_merge($product_ids, array_keys(array_flip($bundle_ids)));
+			}
+		}
+
+		// if product or product ancestors are specifically excluded, immediately fail
+		if (($excl_products = $stock->exclude_products()) && self::ids_in_array($product_ids, $excl_products)) {
 			return false;
 		}
 
-		// if product or product's parent is specifically included, immediately pass
-		$incl_products = $stock->products();
-
-		if ($incl_products && (in_array($product_id, $incl_products) || ($parent_id && in_array($parent_id, $incl_products)))) {
+		// if product or product ancestors are specifically included, immediately pass
+		if (($incl_products = $stock->products()) && self::ids_in_array($product_ids, $incl_products)) {
 			return true;
 		}
 
@@ -301,7 +317,7 @@ class Matches
 			if ($product instanceof \WC_Product) {
 				$product_type = $product->get_type();
 			} else {
-				$product_type = \WC_Product_Factory::get_product_type($parent_id ?: $product_id);
+				$product_type = \WC_Product_Factory::get_product_type($main_id);
 			}
 
 			if ($product_type === 'variation') {
@@ -318,15 +334,15 @@ class Matches
 		$excl_cats = $stock->exclude_categories();
 
 		if ($incl_cats || $excl_cats) {
-			$product_cats = Products::get_all_product_category_ids($parent_id ?: $product_id);
+			$product_cats = Products::get_all_product_category_ids($main_id);
 
 			// if none of the product's categories are descendants of the included categories, fail
-			if ($incl_cats && (!$product_cats || !array_intersect($product_cats, $incl_cats))) {
+			if ($incl_cats && (!$product_cats || !self::ids_in_array($product_cats, $incl_cats))) {
 				return false;
 			}
 
 			// if any of the product's categories are descendants of the excluded categories, fail
-			if ($excl_cats && $product_cats && array_intersect($product_cats, $excl_cats)) {
+			if ($excl_cats && $product_cats && self::ids_in_array($product_cats, $excl_cats)) {
 				return false;
 			}
 		}
@@ -337,6 +353,16 @@ class Matches
 		}
 
 		return true;
+	}
+
+	protected static function ids_in_array($ids, $array) {
+		foreach ($ids as $id) {
+			if (in_array($id, $array)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -680,7 +706,7 @@ class Matches
 			->asc('s.priority')
 			->val('s.multiplier');
 
-		return $multiplier === null ? 1 : (float)$multiplier;
+		return (string)$multiplier === '' ? 1 : (float)$multiplier;
 	}
 
 	/**
@@ -698,11 +724,7 @@ class Matches
 
 		$multiplier = self::get_term_quantity_multiplier($stock->id(), $attribute, $term_id);
 
-		if ($multiplier == 1) {
-			return $stock->quantity();
-		} else {
-			return floor($stock->quantity() / $multiplier);
-		}
+		return Limits::get_limit_qty($stock->quantity(), $multiplier);
 	}
 
 	/**
@@ -774,7 +796,6 @@ class Matches
 			->join(DB::$wpdb->posts, 'p')->on('p.ID = s.stock_id')
 			->where('p.post_type', AttributeStock::POST_TYPE)
 			->where('p.post_status', 'publish')
-			->where("s.multiplier != '0'")
 			->where('r.attribute_id', array_keys($attribute_ids))
 			->where('r.term_id', array_merge([0], ...$attribute_ids))
 			->col('s.id');
@@ -846,13 +867,13 @@ class Matches
 			}
 
 			if (!isset($matches[$stock_id]['s'][$set_id])) {
-				$multiplier = $row['multiplier'] ? (float)$row['multiplier'] : 1;
+				$multiplier = $row['multiplier'] === '' ? 1 : (float)$row['multiplier'];
 
 				if ($multiplier != 1) {
 					$matches[$stock_id]['s'][$set_id]['x'] = $multiplier;
 				}
 
-				$available = floor($stock->quantity() / $multiplier);
+				$available = Limits::get_limit_qty($stock->quantity(), $multiplier);
 
 				if ($available > $max_quantity) {
 					$max_quantity = $available;
@@ -896,10 +917,6 @@ class Matches
 		$tax_query_list = [];
 
 		foreach ($match_sets as $match_set) {
-			if (isset($match_set['multiplier']) && $match_set['multiplier'] == 0) {
-				continue;
-			}
-
 			$tax_queries = [];
 
 			// build tax query
@@ -940,92 +957,170 @@ class Matches
 	}
 
 	/**
-	 * Retrieves a list of all products (not variations) matching an attribute stock item.
+	 * Queries a list of all products (not variations) matching an attribute stock item.
 	 *
-	 * Important: This can be a fairly intensive operation, depending on the number of products
-	 * being matched. It should be used sparingly only where necessary, with caching and the
-	 * `$exclude` parameter used appropriately.
+	 * Important: This can be a fairly intensive operation. It should be used sparingly only
+	 * when necessary, with appropriate use of the `$exclude` parameter. Results should also
+	 * be cached in most cases where possible.
 	 *
-	 * @param AttributeStock|int $stock Attribute stock item object or ID
+	 * @param AttributeStock|int|array<AttributeStock|int> $stock Attribute stock item objects / IDs
 	 * @param int[] $exclude Product IDs to exclude
 	 *
 	 * @return array List of matching product IDs
 	 */
-	public static function get_matching_products($stock, $exclude = [])
+	public static function query_matching_products($stock, $exclude = [])
 	{
+		if (is_array($stock)) {
+			$product_ids = [];
+
+			foreach ($stock as $stock_item) {
+				$matched_ids = self::query_matching_products($stock_item, $exclude);
+
+				if ($matched_ids) {
+					$product_ids[] = $matched_ids;
+					$exclude = array_merge($exclude, $matched_ids);
+				}
+			}
+
+			return $product_ids ? array_merge(...$product_ids) : $product_ids;
+		}
+
 		if (!$stock instanceof AttributeStock) {
 			$stock = AttributeStock::instance($stock);
 		}
 
-		if (!$stock->exists()) return [];
+		$match_sets = self::get_sets($stock->id());
+		if (!$match_sets) return [];
 
-		$cache_key = 'matching_products_' . $stock->id();
-		$cache_tags = ['stock', 'match_sets'];
+		$tax_query = self::get_sets_tax_query($match_sets);
+		if (!$tax_query) return [];
 
-		$product_ids = Mewz_WCAS()->cache->get($cache_key, $cache_tags);
+		$args = [
+			'post_status' => ['publish', 'private', 'pending'],
+			'tax_query' => $tax_query,
+			'return' => 'ids',
+			'limit' => -1,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'no_found_rows' => true,
+			'suppress_filters' => true, // TODO: Is it safe to use this?
+		];
 
-		if ($product_ids === null) {
-			$match_sets = self::get_sets($stock->id());
+		$include = $stock->products();
+		if ($include) $args['include'] = $include;
 
-			if (!$match_sets) {
-				Mewz_WCAS()->cache->set($cache_key, [], $cache_tags);
-				return [];
+		$exclude = array_keys(array_flip(array_merge($stock->exclude_products(), $exclude)));
+		if ($exclude) $args['exclude'] = $exclude;
+
+		$type = $stock->product_types();
+		if ($type) $args['type'] = $type;
+
+		$found_ids = wc_get_products($args);
+		$product_ids = [];
+
+		foreach ($found_ids as $found_id) {
+			$found_id = (int)$found_id;
+
+			if (!Products::is_product_excluded($found_id) && (in_array($found_id, $include, true) || self::validate_filters($stock, $found_id, false))) {
+				$product_ids[] = $found_id;
 			}
-
-			$tax_query = self::get_sets_tax_query($match_sets);
-
-			if (!$tax_query) {
-				Mewz_WCAS()->cache->set($cache_key, [], $cache_tags);
-				return [];
-			}
-
-			$args = [
-				'post_status' => ['publish', 'private', 'pending'],
-				'return' => 'ids',
-				'tax_query' => [$tax_query],
-				'limit' => -1,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
-				'no_found_rows' => true,
-			];
-
-			if ($products = $stock->products()) {
-				$args['include'] = $products;
-			}
-
-			if ($exclude) {
-				$args['exclude'] = $exclude;
-			}
-
-			if ($exclude_products = $stock->exclude_products()) {
-				$args['exclude'] = !empty($args['exclude']) ? array_unique(array_merge($args['exclude'], $exclude_products)) : $exclude_products;
-			}
-
-			if ($product_types = $stock->product_types()) {
-				$args['type'] = $product_types;
-			}
-
-			$found_ids = wc_get_products($args);
-			$product_ids = [];
-
-			foreach ($found_ids as $found_id) {
-				$found_id = (int)$found_id;
-
-				if (!Products::is_product_excluded($found_id) && self::validate_filters($stock, $found_id, false)) {
-					$product_ids[] = $found_id;
-				}
-			}
-
-			$product_ids = apply_filters('mewz_wcas_matching_products', $product_ids, $stock, $match_sets, $exclude);
-
-			if (!$exclude) {
-				Mewz_WCAS()->cache->set($cache_key, $product_ids, $cache_tags);
-			}
-		}
-		elseif ($exclude) {
-			$product_ids = array_diff($product_ids, $exclude);
 		}
 
 		return $product_ids;
+	}
+
+	/**
+	 * Gets an ID list of all top-level products that match all out of stock attribute stock items.
+	 *
+	 * Note that out of stock doesn't necessarily mean zero stock.
+	 *
+	 * Warning: This is a pretty expensive operation. It should ideally not be called in a blocking way.
+	 *
+	 * @return int[]
+	 */
+	public static function get_oos_products()
+	{
+		$cache_key = 'oos_products';
+		$product_ids = Mewz_WCAS()->cache->get_transient($cache_key);
+
+		if ($product_ids === null) {
+			if (!Limits::product_limits_active()) {
+				return [];
+			}
+
+			$stock_ids = self::get_oos_stock_items();
+
+			if (!$stock_ids) {
+				Mewz_WCAS()->cache->set_transient($cache_key, [], MONTH_IN_SECONDS);
+				return [];
+			}
+
+			$matched_ids = self::query_matching_products($stock_ids);
+			$product_ids = [];
+
+			foreach ($matched_ids as $product_id) {
+				$product = wc_get_product($product_id);
+
+				if ($product && !$product->is_in_stock()) {
+					$product_ids[] = $product->get_id();
+				}
+			}
+
+			Mewz_WCAS()->cache->set_transient($cache_key, $product_ids, MONTH_IN_SECONDS);
+
+			do_action('mewz_wcas_oos_products_updated', $product_ids, $stock_ids);
+		}
+
+		return $product_ids;
+	}
+
+	/**
+	 * Gets an ID list of all out of stock attribute stock items.
+	 *
+	 * Note that out of stock doesn't necessarily mean zero stock.
+	 *
+	 * @return int[]
+	 */
+	public static function get_oos_stock_items()
+	{
+		global $wpdb;
+
+		$cache_key = 'oos_stock_items';
+		$stock_ids = Mewz_WCAS()->cache->get_transient($cache_key);
+
+		if ($stock_ids === null) {
+			$pfx = $wpdb->prefix;
+			$match_sets_table = self::SETS_TABLE;
+			$no_stock_amount = WooCommerce::no_stock_amount();
+
+			$stock_ids = $wpdb->get_col("
+				SELECT DISTINCT p.ID FROM {$pfx}posts p
+				    
+				LEFT JOIN {$pfx}postmeta limit_products ON limit_products.post_id = p.ID AND limit_products.meta_key = '_limit_products'
+				LEFT JOIN {$pfx}postmeta quantity ON quantity.post_id = p.ID AND quantity.meta_key = '_quantity'
+				LEFT JOIN {$pfx}{$match_sets_table} s ON s.stock_id = p.ID
+				
+				WHERE p.post_type = 'mewz_attribute_stock'
+				  AND p.post_status = 'publish'
+				  AND (
+				      limit_products.meta_value = '1'
+				      OR limit_products.meta_value IS NULL
+				  )
+				  AND (
+				      s.multiplier = '0'
+				      OR FLOOR(0+quantity.meta_value / IF(s.multiplier = '', 1, 0+s.multiplier)) <= {$no_stock_amount}
+				  )
+				
+				ORDER BY p.ID
+			");
+
+			$stock_ids = array_map('intval', $stock_ids);
+
+			Mewz_WCAS()->cache->set_transient($cache_key, $stock_ids, MONTH_IN_SECONDS);
+
+			do_action('mewz_wcas_oos_stock_items_updated', $stock_ids);
+		}
+
+		return $stock_ids;
 	}
 }

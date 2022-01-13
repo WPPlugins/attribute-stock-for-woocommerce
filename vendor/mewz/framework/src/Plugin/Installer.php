@@ -8,6 +8,9 @@ class Installer
 	/** @var Plugin */
 	protected $plugin;
 
+	/** @var bool */
+	protected $initialized_db = false;
+
 	public function __construct(Plugin $plugin)
 	{
 		$this->plugin = $plugin;
@@ -23,8 +26,7 @@ class Installer
 		if (!$this->plugin->db_version) {
 			$this->install();
 		} else {
-			// update db schema on re-activation in case tables have been externally removed
-			$this->update_schema();
+			$this->initialize_db();
 		}
 	}
 
@@ -32,19 +34,31 @@ class Installer
 
 	public function install()
 	{
-		$this->update_schema();
+		$this->initialize_db();
 
 		add_option($this->plugin->prefix . '_version', $this->plugin->version);
 	}
 
 	public function update()
 	{
-		$this->update_schema();
+		$this->initialize_db();
 		$this->migrations();
 
 		update_option($this->plugin->prefix . '_version', $this->plugin->version);
 
 		$this->plugin->db_version = $this->plugin->version;
+	}
+
+	public function initialize_db()
+	{
+		if ($this->initialized_db) {
+			return;
+		}
+
+		$this->update_schema();
+		$this->initial_data();
+
+		$this->initialized_db = true;
 	}
 
 	public function update_schema()
@@ -55,11 +69,9 @@ class Installer
 		}
 	}
 
-	public function migrations()
-	{
-	}
+	public function initial_data() {}
 
-	public function uninstall()
-	{
-	}
+	public function migrations() {}
+
+	public function uninstall() {}
 }

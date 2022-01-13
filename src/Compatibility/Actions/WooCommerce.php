@@ -16,8 +16,8 @@ class WooCommerce extends Action
 		// fix product search field variation formatting (see https://github.com/woocommerce/woocommerce/issues/27154)
 		add_filter('woocommerce_json_search_found_products', [$this, 'json_search_found_products'], 5);
 
-		// ensure product limiting doesn't override product props in places where edit context *should always* be used but isn't
-		add_filter('mewz_wcas_limit_product_stock', [$this, 'limit_product_stock'], 99999);
+		// ensure product limiting doesn't override product props in places where edit context should *always* be used
+		add_filter('mewz_wcas_limit_product_stock', [$this, 'limit_product_stock'], 999999);
 	}
 
 	public function ajax_before_json_search_products()
@@ -38,23 +38,6 @@ class WooCommerce extends Action
 		return $results;
 	}
 
-	public function limit_product_stock($limit)
-	{
-		global $pagenow;
-
-		// don't limit during variation ajax actions
-		if ($this->context->ajax && isset($_REQUEST['action']) && in_array($_REQUEST['action'], ['woocommerce_add_variation', 'woocommerce_load_variations'])) {
-			return false;
-		}
-
-		// don't limit on the product edit page
-		if ($pagenow == 'post.php' && !empty($_GET['post']) && get_post_type($_GET['post']) === 'product') {
-			return false;
-		}
-
-		return $limit;
-	}
-
 	public function check_referrer()
 	{
 		// make sure we only modify the results for our own edit pages
@@ -72,5 +55,24 @@ class WooCommerce extends Action
 				&& strpos($referer, 'post_type=mewz_attribute_stock') !== false
 			);
 		}
+	}
+
+	public function limit_product_stock($limit)
+	{
+		global $pagenow;
+
+		if ($limit) {
+			// don't limit on the product edit page
+			if ($pagenow == 'post.php' && !empty($_GET['post']) && get_post_type($_GET['post']) === 'product') {
+				return false;
+			}
+
+			// don't limit during variation ajax actions
+			if ($this->context->ajax && isset($_REQUEST['action']) && in_array($_REQUEST['action'], ['woocommerce_add_variation', 'woocommerce_save_variations', 'woocommerce_load_variations'])) {
+				return false;
+			}
+		}
+
+		return $limit;
 	}
 }

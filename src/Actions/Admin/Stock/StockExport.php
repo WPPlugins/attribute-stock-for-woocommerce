@@ -50,7 +50,8 @@ class StockExport extends Action
 			$this->redirect(['error' => __('The uploaded CSV file is invalid and cannot be imported.', 'woocommerce-attribute-stock')]);
 		}
 
-		$imported = 0;
+		$added = 0;
+		$updated = 0;
 		$skipped = 0;
 
 		while ($line = fgetcsv($csv)) {
@@ -62,24 +63,34 @@ class StockExport extends Action
 				$row[strtolower(trim($col))] = isset($line[$i]) ? trim($line[$i]) : '';
 			}
 
-			if (Export::import_row($row)) {
-				$imported++;
+			$result = Export::import_row($row);
+
+			if ($result === 'added') {
+				$added++;
+			} elseif ($result === 'updated') {
+				$updated++;
 			} else {
 				$skipped++;
 			}
 		}
 
-		if ($imported) {
-			$messages['success'] = sprintf(_n('%d attribute stock was imported successfully.', '%d attribute stocks were imported successfully.', $imported, 'woocommerce-attribute-stock'), $imported);
-
-			if ($skipped) {
-				$messages['warning'] = sprintf(_n('%d row was skipped. It may contain invalid data or match an item that already exists.', '%d rows were skipped. They may contain invalid data or match items that already exist.', $skipped, 'woocommerce-attribute-stock'), $skipped);
-			}
-		} else {
-			$messages['error'] = __('No attribute stocks were imported. Make sure the CSV file is valid and contains unique items that don\'t already exist.', 'woocommerce-attribute-stock');
+		if ($added) {
+			$messages['success'] = sprintf(_n('%d attribute stock item was added successfully.', '%d attribute stock items were added successfully.', $added, 'woocommerce-attribute-stock'), $added);
 		}
 
-		$this->redirect($messages);
+		if ($updated) {
+			$messages['info'] = sprintf(_n('%d attribute stock item was updated successfully.', '%d attribute stock items were updated successfully.', $updated, 'woocommerce-attribute-stock'), $updated);
+		}
+
+		if ($skipped) {
+			$messages['warning'] = sprintf(_n('%d row was skipped due to invalid data.', '%d rows were skipped due to invalid data.', $skipped, 'woocommerce-attribute-stock'), $skipped);
+		}
+
+		if (!$added && !$updated) {
+			$messages['error'] = __('No attribute stock items were imported. Please check the file and try again.', 'woocommerce-attribute-stock');
+		}
+
+		$this->redirect(isset($messages) ? $messages : null);
 	}
 
 	/**

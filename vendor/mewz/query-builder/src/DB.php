@@ -78,25 +78,6 @@ class DB
 	}
 
 	/**
-	 * Execute a SQL query with optional value bindings.
-	 *
-	 * @see DB::bind()
-	 *
-	 * @param string $sql
-	 * @param mixed ...$values
-	 *
-	 * @return int|false
-	 */
-	public static function query($sql, ...$values)
-	{
-		if ($values) {
-			$sql = self::bind($sql, ...$values);
-		}
-
-		return self::$wpdb->query($sql);
-	}
-
-	/**
 	 * Prepare a SQL statement or phrase by binding raw values to it.
 	 *
 	 * Can use `DB::RAW` modifier to avoid escaping and quoting values. Useful for preparing LIKE strings.
@@ -245,7 +226,7 @@ class DB
 	 */
 	public static function esc($string)
 	{
-		if (self::$mysqli !== null) {
+		if (self::$mysqli) {
 			return self::$mysqli->real_escape_string($string);
 		} else {
 			return self::$wpdb->_real_escape($string);
@@ -291,6 +272,26 @@ class DB
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Execute a SQL query with optional value bindings.
+	 *
+	 * @see DB::bind()
+	 *
+	 * @param string $sql
+	 * @param mixed ...$values
+	 *
+	 * @return int|bool Boolean true for CREATE, ALTER, TRUNCATE and DROP queries. Number of rows
+	 *                  affected/selected for all other queries. Boolean false on error.
+	 */
+	public static function query($sql, ...$values)
+	{
+		if ($values) {
+			$sql = self::bind($sql, ...$values);
+		}
+
+		return self::$wpdb->query($sql);
 	}
 
 	/**

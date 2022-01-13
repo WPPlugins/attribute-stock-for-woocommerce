@@ -39,6 +39,16 @@ class Installer extends Plugin\Installer
 		";
 	}
 
+	public function initial_data()
+	{
+		if (!MEWZ_WCAS_LITE) {
+			add_option('mewz_wcas_limit_product_stock', 'auto');
+			add_option('mewz_wcas_allow_backorders', 'no');
+			add_option('mewz_wcas_outofstock_variations', 'outofstock');
+			add_option('mewz_wcas_unmatched_any_variations', 'no');
+		}
+	}
+
 	public function uninstall()
 	{
 		if (defined('MEWZ_DELETE_DATA') && MEWZ_DELETE_DATA) {

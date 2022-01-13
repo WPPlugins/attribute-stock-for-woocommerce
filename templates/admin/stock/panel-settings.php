@@ -6,7 +6,7 @@ defined('ABSPATH') or die;
  * @var Mewz\WCAS\Models\AttributeStock $stock
  */
 
-$upgrade_hint = MEWZ_WCAS_LITE ? '</span> <span class="upgrade-hint">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->buy_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : '';
+$upgrade_hint = MEWZ_WCAS_LITE ? '</span> <span class="upgrade-hint">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : '';
 
 woocommerce_wp_text_input([
 	'label' => __('Low stock threshold', 'woocommerce'),

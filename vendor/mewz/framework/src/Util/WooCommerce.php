@@ -10,13 +10,7 @@ class WooCommerce
 
 	public static function hide_out_of_stock()
 	{
-	    static $value;
-
-	    if ($value === null) {
-	    	$value = wc_string_to_bool(get_option('woocommerce_hide_out_of_stock_items'));
-	    }
-
-	    return $value;
+	    return wc_string_to_bool(get_option('woocommerce_hide_out_of_stock_items'));
 	}
 
 	public static function no_stock_amount()

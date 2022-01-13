@@ -155,6 +155,8 @@ class Orders
 			$quantity = $reduce ? self::get_effective_order_item_quantity($order_item) : $reduced_qty;
 		}
 
+		$quantity = apply_filters('mewz_wcas_update_order_item_quantity', $quantity, $matches, $order_item, $attributes, $product, $operation);
+
 		if (!$quantity) return false;
 
 		$changes = [];

@@ -15,7 +15,7 @@ use Mewz\Framework\Services\Envato;
  */
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.2.0';
+	public $fw_version = '1.3.0';
 
 	public $version;
 	public $name;
@@ -167,12 +167,17 @@ class Plugin implements Base\ServiceAccess
 
 	protected function get_context()
 	{
-		return new Services\Context();
+		return new Services\Context($this);
 	}
 
 	protected function get_scripts()
 	{
 		return new Services\Scripts($this, str_replace('_', '-', $this->prefix));
+	}
+
+	protected function get_tasks()
+	{
+		return new Services\Tasks($this);
 	}
 
 	protected function get_view()

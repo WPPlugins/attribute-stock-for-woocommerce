@@ -10,6 +10,7 @@ class UpdateOrderStock extends Action
 	{
 		add_filter('woocommerce_hidden_order_itemmeta', [$this, 'hidden_order_itemmeta']);
 
+		add_action('woocommerce_before_order_item_object_save', [$this, 'before_order_item_object_save'], 10, 2);
 	    add_action('woocommerce_reduce_order_stock', [$this, 'reduce_order_stock']);
 	    add_action('woocommerce_restore_order_stock', [$this, 'restore_order_stock']);
 	    add_action('woocommerce_before_delete_order_item', [$this, 'before_delete_order_item']);
@@ -22,6 +23,14 @@ class UpdateOrderStock extends Action
 		$meta_keys[] = Orders::REDUCED_STOCK_META;
 
 		return $meta_keys;
+	}
+
+	public function before_order_item_object_save($item, $data_store)
+	{
+		// ensure new order items are always created without reduced stock meta (e.g. when duplicating orders)
+		if (!$item->get_id()) {
+			$item->delete_meta_data(Orders::REDUCED_STOCK_META);
+		}
 	}
 
 	public function reduce_order_stock($order)
