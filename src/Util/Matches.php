@@ -722,9 +722,10 @@ class Matches
 			$stock = AttributeStock::instance($stock);
 		}
 
+		$stock_qty = $stock->quantity();
 		$multiplier = self::get_term_quantity_multiplier($stock->id(), $attribute, $term_id);
 
-		return Limits::get_limit_qty($stock->quantity(), $multiplier);
+		return $multiplier <= 0 ? 0 : floor($stock_qty / $multiplier);
 	}
 
 	/**

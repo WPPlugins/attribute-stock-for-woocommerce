@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,12 +58,12 @@ Receive email notifications for low stock and out of stock attributes.
 Manage your attribute stock from external software with our fully integrated WooCommerce REST API endpoint.
 
 **Highly compatible**
-Works with 99% of other plugins*, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, WP-Lister, WPML, Polylang, etc.
+Works with 99% of other plugins*, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, Waitlists, WP-Lister, WPML, Polylang, etc.
 
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
 
-\* *Please note that WordPress Multisite and multi-store synchronisation is not currently supported.*
+\* *Please note that WordPress Multisite and multi-store synchronisation is not currently supported or planned.*
 
 ### 🧩 More Examples
 
@@ -123,6 +123,9 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.1 (2022-01-16) =
+* Fixed a PHP error in the Lite version.
 
 = 1.7.0 (2022-01-13) =
 * WooCommerce 6.1 compatibility.
