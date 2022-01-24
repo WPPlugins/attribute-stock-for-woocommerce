@@ -998,7 +998,7 @@ class Matches
 
 		$args = [
 			'post_status' => ['publish', 'private', 'pending'],
-			'tax_query' => $tax_query,
+			'tax_query' => [$tax_query],
 			'return' => 'ids',
 			'limit' => -1,
 			'update_post_meta_cache' => false,
@@ -1067,9 +1067,11 @@ class Matches
 				}
 			}
 
+			$product_ids = apply_filters('mewz_wcas_oos_product_ids', $product_ids, $stock_ids, $matched_ids);
+
 			Mewz_WCAS()->cache->set_transient($cache_key, $product_ids, MONTH_IN_SECONDS);
 
-			do_action('mewz_wcas_oos_products_updated', $product_ids, $stock_ids);
+			do_action('mewz_wcas_oos_products_updated', $product_ids, $stock_ids, $matched_ids);
 		}
 
 		return $product_ids;
@@ -1115,7 +1117,9 @@ class Matches
 				ORDER BY p.ID
 			");
 
-			$stock_ids = array_map('intval', $stock_ids);
+			$stock_ids = array_keys(array_flip($stock_ids));
+
+			$stock_ids = apply_filters('mewz_wcas_oos_stock_ids', $stock_ids);
 
 			Mewz_WCAS()->cache->set_transient($cache_key, $stock_ids, MONTH_IN_SECONDS);
 

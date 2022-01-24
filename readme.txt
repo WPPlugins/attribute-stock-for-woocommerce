@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -63,7 +63,7 @@ Works with 99% of other plugins*, such as variation swatches, POS systems, Subsc
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
 
-\* *Please note that WordPress Multisite and multi-store synchronisation is not currently supported or planned.*
+\* *Please note that WordPress Multisite and multi-store synchronisation is not currently supported.*
 
 ### 🧩 More Examples
 
@@ -123,6 +123,10 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.2 (2022-01-23) =
+- Fixed an issue with hiding out of stock products.
+- Added filters to allow modifying cached out of stock IDs.
 
 = 1.7.1 (2022-01-16) =
 * Fixed a PHP error in the Lite version.
