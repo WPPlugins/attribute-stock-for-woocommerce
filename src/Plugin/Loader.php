@@ -252,6 +252,16 @@ class Loader extends Plugin\Loader
 		$this->action(Compatibility\Actions\WooCommerce::class);
 
 		if (!MEWZ_WCAS_LITE) {
+			// WooCommerce WPML
+			if (defined('WCML_VERSION')) {
+				$this->action(Compatibility\Actions\WPML::class);
+			}
+
+			// Polylang for WooCommerce
+			if (defined('PLLWC_VERSION')) {
+				$this->action(Compatibility\Actions\Polylang::class);
+			}
+
 			// WP Rocket
 			if (defined('WP_ROCKET_VERSION')) {
 				$this->action(Compatibility\Actions\WPRocket::class);

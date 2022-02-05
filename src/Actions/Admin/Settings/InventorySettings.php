@@ -30,7 +30,7 @@ class InventorySettings extends Action
 				'options' => [
 					'auto' => __('Auto', 'woocommerce-attribute-stock'),
 					'yes' => __('Everywhere', 'woocommerce'),
-					'no' => __('Disable'),
+					'no' => __('Disabled'),
 				],
 			];
 
@@ -59,7 +59,7 @@ class InventorySettings extends Action
 			];
 
 			$settings[] = [
-				'title' => __('Unmatched "Any" variations', 'woocommerce'),
+				'title' => __('Unmatched "Any" variations', 'woocommerce-attribute-stock'),
 				'id' => 'mewz_wcas_unmatched_any_variations',
 				'type' => 'select',
 				'desc' => __('Select how "Any" variation options that don\'t match attribute stock will be displayed on the frontend. Only affects variations with "Any" selected for some or all attribute terms.', 'woocommerce-attribute-stock'),
@@ -73,13 +73,18 @@ class InventorySettings extends Action
 				],
 			];
 
-			/*$settings[] = [
-				'title' => __('Delete data on uninstall', 'woocommerce'),
-				'id' => 'mewz_wcas_delete_on_uninstall',
-				'type' => 'checkbox',
-				'desc' => __('Permanently delete all attribute stock data when uninstalling WooCommerce Attribute Stock', 'woocommerce-attribute-stock'),
-				'default' => 'no',
-			];*/
+			$settings[] = [
+				'title' => __('Trigger product stock actions', 'woocommerce-attribute-stock'),
+				'id' => 'mewz_wcas_trigger_product_stock_actions',
+				'type' => 'select',
+				'desc' => __('Trigger product stock change actions when attribute stock changes. Many plugins require these actions to know when stock changes on your site. However, in some cases this might cause issues with certain plugins, or simply not be needed and use unnecessary server resources.', 'woocommerce-attribute-stock'),
+				'desc_tip' => true,
+				'class' => 'wc-enhanced-select',
+				'options' => [
+					'yes' => __('Enabled'),
+					'no' => __('Disabled'),
+				],
+			];
 
 			$settings[] = [
 				'id' => 'mewz_wcas_options',

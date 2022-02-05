@@ -24,11 +24,7 @@ class Products
 	 */
 	public static function is_product_allowed($product, $allow_variable = false)
 	{
-		if (!$product instanceof \WC_Product) {
-			return false;
-		}
-
-		if ($product instanceof \WC_Product_Grouped || $product instanceof \WC_Product_External) {
+		if (!$product instanceof \WC_Product || $product instanceof \WC_Product_Grouped || $product instanceof \WC_Product_External) {
 			return false;
 		}
 

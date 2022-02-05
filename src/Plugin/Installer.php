@@ -46,6 +46,7 @@ class Installer extends Plugin\Installer
 			add_option('mewz_wcas_allow_backorders', 'no');
 			add_option('mewz_wcas_outofstock_variations', 'outofstock');
 			add_option('mewz_wcas_unmatched_any_variations', 'no');
+			add_option('mewz_wcas_trigger_product_stock_actions', 'yes');
 		}
 	}
 

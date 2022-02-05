@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.8
+Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -58,7 +58,7 @@ Receive email notifications for low stock and out of stock attributes.
 Manage your attribute stock from external software with our fully integrated WooCommerce REST API endpoint.
 
 **Highly compatible**
-Works with 99% of other plugins*, such as variation swatches, POS systems, Subscriptions, Product Bundles, Cart Stock Reducer, Waitlists, WP-Lister, WPML, Polylang, etc.
+Works well with many plugins, such as Variation Swatch plugins, POS systems, Subscriptions, Product Bundles, Waitlists, Cart Stock Reducer, WP-Lister, WPML, Polylang, and more.
 
 **Developer friendly**
 Almost anything that can't already be configured can be added or changed with actions and filters.
@@ -124,9 +124,16 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 
 == Changelog ==
 
-= 1.7.2 (2022-01-23) =
-- Fixed an issue with hiding out of stock products.
-- Added filters to allow modifying cached out of stock IDs.
+= 1.7.3 (2022-02-05) =
+* WordPress 5.9 compatibility.
+* Fixed "Any" variations not working properly with some settings.
+* Fixed multiple admin stock list filters not combining queries correctly.
+* Fixed WPML and Polylang syncing overridden stock to product translations.
+* Added a setting to allow disabling product stock action triggering.
+
+= 1.7.2 (2022-01-24) =
+* Fixed an issue with hiding out of stock products.
+* Added filters to allow modifying cached out of stock IDs.
 
 = 1.7.1 (2022-01-16) =
 * Fixed a PHP error in the Lite version.

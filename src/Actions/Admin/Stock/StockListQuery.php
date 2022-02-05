@@ -183,7 +183,7 @@ class StockListQuery extends Action
 					->col('p.ID');
 
 				if ($attr_level_ids) {
-					$stock_ids = array_unique(array_merge($stock_ids, $attr_level_ids));
+					$stock_ids = array_merge($stock_ids, $attr_level_ids);
 				}
 			}
 
@@ -209,11 +209,17 @@ class StockListQuery extends Action
 	{
 		if ($query->get('p') === -1) return;
 
-		$post_ids = $post_ids ? (array)$post_ids : [];
+		$post_ids = $post_ids ? array_keys(array_flip((array)$post_ids)) : [];
 		$current = $query->get('post__in');
 
 		if ($current) {
-			$post_ids = array_keys(array_flip(array_merge((array)$current, $post_ids)));
+			$current = (array)$current;
+
+			if (is_string(current($current))) {
+				$current = array_keys(array_flip($current));
+			}
+
+			$post_ids = array_intersect((array)$current, $post_ids);
 	    }
 
 		if ($post_ids) {
