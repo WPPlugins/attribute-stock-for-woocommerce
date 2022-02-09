@@ -10,8 +10,8 @@ class StockExport extends Action
 {
 	public function __hooks()
 	{
-		add_action('admin_action_mewz_wcas_export', [$this, 'export_csv']);
-		add_action('admin_action_mewz_wcas_import', [$this, 'import_csv']);
+		add_action('admin_post_mewz_wcas_export', [$this, 'export_csv']);
+		add_action('admin_post_mewz_wcas_import', [$this, 'import_csv']);
 	}
 
 	public function export_csv()

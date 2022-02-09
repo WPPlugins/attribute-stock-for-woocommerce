@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.7.3
+Stable tag: 1.7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -123,6 +123,10 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.4 (2022-02-09) =
+* Fixed "Allow backorders" global setting not working in some cases.
+* Fixed CSV export URL conflicting with some plugins.
 
 = 1.7.3 (2022-02-05) =
 * WordPress 5.9 compatibility.

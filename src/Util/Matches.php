@@ -198,7 +198,7 @@ class Matches
 			$query = "
 				SELECT stock_id, multiplier, SUM(multiplier) AS multiplier_all
 				FROM (
-					SELECT s.stock_id, r.set_id, IF(s.multiplier = '', 1, +s.multiplier) AS multiplier
+					SELECT s.stock_id, r.set_id, IF(s.multiplier = '', 1, 0+s.multiplier) AS multiplier
 					FROM {$sets_table} s
 					JOIN {$rows_table} r ON r.set_id = s.id
 					WHERE {$conditions}

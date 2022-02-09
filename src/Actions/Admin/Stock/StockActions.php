@@ -71,11 +71,18 @@ class StockActions extends Action
 
 	public function export_js_header_actions()
 	{
-		if ($this->context->screen_id === 'edit-mewz_attribute_stock') {
-			$this->scripts->export_js('@admin/stock-list', 'mewz_wcas_header_actions', [
-				'html' => trim($this->view->render('admin/stock/header-actions', [], true)),
-			]);
+		if ($this->context->screen_id !== 'edit-mewz_attribute_stock') {
+			return;
 		}
+
+		$params = [
+			'import_url' => admin_url('admin-post.php?action=mewz_wcas_import&_wpnonce=' . wp_create_nonce('mewz_wcas_import')),
+			'export_url' => admin_url('admin-post.php?action=mewz_wcas_export&_wpnonce=' . wp_create_nonce('mewz_wcas_export')),
+		];
+
+		$this->scripts->export_js('@admin/stock-list', 'mewz_wcas_header_actions', [
+			'html' => trim($this->view->render('admin/stock/header-actions', $params, true)),
+		]);
 	}
 
 	public function post_row_actions($actions, $post)
