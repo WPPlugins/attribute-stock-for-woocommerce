@@ -72,7 +72,13 @@ class Products
 				$parent = $product ? $product->get_parent_id() : wp_get_post_parent_id($product_id);
 			}
 
-			$excluded = self::is_product_excluded($parent);
+			if ($parent) {
+				$parent_id = $parent instanceof \WC_Product ? $parent->get_id() : (int)$parent;
+
+				if ($parent_id !== $product_id) {
+					$excluded = self::is_product_excluded($parent);
+				}
+			}
 		}
 
 		$excluded = apply_filters('mewz_wcas_is_product_excluded', $excluded, $product_id);

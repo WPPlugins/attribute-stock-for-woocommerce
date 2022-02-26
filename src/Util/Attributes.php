@@ -150,6 +150,8 @@ class Attributes
 		$slugged = [];
 
 		foreach ($attributes as $taxonomy => $terms) {
+			if (!is_array($terms)) continue;
+
 			foreach ($terms as $term) {
 				if (is_string($term)) {
 					$slugged[$taxonomy][] = $term;

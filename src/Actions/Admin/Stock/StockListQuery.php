@@ -5,6 +5,7 @@ use Mewz\Framework\Base\Action;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Matches;
+use Mewz\WCAS\Util\Products;
 
 class StockListQuery extends Action
 {
@@ -26,6 +27,7 @@ class StockListQuery extends Action
 		$this->query_orderby($query);
 		$this->query_filter_stock($query);
 		$this->query_filter_category($query);
+		$this->query_filter_product($query);
 		$this->query_filter_attribute($query);
 	}
 
@@ -160,6 +162,23 @@ class StockListQuery extends Action
 		}
 	}
 
+	public function query_filter_product(\WP_Query $query)
+	{
+		if (empty($_REQUEST['product_id'])) return;
+
+		$product_id = (int)$_REQUEST['product_id'];
+		$product = wc_get_product($product_id);
+
+		if (!$product) return;
+
+		$attributes = Products::get_product_attributes($product);
+		$matches = Matches::match_product_stock($product_id, $attributes, 'edit');
+
+		$stock_ids = $matches ? array_column($matches, 'stock_id') : [];
+
+		$this->set_query_post_ids($query, $stock_ids);
+	}
+
 	public function query_filter_attribute(\WP_Query $query)
 	{
 		if (!empty($_REQUEST['attribute'])) {
@@ -219,7 +238,7 @@ class StockListQuery extends Action
 				$current = array_keys(array_flip($current));
 			}
 
-			$post_ids = array_intersect((array)$current, $post_ids);
+			$post_ids = $post_ids && $current ? array_intersect($current, $post_ids) : [];
 	    }
 
 		if ($post_ids) {

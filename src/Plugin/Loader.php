@@ -41,8 +41,9 @@ class Loader extends Plugin\Loader
 		add_action('rest_api_init', [$this, 'rest_api_init'], 5);
 
 		// handle background tasks
-		add_action('wp_ajax_mewz_wcas_task', [$this, 'handle_task']);
-		add_action('wp_ajax_nopriv_mewz_wcas_task', [$this, 'handle_task']);
+		add_action('wp_ajax_mewz_wcas_task', [$this, 'ajax_handle_task']);
+		add_action('wp_ajax_nopriv_mewz_wcas_task', [$this, 'ajax_handle_task']);
+		add_action('shutdown', [$this, 'shutdown_dispatch_tasks'], 999999);
 
 		// load common actions
 		$this->action(Actions\Common\ClearCaches::class);
@@ -184,9 +185,14 @@ class Loader extends Plugin\Loader
 		}
 	}
 
-	public function handle_task()
+	public function ajax_handle_task()
 	{
 		$this->tasks->handle($_GET, $_POST);
+	}
+
+	public function shutdown_dispatch_tasks()
+	{
+		$this->tasks->dispatch_tasks(!$this->context->task);
 	}
 
 	public function current_screen()

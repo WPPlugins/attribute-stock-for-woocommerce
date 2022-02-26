@@ -24,7 +24,7 @@ class InventorySettings extends Action
 				'title' => __('Limit product stock', 'woocommerce-attribute-stock'),
 				'id' => 'mewz_wcas_limit_product_stock',
 				'type' => 'select',
-				'desc' => __("When set to 'Auto', product stock will only be limited on the frontend, in cron tasks, and during certain actions. Setting 'Everywhere' will limit product stock in admin views, and may improve compatiblity with other plugins.", 'woocommerce-attribute-stock'),
+				'desc' => __("When set to 'Auto', product stock will only be limited on the frontend, in cron tasks, and during certain actions. Setting 'Everywhere' will limit product stock in admin views, and may improve compatibility with other plugins.", 'woocommerce-attribute-stock'),
 				'desc_tip' => true,
 				'class' => 'wc-enhanced-select',
 				'options' => [
@@ -48,7 +48,7 @@ class InventorySettings extends Action
 				'title' => __('Out of stock variations', 'woocommerce-attribute-stock'),
 				'id' => 'mewz_wcas_outofstock_variations',
 				'type' => 'select',
-				'desc' => __("Select how variation options will be displayed when out of stock. This only applies when 'Hide out of stock items from the catalog' is disabled, and affects all variation options site-wide regardless of attribute stock.", 'woocommerce-attribute-stock'),
+				'desc' => __('Select how variation options will be displayed when out of stock. This only applies when "Hide out of stock items from the catalog" is disabled, and affects all variation options site-wide regardless of attribute stock.', 'woocommerce-attribute-stock'),
 				'desc_tip' => true,
 				'class' => 'wc-enhanced-select',
 				'options' => [

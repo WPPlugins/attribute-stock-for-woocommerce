@@ -11,8 +11,14 @@ class Tasks
 	/** @var string */
 	protected $action;
 
+	/** @var array */
+	protected $tasks = [];
+
 	/** @var int */
 	protected $start_time;
+
+	/** @var bool */
+	protected static $current_request_ended = false;
 
 	public function __construct(Plugin $plugin)
 	{
@@ -22,12 +28,32 @@ class Tasks
 
 	public function get_action()
 	{
-	    return $this->action;
+		return $this->action;
 	}
 
 	public function hook_name($task)
 	{
-	    return $this->action . '_' . $task;
+		return $this->action . '_' . $task;
+	}
+
+	public function add($task, $data = [])
+	{
+		$this->tasks[] = [$task, $data];
+	}
+
+	public function dispatch_tasks($end_current_request = false)
+	{
+		if (!$this->tasks) return;
+
+		if ($end_current_request) {
+			self::end_current_request();
+		}
+
+		foreach ($this->tasks as $task) {
+			$this->dispatch(...$task);
+		}
+
+		$this->tasks = [];
 	}
 
 	public function dispatch($task, $data = [])
@@ -36,23 +62,15 @@ class Tasks
 
 		$args = [
 			'body' => $data,
-			'timeout' => 0.01,
+			'timeout' => 0.01, // actually limited to 1s when doing the request, but this is how WP-Cron does it
 			'blocking' => false,
 			'sslverify' => apply_filters('https_local_ssl_verify', false),
 		];
 
-		add_action('requests-curl.before_send', [$this, 'set_curl_opts']);
+		$result = wp_remote_post($url, $args);
 
-		wp_remote_post($url, $args);
-
-		remove_action('requests-curl.before_send', [$this, 'set_curl_opts']);
-	}
-
-	public function set_curl_opts($handle)
-	{
-		// set cURL timeout to 10ms if supported (otherwise it's always limited to 1s)
-		if (self::supports_curl_timeout_ms()) {
-			curl_setopt($handle, CURLOPT_TIMEOUT_MS, 10);
+		if ($result instanceof \WP_Error) {
+			wc_get_logger()->error('Dispatch task error: ' . $result->get_error_message(), ['source' => $this->plugin->domain]);
 		}
 	}
 
@@ -78,7 +96,8 @@ class Tasks
 
 		do_action($this->plugin->prefix . '_before_prepare_task', $task, $data);
 
-		self::prepare_background_execution();
+		self::end_current_request();
+		self::increase_request_limits();
 
 		do_action($this->plugin->prefix . '_before_task', $task, $data);
 
@@ -97,7 +116,7 @@ class Tasks
 
 		$memory_limit = self::get_current_limit('memory');
 
-		if ($memory_limit && memory_get_usage(true) >= $memory_limit * .9) {
+		if ($memory_limit && memory_get_usage(true) >= $memory_limit * .8) {
 			return true;
 		}
 
@@ -143,38 +162,35 @@ class Tasks
 		return $response_code;
 	}
 
-	public static function supports_curl_timeout_ms()
+	public static function end_current_request()
 	{
-		static $value;
-
-		if ($value === null) {
-			if (function_exists('curl_version')) {
-				$curl_info = curl_version();
-				$async_dns_bit = defined('CURL_VERSION_ASYNCHDNS') ? CURL_VERSION_ASYNCHDNS : 128;
-
-				$value = $curl_info['version_number'] >= 0x071002 && $curl_info['features'] & $async_dns_bit;
-			} else {
-				$value = false;
-			}
-		}
-
-		return $value;
-	}
-
-	public static function prepare_background_execution($time_limit = 600)
-	{
-		// attempt to keep running if user aborts the request
-		ignore_user_abort(true);
+		if (self::$current_request_ended) return;
 
 		// attempt to not lock up other requests while processing
 		if (function_exists('session_write_close')) {
 			session_write_close();
 		}
 
+		// attempt to keep running if user aborts the request
+		ignore_user_abort(true);
+
 		// attempt to close the client connection and continue in the background
 		if (function_exists('fastcgi_finish_request')) {
 			fastcgi_finish_request();
 		}
+		elseif (!headers_sent()) {
+			$length = ob_get_level() ? ob_get_length() : 0;
+			header("Content-Length: $length");
+			ob_end_flush();
+			flush();
+		}
+
+		self::$current_request_ended = true;
+	}
+
+	public static function increase_request_limits($time_limit = 600)
+	{
+		self::end_current_request();
 
 		// attempt to allow the request to run longer than usual
 		wc_set_time_limit($time_limit);

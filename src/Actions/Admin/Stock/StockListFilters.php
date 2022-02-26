@@ -16,6 +16,12 @@ class StockListFilters extends Action
 		add_action('restrict_manage_posts', [$this, 'list_filters']);
 	}
 
+	public function __scripts()
+	{
+		$this->scripts->enqueue_js('wc-enhanced-select');
+		$this->scripts->enqueue_css('woocommerce_admin_styles');
+	}
+
 	public function view_filters($views)
 	{
 		unset($views['mine'], $views['private'], $views['future']);
@@ -42,6 +48,7 @@ class StockListFilters extends Action
 
 		$this->list_filter_stock();
 		$this->list_filter_category();
+		$this->list_filter_product();
 		$this->list_filter_attribute();
 		$this->list_filter_term();
 	}
@@ -96,6 +103,14 @@ class StockListFilters extends Action
 				'options' => $options,
 			]);
 		}
+	}
+
+	public function list_filter_product()
+	{
+		$this->view->render('admin/stock/list-filter-product', [
+			'name' => 'product_id',
+			'placeholder' => __('All Products', 'woocommerce-attribute-stock'),
+		]);
 	}
 
 	public function list_filter_attribute()

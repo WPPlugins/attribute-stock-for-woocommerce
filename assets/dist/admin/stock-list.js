@@ -26,13 +26,13 @@ function handleImportAction() {
 
   $importFileInput[0].click();
 }
-;// CONCATENATED MODULE: ./admin/stock-list/modules/filters.js
-const filters_$ = jQuery;
+;// CONCATENATED MODULE: ./admin/stock-list/modules/filter-attribute.js
+const filter_attribute_$ = jQuery;
 const attrData = window.mewz_wcas_attribute_options || {};
 let $attrFilter, $termFilter;
-function filters_load() {
-  $attrFilter = filters_$('#filter_attribute');
-  $termFilter = filters_$('#filter_term');
+function filter_attribute_load() {
+  $attrFilter = filter_attribute_$('#filter_attribute');
+  $termFilter = filter_attribute_$('#filter_term');
   $attrFilter.on('change', populateTermOptions); // prevent prefilled values due to browser bfcache
 
   $attrFilter.closest('form')[0].reset();
@@ -54,7 +54,7 @@ function getTermOptions(attributeId) {
   const terms = attrData[attributeId].terms;
 
   for (let i = 0; i < terms.length; i++) {
-    options.push(filters_$('<option/>', {
+    options.push(filter_attribute_$('<option/>', {
       value: terms[i][0],
       text: terms[i][1]
     }));
@@ -244,7 +244,7 @@ function onTableListClick(e) {
 
 jQuery(() => {
   load();
-  filters_load();
+  filter_attribute_load();
   inline_edit_load();
   confirmations_load();
 });

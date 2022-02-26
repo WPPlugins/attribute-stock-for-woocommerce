@@ -1,10 +1,10 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.7.0\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.7.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-"
 "attribute-stock\n"
-"POT-Creation-Date: 2022-01-13T19:29:32+00:00\n"
-"PO-Revision-Date: 2022-01-13 21:32+0200\n"
+"POT-Creation-Date: 2022-02-26T18:11:27+00:00\n"
+"PO-Revision-Date: 2022-02-27 00:52+0200\n"
 "Last-Translator: Manuela Viana <manuelaviana@gmail.com>\n"
 "Language-Team: Português do Brasil\n"
 "Language: pt_BR\n"
@@ -127,7 +127,7 @@ msgstr "Limitar o estoque de produtos"
 msgid ""
 "When set to 'Auto', product stock will only be limited on the frontend, in "
 "cron tasks, and during certain actions. Setting 'Everywhere' will limit "
-"product stock in admin views, and may improve compatiblity with other "
+"product stock in admin views, and may improve compatibility with other "
 "plugins."
 msgstr ""
 
@@ -149,7 +149,7 @@ msgstr "Variações fora de estoque"
 #: src/Actions/Admin/Settings/InventorySettings.php:51
 msgid ""
 "Select how variation options will be displayed when out of stock. This only "
-"applies when 'Hide out of stock items from the catalog' is disabled, and "
+"applies when \"Hide out of stock items from the catalog\" is disabled, and "
 "affects all variation options site-wide regardless of attribute stock."
 msgstr ""
 
@@ -158,6 +158,10 @@ msgstr ""
 msgid "Greyed out"
 msgstr "Cinza para fora"
 
+#: src/Actions/Admin/Settings/InventorySettings.php:62
+msgid "Unmatched \"Any\" variations"
+msgstr ""
+
 #: src/Actions/Admin/Settings/InventorySettings.php:65
 msgid ""
 "Select how \"Any\" variation options that don't match attribute stock will "
@@ -165,17 +169,29 @@ msgid ""
 "for some or all attribute terms."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockActions.php:101
+#: src/Actions/Admin/Settings/InventorySettings.php:77
+msgid "Trigger product stock actions"
+msgstr "Acionar ações de estoque de produtos"
+
+#: src/Actions/Admin/Settings/InventorySettings.php:80
+msgid ""
+"Trigger product stock change actions when attribute stock changes. Many "
+"plugins require these actions to know when stock changes on your site. "
+"However, in some cases this might cause issues with certain plugins, or "
+"simply not be needed and use unnecessary server resources."
+msgstr ""
+
+#: src/Actions/Admin/Stock/StockActions.php:108
 #: src/Actions/Admin/Stock/StockBulkActions.php:33
 #: assets/dist/admin/stock-edit.js:9028
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/Actions/Admin/Stock/StockActions.php:141
+#: src/Actions/Admin/Stock/StockActions.php:148
 msgid "Attribute stock \"%s\" has been duplicated."
 msgstr "O estoque de atributo \"% s\" foi duplicado."
 
-#: src/Actions/Admin/Stock/StockActions.php:166
+#: src/Actions/Admin/Stock/StockActions.php:173
 msgid "Sorry, you are not allowed to do that."
 msgstr "Desculpe, você não tem permissão para fazer isso."
 
@@ -406,35 +422,39 @@ msgid "Add/Subtract Stock"
 msgstr "Adicionar/Subtrair Estoque"
 
 #: src/Actions/Admin/Stock/StockList.php:189
-#: src/Actions/Admin/Stock/StockListFilters.php:182
+#: src/Actions/Admin/Stock/StockListFilters.php:197
 #: assets/dist/admin/stock-edit.js:9250
 msgid "Any"
 msgstr "Qualquer"
 
 #: src/Actions/Admin/Stock/StockList.php:310
-#: src/Actions/Admin/Stock/StockListFilters.php:25
+#: src/Actions/Admin/Stock/StockListFilters.php:31
 #: templates/admin/attributes/edit-associated.php:35
 msgid "Disabled"
 msgstr "Desativado"
 
-#: src/Actions/Admin/Stock/StockListFilters.php:24
+#: src/Actions/Admin/Stock/StockListFilters.php:30
 #: templates/admin/stock/metabox-status.php:10
 msgid "Enabled"
 msgstr "Habilitado"
 
-#: src/Actions/Admin/Stock/StockListFilters.php:53
+#: src/Actions/Admin/Stock/StockListFilters.php:60
 msgid "All Stock"
 msgstr "Todo o Estoque"
 
-#: src/Actions/Admin/Stock/StockListFilters.php:95
+#: src/Actions/Admin/Stock/StockListFilters.php:102
 msgid "All Categories"
 msgstr "Todas as Categorias"
 
 #: src/Actions/Admin/Stock/StockListFilters.php:112
+msgid "All Products"
+msgstr "Todos os Produtos"
+
+#: src/Actions/Admin/Stock/StockListFilters.php:127
 msgid "All Attributes"
 msgstr "Todos os Atributos"
 
-#: src/Actions/Admin/Stock/StockListFilters.php:133
+#: src/Actions/Admin/Stock/StockListFilters.php:148
 msgid "All Terms"
 msgstr "Todos os Termos"
 
@@ -472,16 +492,16 @@ msgstr "Nenhum atributo fora de estoque encontrado."
 msgid "No most stocked attributes found."
 msgstr "Nenhum estoque de atributo encontrado."
 
-#: src/Plugin/Loader.php:124
+#: src/Plugin/Loader.php:125
 msgid "WooCommerce attribute stock items."
 msgstr "WooCommerce attribute stock itens."
 
-#: src/Plugin/Loader.php:126
+#: src/Plugin/Loader.php:127
 msgctxt "post type general name"
 msgid "Attribute Stock"
 msgstr "Estoque de atributo"
 
-#: src/Plugin/Loader.php:127
+#: src/Plugin/Loader.php:128
 msgctxt "post type singular name"
 msgid "Attribute Stock"
 msgstr "Estoque de atributo"

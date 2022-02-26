@@ -117,10 +117,11 @@ class Matches
 	 * @param array $attributes Key/value pairs where key is an attribute id/name/taxonomy
 	 *                          and value is a term id/slug or an array of term ids and/or slugs.
 	 *                          Passed directly to {@see Matches::match_raw_stock()}.
+	 * @param string $context 'view' or 'edit'
 	 *
 	 * @return array
 	 */
-	public static function match_product_stock($product, array $attributes)
+	public static function match_product_stock($product, array $attributes, $context = 'view')
 	{
 		$matches = [];
 
@@ -128,7 +129,7 @@ class Matches
 			foreach ($raw_matches as $match) {
 				$stock = AttributeStock::instance($match['stock_id']);
 
-				if (!$stock->exists() || !$stock->enabled() || !self::validate_filters($stock, $product)) {
+				if (!$stock->exists() || ($context === 'view' && !$stock->enabled()) || !self::validate_filters($stock, $product)) {
 					continue;
 				}
 
@@ -1000,6 +1001,7 @@ class Matches
 			'post_status' => ['publish', 'private', 'pending'],
 			'tax_query' => [$tax_query],
 			'return' => 'ids',
+			'orderby' => ['ID' => 'ASC'],
 			'limit' => -1,
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,

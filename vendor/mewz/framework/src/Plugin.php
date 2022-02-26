@@ -162,7 +162,7 @@ class Plugin implements Base\ServiceAccess
 	{
 		$version = $this->version . Multilang::get_lang_suffix(null, '_');
 
-		return new Services\Cache($this->prefix, $version, defined('MEWZ_CACHE') ? !MEWZ_CACHE : WP_DEBUG);
+		return new Services\Cache($this->prefix, $version, defined('MEWZ_CACHE') && !MEWZ_CACHE);
 	}
 
 	protected function get_context()

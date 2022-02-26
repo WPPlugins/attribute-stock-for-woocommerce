@@ -6,6 +6,34 @@
 #mewz-wcas-import-form label {
   vertical-align: bottom;
 }
+.post-type-mewz_attribute_stock .tablenav .actions .select2 {
+  float: left;
+  width: 200px !important;
+  margin: 0 6px 0 1px;
+  max-width: 12.5rem;
+}
+.post-type-mewz_attribute_stock .select2-container--default .select2-selection--single {
+  border-radius: 3px;
+  font-size: 14px;
+}
+.post-type-mewz_attribute_stock .select2-container--default .select2-selection--single .select2-selection__placeholder {
+  color: #2c3338;
+}
+.post-type-mewz_attribute_stock .select2-search--dropdown {
+  padding: 4px 6px;
+}
+.post-type-mewz_attribute_stock .select2-container--default .select2-search--dropdown .select2-search__field {
+  margin: 0;
+}
+.post-type-mewz_attribute_stock .select2-results .select2-results__message,
+.post-type-mewz_attribute_stock .select2-results .select2-results__option.loading-results {
+  padding: 1px 6px 6px;
+  font-size: 12px;
+  color: #5c5c5e;
+}
+.post-type-mewz_attribute_stock select.list-filter-product-id {
+  width: 200px;
+}
 .post-type-mewz_attribute_stock .wp-list-table {
   table-layout: auto;
 }
