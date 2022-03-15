@@ -56,8 +56,6 @@ class Loader extends Plugin\Loader
 
 		// load admin actions
 		if ($this->context->admin) {
-			$this->action(Actions\Admin\Settings\InventorySettings::class);
-
 			add_action('current_screen', [$this, 'current_screen'], 0);
 			add_action('load-product_page_product_attributes', [$this, 'load_product_attributes'], 0);
 			add_action('load-woocommerce_page_wc-reports', [$this, 'load_wc_reports'], 0);
@@ -66,6 +64,11 @@ class Loader extends Plugin\Loader
 
 		// everything below this line is full version only
 		if (MEWZ_WCAS_LITE) return;
+
+		// load settings
+		if ($this->context->admin) {
+			$this->action(Actions\Admin\Settings\InventorySettings::class);
+		}
 
 		// load product limits
 		$limit_product_stock_option = get_option('mewz_wcas_limit_product_stock', 'auto');

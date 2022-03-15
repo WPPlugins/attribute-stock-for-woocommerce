@@ -131,20 +131,20 @@ function is_product_excluded($product, $parent = null)
 }
 
 /**
- * Retrieves a list of all products (not variations) matching an attribute stock item.
+ * Queries a list of all products matching an attribute stock item.
  *
- * Important: This can be a fairly intensive operation, depending on the number of products
- * being matched. It should be used sparingly only where necessary, with caching and the
- * `$exclude` parameter used where possible.
+ * Important: This can be a fairly intensive operation. It should be used sparingly only
+ * when necessary, with appropriate use of the `$exclude` parameter.
  *
- * @param AttributeStock|int $stock Attribute stock item object or ID
+ * @param AttributeStock|int|array<AttributeStock|int> $stock Attribute stock item objects / IDs
+ * @param bool $query_variations Expand found variable products to matching variations
  * @param int[] $exclude Product IDs to exclude
  *
  * @return array List of matching product IDs
  */
-function get_matching_products($stock, $exclude = [])
+function get_matching_products($stock, $query_variations = false, $exclude = [])
 {
-	return Util\Matches::query_matching_products($stock, $exclude);
+	return Util\Matches::query_matching_products($stock, $query_variations, $exclude);
 }
 
 /**

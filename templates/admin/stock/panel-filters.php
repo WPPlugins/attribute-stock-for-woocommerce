@@ -25,7 +25,7 @@ woocommerce_wp_select([
 	'custom_attributes' => [
 		'multiple' => 'multiple',
 		'data-placeholder' => __('All products', 'woocommerce-attribute-stock'),
-		'data-action' => 'woocommerce_json_search_products_and_variations',
+		'data-action' => 'woocommerce_json_search_products',
 		'data-exclude_type' => 'grouped,external',
 	],
 ]);
@@ -42,7 +42,7 @@ woocommerce_wp_select([
 	'custom_attributes' => [
 		'multiple' => 'multiple',
 		'data-placeholder' => __('No products excluded', 'woocommerce-attribute-stock'),
-		'data-action' => 'woocommerce_json_search_products_and_variations',
+		'data-action' => 'woocommerce_json_search_products',
 		'data-exclude_type' => 'grouped,external',
 	],
 ]);

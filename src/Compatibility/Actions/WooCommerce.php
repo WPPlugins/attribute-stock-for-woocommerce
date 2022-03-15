@@ -14,7 +14,7 @@ class WooCommerce extends Action
 		add_action('wp_ajax_woocommerce_json_search_products_and_variations', [$this, 'ajax_before_json_search_products'], 0);
 
 		// fix product search field variation formatting (see https://github.com/woocommerce/woocommerce/issues/27154)
-		add_filter('woocommerce_json_search_found_products', [$this, 'json_search_found_products'], 5);
+		//add_filter('woocommerce_json_search_found_products', [$this, 'json_search_found_products'], 5);
 
 		// ensure product limiting doesn't override product props in places where edit context should *always* be used
 		add_filter('mewz_wcas_limit_product_stock', [$this, 'limit_product_stock'], 999999);

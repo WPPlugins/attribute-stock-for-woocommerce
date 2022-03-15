@@ -959,77 +959,186 @@ class Matches
 	}
 
 	/**
-	 * Queries a list of all products (not variations) matching an attribute stock item.
+	 * Queries a list of all products matching an attribute stock item.
 	 *
 	 * Important: This can be a fairly intensive operation. It should be used sparingly only
-	 * when necessary, with appropriate use of the `$exclude` parameter. Results should also
-	 * be cached in most cases where possible.
+	 * when necessary, with appropriate use of the `$exclude` parameter.
 	 *
 	 * @param AttributeStock|int|array<AttributeStock|int> $stock Attribute stock item objects / IDs
+	 * @param bool $query_variations Expand found variable products to matching variations
 	 * @param int[] $exclude Product IDs to exclude
 	 *
 	 * @return array List of matching product IDs
 	 */
-	public static function query_matching_products($stock, $exclude = [])
+	public static function query_matching_products($stock, $query_variations = false, $exclude = [])
 	{
-		if (is_array($stock)) {
-			$product_ids = [];
+		$stock_ids = [];
+		$product_ids = [];
 
+		if (is_array($stock)) {
 			foreach ($stock as $stock_item) {
-				$matched_ids = self::query_matching_products($stock_item, $exclude);
+				$matched_ids = self::query_matching_products($stock_item, false, $exclude);
 
 				if ($matched_ids) {
 					$product_ids[] = $matched_ids;
 					$exclude = array_merge($exclude, $matched_ids);
+
+					if ($query_variations) {
+						$stock_ids[] = $stock_item instanceof AttributeStock ? $stock_item->id() : (int)$stock_item;
+					}
 				}
 			}
 
-			return $product_ids ? array_merge(...$product_ids) : $product_ids;
+			if ($product_ids) {
+				$product_ids = array_merge(...$product_ids);
+			}
+		} else {
+			if (!$stock instanceof AttributeStock) {
+				$stock = AttributeStock::instance($stock);
+			}
+
+			$match_sets = self::get_sets($stock->id());
+			if (!$match_sets) return [];
+
+			$tax_query = self::get_sets_tax_query($match_sets);
+			if (!$tax_query) return [];
+
+			if ($query_variations) {
+				$stock_ids[] = $stock->id();
+			}
+
+			$args = [
+				'post_status' => ['publish', 'private', 'pending'],
+				'tax_query' => [$tax_query],
+				'return' => 'ids',
+				'orderby' => ['ID' => 'ASC'],
+				'limit' => -1,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'no_found_rows' => true,
+				'suppress_filters' => true, // TODO: Is it safe to use this?
+			];
+
+			$include = $stock->products();
+			if ($include) $args['include'] = $include;
+
+			$exclude = array_keys(array_flip(array_merge($stock->exclude_products(), $exclude)));
+			if ($exclude) $args['exclude'] = $exclude;
+
+			$type = $stock->product_types();
+			if ($type) $args['type'] = $type;
+
+			$found_ids = wc_get_products($args);
+
+			$include = array_flip($include);
+
+			foreach ($found_ids as $found_id) {
+				$found_id = (int)$found_id;
+
+				if (!Products::is_product_excluded($found_id, false) && (isset($include[$found_id]) || self::validate_filters($stock, $found_id, false))) {
+					$product_ids[] = $found_id;
+				}
+			}
 		}
 
-		if (!$stock instanceof AttributeStock) {
-			$stock = AttributeStock::instance($stock);
-		}
+		if ($query_variations && $stock_ids && $product_ids) {
+			$results = self::query_matching_variations($stock_ids, $product_ids);
 
-		$match_sets = self::get_sets($stock->id());
-		if (!$match_sets) return [];
-
-		$tax_query = self::get_sets_tax_query($match_sets);
-		if (!$tax_query) return [];
-
-		$args = [
-			'post_status' => ['publish', 'private', 'pending'],
-			'tax_query' => [$tax_query],
-			'return' => 'ids',
-			'orderby' => ['ID' => 'ASC'],
-			'limit' => -1,
-			'update_post_meta_cache' => false,
-			'update_post_term_cache' => false,
-			'no_found_rows' => true,
-			'suppress_filters' => true, // TODO: Is it safe to use this?
-		];
-
-		$include = $stock->products();
-		if ($include) $args['include'] = $include;
-
-		$exclude = array_keys(array_flip(array_merge($stock->exclude_products(), $exclude)));
-		if ($exclude) $args['exclude'] = $exclude;
-
-		$type = $stock->product_types();
-		if ($type) $args['type'] = $type;
-
-		$found_ids = wc_get_products($args);
-		$product_ids = [];
-
-		foreach ($found_ids as $found_id) {
-			$found_id = (int)$found_id;
-
-			if (!Products::is_product_excluded($found_id) && (in_array($found_id, $include, true) || self::validate_filters($stock, $found_id, false))) {
-				$product_ids[] = $found_id;
+			if ($results) {
+				$product_ids = array_merge(array_diff($product_ids, $results['parent_ids']), $results['variation_ids']);
 			}
 		}
 
 		return $product_ids;
+	}
+
+	/**
+	 * @param int|int[] $stock_ids
+	 * @param int|int[] $parent_ids
+	 *
+	 * @return array|false
+	 */
+	public static function query_matching_variations($stock_ids, $parent_ids = null)
+	{
+		global $wpdb;
+
+		$join = [];
+		$where = [];
+
+		foreach ((array)$stock_ids as $stock_id) {
+		    $match_sets = self::get_sets($stock_id);
+			if (!$match_sets) continue;
+
+			foreach ($match_sets as $match_set) {
+				$group = [];
+
+				foreach ($match_set['rows'] as $row) {
+					$taxonomy = Attributes::get_attribute_name($row['attribute'], true);
+					$alias = 'attr_' . $row['attribute'];
+
+					if (!isset($join[$row['attribute']])) {
+						$join[$row['attribute']] = "LEFT JOIN {$wpdb->postmeta} as {$alias} ON ({$alias}.post_id = p.ID AND {$alias}.meta_key = 'attribute_{$taxonomy}')";
+					}
+
+					if ($row['term']) {
+						$term_slug = Attributes::get_term_prop($row['term'], $taxonomy, 'slug');
+						$group[] = "{$alias}.meta_value IN ('', '$term_slug')";
+					} else {
+						$group[] = "{$alias}.meta_value IS NOT NULL";
+					}
+				}
+
+				$where[] = implode(' AND ', $group);
+			}
+		}
+
+		if (!$join || !$where) {
+			return false;
+		}
+
+		$join = implode("\n", $join);
+		$where = '(' . implode(")\nOR (", $where) . ')';
+
+		if ($parent_ids) {
+			$id_list = implode(',', $parent_ids);
+			$where_parent = "AND p.post_parent IN ($id_list)";
+		} else {
+			$where_parent = '';
+		}
+
+		$query = "
+			SELECT p.ID AS variation_id, p.post_parent AS parent_id
+			FROM {$wpdb->posts} as p
+			{$join}
+			WHERE p.post_type = 'product_variation'
+			  AND p.post_status = 'publish'
+			  {$where_parent}
+			  AND (
+			      {$where}
+			  )
+			ORDER BY p.ID
+		";
+
+		$results = $wpdb->get_results($query);
+
+		$variation_ids = [];
+		$parent_ids = [];
+
+		if ($results) {
+			foreach ($results as $row) {
+				if (!Products::is_product_excluded($row->variation_id, false)) {
+					$variation_ids[] = (int)$row->variation_id;
+
+					if (!isset($parent_ids[$row->parent_id])) {
+						$parent_ids[$row->parent_id] = true;
+					}
+				}
+			}
+
+			$parent_ids = array_keys($parent_ids);
+		}
+
+		return compact('variation_ids', 'parent_ids');
 	}
 
 	/**
@@ -1082,7 +1191,7 @@ class Matches
 	/**
 	 * Gets an ID list of all out of stock attribute stock items.
 	 *
-	 * Note that out of stock doesn't necessarily mean zero stock.
+	 * Note that out of stock doesn't necessarily mean stock quantity of 0 or less.
 	 *
 	 * @return int[]
 	 */

@@ -286,17 +286,13 @@ class Products
 
 		$sku = $product->get_sku('edit');
 
-		if ($sku != '') {
+		if ($sku !== '') {
 			$name .= " ($sku)";
 		} else {
 			/** @var \WC_Product_Variation $product */
 			$variation = wc_get_formatted_variation($product, true, true, true);
 
-			if ($variation != '') {
-				$name .= " ($variation)";
-			} else {
-				$name .= ' (Variation #' . $product->get_id() . ')';
-			}
+			$name .= $variation !== '' ? " ($variation)" : ' (#' . $product->get_id() . ')';
 		}
 
 		return $name;

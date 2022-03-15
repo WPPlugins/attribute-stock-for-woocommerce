@@ -18,7 +18,7 @@ class Tasks
 	protected $start_time;
 
 	/** @var bool */
-	protected static $current_request_ended = false;
+	protected $current_request_ended = false;
 
 	public function __construct(Plugin $plugin)
 	{
@@ -46,7 +46,7 @@ class Tasks
 		if (!$this->tasks) return;
 
 		if ($end_current_request) {
-			self::end_current_request();
+			$this->end_current_request();
 		}
 
 		foreach ($this->tasks as $task) {
@@ -96,8 +96,8 @@ class Tasks
 
 		do_action($this->plugin->prefix . '_before_prepare_task', $task, $data);
 
-		self::end_current_request();
-		self::increase_request_limits();
+		$this->end_current_request();
+		$this->increase_request_limits();
 
 		do_action($this->plugin->prefix . '_before_task', $task, $data);
 
@@ -162,9 +162,11 @@ class Tasks
 		return $response_code;
 	}
 
-	public static function end_current_request()
+	public function end_current_request()
 	{
-		if (self::$current_request_ended) return;
+		if ($this->current_request_ended) return;
+
+		$this->current_request_ended = true;
 
 		// attempt to not lock up other requests while processing
 		if (function_exists('session_write_close')) {
@@ -184,13 +186,11 @@ class Tasks
 			ob_end_flush();
 			flush();
 		}
-
-		self::$current_request_ended = true;
 	}
 
-	public static function increase_request_limits($time_limit = 600)
+	public function increase_request_limits($time_limit = 600)
 	{
-		self::end_current_request();
+		$this->end_current_request();
 
 		// attempt to allow the request to run longer than usual
 		wc_set_time_limit($time_limit);
