@@ -1,4 +1,6 @@
 <?php
+
+use Mewz\Framework\Util\Number;
 use Mewz\WCAS\Util\Matches;
 
 defined('WPINC') or die;
@@ -44,7 +46,7 @@ defined('WPINC') or die;
 							<?php if ($term): ?>
 								<?= Matches::get_term_display_quantity($stock, $term->taxonomy, $term->term_id) ?>
 							<?php else: ?>
-								<?= $stock->quantity() ?>
+								<?= Number::local_format($stock->quantity()) ?>
 							<?php endif; ?>
 						</td>
 					</tr>

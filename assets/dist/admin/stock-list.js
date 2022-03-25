@@ -66,15 +66,12 @@ function getTermOptions(attributeId) {
 const inline_edit_$ = jQuery;
 const {
   rest_url,
-  rest_nonce
+  rest_nonce,
+  locale
 } = window.mewz_wcas_stock_list_data;
-const placeholder = 0 .toLocaleString(undefined, {
+const placeholder = 0 .toLocaleString(locale, {
   minimumFractionDigits: 2
 });
-const localeStringParams = {
-  maximumSignificantDigits: 20,
-  maximumFractionDigits: 20
-};
 let $table;
 function inline_edit_load() {
   $table = inline_edit_$('#the-list');
@@ -93,8 +90,8 @@ function inlineEditQuantity(e) {
   const $inputWrap = inline_edit_$(`<span class="inline-edit-input-wrap ${action}"></span>`);
   $td.append($inputWrap.append($input, $inputIcon));
   $input.select();
-  $td.addClass('inline-editing');
-  $input.on('blur', stopEditing);
+  $td.addClass('inline-editing'); //$input.on('blur', stopEditing)
+
   $input.on('keydown', function (e) {
     if (e.key === 'Escape') {
       stopEditing();
@@ -127,7 +124,10 @@ function inlineEditQuantity(e) {
 
     if (action === 'edit') {
       origStockQtyHtml = $stockQuantity.html();
-      $stockQuantity.text(newQty.toLocaleString(undefined, localeStringParams));
+      $stockQuantity.text(newQty.toLocaleString(locale, {
+        maximumSignificantDigits: 20,
+        maximumFractionDigits: 20
+      }));
     }
 
     $td.addClass('inline-edit-pending');
@@ -173,14 +173,16 @@ function makeInput(type, value, placeholder) {
     value,
     class: 'inline-edit-input inline-edit-input-quantity',
     step: 'any',
+    lang: locale,
     placeholder
   });
 }
 
 function ajaxUpdateStock(stockId, data) {
   return inline_edit_$.ajax({
-    url: rest_url + '/stock/' + stockId,
+    url: rest_url + '/stock/' + stockId + '?_locale=user',
     method: 'POST',
+    dataType: 'json',
     data,
 
     beforeSend(xhr) {
@@ -190,7 +192,8 @@ function ajaxUpdateStock(stockId, data) {
   });
 }
 
-function getNextButton($tr, buttonSelector, prev = false) {
+function getNextButton($tr, buttonSelector) {
+  let prev = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
   let $nextRow = getNextRow($tr, prev);
   if ($nextRow.is($tr)) return false;
   let $nextButton = $nextRow.find(buttonSelector);
@@ -206,7 +209,8 @@ function getNextButton($tr, buttonSelector, prev = false) {
   return $nextButton;
 }
 
-function getNextRow($tr, prev = false) {
+function getNextRow($tr) {
+  let prev = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
   let $nextRow = prev ? $tr.prev('tr') : $tr.next('tr');
 
   if (!$nextRow.length) {

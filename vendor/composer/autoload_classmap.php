@@ -29,6 +29,7 @@ return array(
     'Mewz\\Framework\\Services\\View' => $vendorDir . '/mewz/framework/src/Services/View.php',
     'Mewz\\Framework\\Util\\Admin' => $vendorDir . '/mewz/framework/src/Util/Admin.php',
     'Mewz\\Framework\\Util\\Date' => $vendorDir . '/mewz/framework/src/Util/Date.php',
+    'Mewz\\Framework\\Util\\Number' => $vendorDir . '/mewz/framework/src/Util/Number.php',
     'Mewz\\Framework\\Util\\PostTypes' => $vendorDir . '/mewz/framework/src/Util/PostTypes.php',
     'Mewz\\Framework\\Util\\WooCommerce' => $vendorDir . '/mewz/framework/src/Util/WooCommerce.php',
     'Mewz\\QueryBuilder\\DB' => $vendorDir . '/mewz/query-builder/src/DB.php',

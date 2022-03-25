@@ -47,25 +47,17 @@ class I18n
 	 */
 	public static function determine_locale()
 	{
-		if (self::native_js_i18n()) {
-			return determine_locale();
+		static $locale;
+
+		if ($locale === null) {
+			if (self::native_js_i18n()) {
+				$locale = determine_locale();
+			} else {
+				$locale = get_bloginfo('language');
+			}
 		}
 
-		$determined_locale = get_locale();
-
-		if ( is_admin() ) {
-			$determined_locale = get_user_locale();
-		}
-
-		if ( isset( $_GET['_locale'] ) && 'user' === $_GET['_locale'] && wp_is_json_request() ) {
-			$determined_locale = get_user_locale();
-		}
-
-		if ( ! empty( $_GET['wp_lang'] ) && ! empty( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) {
-			$determined_locale = sanitize_text_field( $_GET['wp_lang'] );
-		}
-
-		return $determined_locale;
+		return $locale;
 	}
 
 	/**

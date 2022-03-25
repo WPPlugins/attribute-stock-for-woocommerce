@@ -1,10 +1,15 @@
 <?php
+
+use Mewz\Framework\Util\Number;
+
 defined('ABSPATH') or die;
 
 /**
  * @var Mewz\Framework\Services\View $this
  * @var Mewz\WCAS\Models\AttributeStock $stock
  */
+
+$lang = str_replace('_', '-', get_bloginfo('language'));
 
 $upgrade_hint = MEWZ_WCAS_LITE ? '</span> <span class="upgrade-hint">' . __('Only available in the full version', 'woocommerce-attribute-stock') . ' &mdash; <a href="' . esc_url($this->plugin->sale_url()) . '" target="_blank">' . __('Upgrade Now', 'woocommerce-attribute-stock') . '</a>' : '';
 
@@ -13,14 +18,11 @@ woocommerce_wp_text_input([
 	'id' => 'mewz_wcas_low_stock',
 	'name' => 'mewz_wcas[low_stock]',
 	'type' => 'number',
-	'data_type' => 'decimal',
 	'placeholder' => get_option('woocommerce_notify_low_stock_amount', '0'),
 	'description' => __('When stock reaches this amount or less, you will be notified by email (if enabled).', 'woocommerce-attribute-stock') ,
 	'desc_tip' => true,
-	'value' => $stock->low_stock(),
-	'custom_attributes' => [
-		'step' => 'any',
-	],
+	'value' => Number::period_decimal($stock->low_stock()),
+	'custom_attributes' => ['step' => 'any', 'lang' => $lang],
 ]);
 
 woocommerce_wp_checkbox([

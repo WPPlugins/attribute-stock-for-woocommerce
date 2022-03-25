@@ -12,6 +12,7 @@ class StockListQuery extends Action
 	public function __hooks()
 	{
 		add_action('pre_get_posts', [$this, 'pre_get_posts'], 0);
+		add_filter('posts_clauses', [$this, 'posts_clauses'], 0, 2);
 	}
 
 	public function pre_get_posts(\WP_Query $query)
@@ -29,6 +30,33 @@ class StockListQuery extends Action
 		$this->query_filter_category($query);
 		$this->query_filter_product($query);
 		$this->query_filter_attribute($query);
+	}
+
+	public function posts_clauses($clauses, \WP_Query $query)
+	{
+		global $wpdb;
+
+		if ($query->get('post_type') !== 'mewz_attribute_stock') {
+			return $clauses;
+		}
+
+		if ($query->get('s') != '') {
+			/** @see _filter_query_attachment_filenames() */
+
+			$clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS mewz_wcas_sku ON (mewz_wcas_sku.post_id = {$wpdb->posts}.ID AND mewz_wcas_sku.meta_key = '_sku')";
+
+			if (!$clauses['groupby']) {
+				$clauses['groupby'] = "{$wpdb->posts}.ID";
+			}
+
+			$clauses['where'] = preg_replace(
+				"/\({$wpdb->posts}.post_content (NOT LIKE|LIKE) ('[^']+')\)/",
+				'$0 OR (mewz_wcas_sku.meta_value $1 $2)',
+				$clauses['where']
+			);
+		}
+
+		return $clauses;
 	}
 
 	public function query_orderby(\WP_Query $query)

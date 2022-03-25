@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Admin\Attributes;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Util\Number;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
@@ -42,7 +43,7 @@ class AttributeList extends Action
 			$stock = AttributeStock::instance($stock_ids[0]);
 			$edit_url = $stock->edit_url(['_wp_http_referer' => urlencode($_SERVER['REQUEST_URI'])]);
 
-			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr__('Edit stock', 'woocommerce-attribute-stock') . '">' . $stock->quantity() . '</a>';
+			$output = '<a href="' . esc_url($edit_url) . '" class="mewz-wcas-stock-link" title="' . esc_attr__('Edit stock', 'woocommerce-attribute-stock') . '">' . Number::local_format($stock->quantity()) . '</a>';
 		}
 		elseif ($stock_count > 1) {
 			$qty_range = Matches::get_quantity_range($stock_ids, $attribute_id);

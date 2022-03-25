@@ -1,6 +1,7 @@
 <?php
 namespace Mewz\WCAS\Util;
 
+use Mewz\Framework\Util\Number;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
 
@@ -93,6 +94,8 @@ class Export
 				$row[$prop] = implode(', ', $value);
 			} elseif (is_bool($value)) {
 				$row[$prop] = $value ? 'yes' : 'no';
+			} elseif (is_float($value)) {
+				$row[$prop] = Number::period_decimal($value);
 			} else {
 				$row[$prop] = (string)$value;
 			}

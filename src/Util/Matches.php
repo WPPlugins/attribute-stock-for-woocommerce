@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Util;
 
 use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Number;
 use Mewz\Framework\Util\WooCommerce;
 use Mewz\QueryBuilder\DB;
 use Mewz\WCAS\Models\AttributeStock;
@@ -462,6 +463,7 @@ class Matches
 
 			if (isset($set['multiplier']) && $set['multiplier'] !== '') {
 				$multiplier = is_string($set['multiplier']) ? (float)trim($set['multiplier']) : $set['multiplier'];
+				$multiplier = $multiplier != 1 ? Number::period_decimal($multiplier) : '';
 			} else {
 				$multiplier = '';
 			}
@@ -511,7 +513,7 @@ class Matches
 			->val('MAX(priority) priority');
 
 		$priority = (int)$max_priority + 1;
-		$multiplier = (string)$multiplier === '' ? (string)$multiplier : (string)(float)$multiplier;
+		$multiplier = (string)$multiplier === '' ? (string)$multiplier : Number::period_decimal((float)$multiplier);
 
 		$set_id = DB::insert(self::SETS_TABLE, [
 			'stock_id' => $stock_id,
@@ -734,18 +736,20 @@ class Matches
 	 * @param int|string $attribute
 	 * @param int $term_id
 	 *
-	 * @return float
+	 * @return string
 	 */
 	public static function get_term_display_quantity($stock, $attribute, $term_id)
 	{
 		$available = self::get_term_available_quantity($stock, $attribute, $term_id);
 		$quantity = $stock->quantity();
 
-		if ($available != $stock->quantity()) {
-			$available .= ' (' . $quantity . ')';
+		$display = Number::local_format($available);
+
+		if ($available != $quantity) {
+			$display .= ' (' . Number::local_format($quantity) . ')';
 		}
 
-		return $available;
+		return $display;
 	}
 
 	/**
@@ -774,9 +778,9 @@ class Matches
 		$max_qty = max($quantities);
 
 		if ($min_qty == $max_qty) {
-			return $min_qty;
+			return Number::local_format($min_qty);
 		} else {
-			return $min_qty . ' ... ' . $max_qty;
+			return Number::local_format($min_qty) . ' ... ' . Number::local_format($max_qty);
 		}
 	}
 

@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Actions\Common;
 
 use Mewz\Framework\Base\Action;
+use Mewz\Framework\Util\Number;
 use Mewz\WCAS\Models\AttributeStock;
 
 class StockNotifications extends Action
@@ -63,7 +64,7 @@ class StockNotifications extends Action
 		$args = [
 			'recipient' => get_option('woocommerce_stock_email_recipient'),
 			'subject' => $this->get_subject_prefix() . sprintf(__('Low in stock - %s', 'woocommerce-attribute-stock'), $this->get_stock_title($stock)),
-			'message' => $this->wrap_message(sprintf(_n('%s is low in stock. There is %d left.', '%s is low in stock. There are %d left.', $quantity, 'woocommerce-attribute-stock'), $this->get_stock_title($stock, true), $quantity)),
+			'message' => $this->wrap_message(sprintf(_n('%s is low in stock. There is %f left.', '%s is low in stock. There are %f left.', $quantity, 'woocommerce-attribute-stock'), $this->get_stock_title($stock, true), Number::local_format($quantity))),
 			'headers' => ['Content-type: text/html; charset: utf8'],
 			'attachments' => [],
 		];

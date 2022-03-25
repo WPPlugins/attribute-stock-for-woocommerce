@@ -316,13 +316,15 @@
   text-align: left;
 }
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input-wrap .icon {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: absolute;
   top: -6px;
   left: -6px;
   width: 1em;
   height: 1em;
-  font-family: Dashicons;
+  font-family: dashicons;
   font-size: 12px;
   line-height: 1;
   text-align: center;
@@ -335,7 +337,6 @@
 }
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input-wrap .icon::before {
   display: inline-block;
-  vertical-align: middle;
 }
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input-wrap.edit .icon::before {
   content: '\f464';
@@ -350,7 +351,7 @@
 }
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input-wrap.adjust .icon::before {
   content: '\f132';
-  transform: translate(-0.2px, 1px);
+  transform: translate(-0.3px, 1px);
 }
 .post-type-mewz_attribute_stock .wp-list-table .inline-edit-input {
   display: block;

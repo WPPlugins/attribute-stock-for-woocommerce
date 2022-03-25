@@ -54,6 +54,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\Framework\\Services\\View' => __DIR__ . '/..' . '/mewz/framework/src/Services/View.php',
         'Mewz\\Framework\\Util\\Admin' => __DIR__ . '/..' . '/mewz/framework/src/Util/Admin.php',
         'Mewz\\Framework\\Util\\Date' => __DIR__ . '/..' . '/mewz/framework/src/Util/Date.php',
+        'Mewz\\Framework\\Util\\Number' => __DIR__ . '/..' . '/mewz/framework/src/Util/Number.php',
         'Mewz\\Framework\\Util\\PostTypes' => __DIR__ . '/..' . '/mewz/framework/src/Util/PostTypes.php',
         'Mewz\\Framework\\Util\\WooCommerce' => __DIR__ . '/..' . '/mewz/framework/src/Util/WooCommerce.php',
         'Mewz\\QueryBuilder\\DB' => __DIR__ . '/..' . '/mewz/query-builder/src/DB.php',

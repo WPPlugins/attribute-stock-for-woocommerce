@@ -21,7 +21,6 @@
 }
 .mewz-wcas-match-set .icon-button:disabled {
   color: #ccc !important;
-  cursor: auto;
   cursor: initial;
 }
 @media screen and (max-width: 782px) {
@@ -146,7 +145,6 @@
   float: none;
   width: auto;
   margin: 0;
-  vertical-align: baseline;
   vertical-align: initial;
 }
 .mewz-wcas-match-set .icon-button.expand-button {
@@ -329,10 +327,11 @@
 }
 .mewz-wcas-match-set .match-set-options {
   float: right;
-  width: 300px;
   padding-left: 10px;
 }
 .mewz-wcas-match-set .match-set-options .option {
+  display: flex;
+  align-items: center;
   white-space: nowrap;
 }
 .mewz-wcas-match-set .match-set-options .option:after {
@@ -341,8 +340,6 @@
   clear: both;
 }
 .mewz-wcas-match-set .match-set-options label {
-  float: left;
-  width: calc(50% - 15px);
   min-width: 100px;
   margin-right: 15px;
   line-height: 30px;
@@ -353,7 +350,9 @@
 }
 .mewz-wcas-match-set .match-set-options input,
 .mewz-wcas-match-set .match-set-options select {
-  width: 50%;
+  width: 120px;
+  position: relative;
+  z-index: 1;
 }
 .mewz-wcas-match-set table.match-rows {
   float: left;
@@ -425,15 +424,6 @@
   .mewz-wcas-match-set table.match-rows {
     width: 350px;
   }
-  .mewz-wcas-match-set .match-set-options {
-    width: 250px;
-  }
-  .mewz-wcas-match-set .match-set-options label {
-    width: calc(65% - 15px);
-  }
-  .mewz-wcas-match-set .match-set-options input {
-    width: 35%;
-  }
 }
 @media screen and (max-width: 1310px) {
   .mewz-wcas-match-set table.match-rows {
@@ -463,7 +453,6 @@
   }
   .mewz-wcas-match-set .match-set-options input,
   .mewz-wcas-match-set .match-set-options select {
-    width: 50%;
     height: 40px;
   }
   .mewz-wcas-match-set table.match-rows td + td {
@@ -488,10 +477,6 @@
     width: auto;
     margin: 0;
     text-align: left;
-  }
-  .mewz-wcas-match-set .match-set-options .option input,
-  .mewz-wcas-match-set .match-set-options .option select {
-    width: 100%;
   }
 }
 .post-type-mewz_attribute_stock #poststuff input[type="text"] {

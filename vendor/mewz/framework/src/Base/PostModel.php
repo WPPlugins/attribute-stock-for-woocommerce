@@ -2,6 +2,7 @@
 namespace Mewz\Framework\Base;
 
 use Mewz\Framework\Util\Date;
+use Mewz\Framework\Util\Number;
 use Mewz\QueryBuilder\DB;
 
 abstract class PostModel extends Model
@@ -778,7 +779,13 @@ abstract class PostModel extends Model
 			if (isset(self::$post_props[$prop])) {
 				$post[self::$post_props[$prop]] = $value;
 			} else {
-				$meta['_' . $prop] = is_bool($value) ? (int)$value : $value;
+				if (is_bool($value)) {
+					$value = (int)$value;
+				} elseif (is_float($value)) {
+					$value = Number::period_decimal($value);
+				}
+
+				$meta['_' . $prop] = $value;
 			}
 		}
 

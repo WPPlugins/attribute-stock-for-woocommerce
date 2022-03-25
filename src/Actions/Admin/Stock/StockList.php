@@ -3,6 +3,7 @@ namespace Mewz\WCAS\Actions\Admin\Stock;
 
 use Mewz\Framework\Base\Action;
 use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Number;
 use Mewz\WCAS\Models\AttributeStock;
 use Mewz\WCAS\Util\Attributes;
 use Mewz\WCAS\Util\Matches;
@@ -31,6 +32,7 @@ class StockList extends Action
 		$this->scripts->export_js('@admin/stock-list', 'mewz_wcas_stock_list_data', [
 			'rest_url' => rest_url('mewz/wcas'),
 			'rest_nonce' => wp_create_nonce('wp_rest'),
+			'locale' => str_replace('_', '-', get_bloginfo('language')),
 		]);
 	}
 
@@ -116,7 +118,7 @@ class StockList extends Action
 
 		if ($stock->trashed()) return;
 
-	    ?><span class="inline-edit-quantity" data-stock-id="<?= $stock->id() ?>" data-quantity="<?= $stock->quantity() ?>"><?php
+	    ?><span class="inline-edit-quantity" data-stock-id="<?= $stock->id() ?>" data-quantity="<?= Number::period_decimal($stock->quantity()) ?>"><?php
 
 	      ?><button type="button" class="action-button edit-quantity-button" data-action="edit" title="<?= esc_attr__('Edit Stock', 'woocommerce-attribute-stock') ?>"></button><?php
 

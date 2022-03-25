@@ -142,6 +142,7 @@ class StockEdit extends Action
 		$this->scripts->export_js('@admin/stock-edit', 'mewz_wcas_data', [
 			'attributes' => $this->get_attribute_data(),
 			'match_sets' => array_values(Matches::get_sets($stock->id(), 'edit')),
+			'locale' => str_replace('_', '-', get_bloginfo('language')),
 		]);
 	}
 

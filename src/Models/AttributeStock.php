@@ -2,6 +2,7 @@
 namespace Mewz\WCAS\Models;
 
 use Mewz\Framework\Base\PostModel;
+use Mewz\Framework\Util\Number;
 use Mewz\WCAS\Util\Matches;
 
 class AttributeStock extends PostModel
@@ -78,6 +79,10 @@ class AttributeStock extends PostModel
 	public function set_quantity($value)
 	{
 		if ($value !== null) {
+			if (is_string($value)) {
+				$value = Number::period_decimal($value);
+			}
+
 			$value = (float)$value;
 		}
 
@@ -91,6 +96,10 @@ class AttributeStock extends PostModel
 	 */
 	public function adjust_quantity($amount)
 	{
+		if (is_string($amount)) {
+			$amount = Number::period_decimal($amount);
+		}
+
 		$quantity = (float)$this->get('quantity') + (float)$amount;
 
 		$this->set('quantity', $quantity);
@@ -141,7 +150,11 @@ class AttributeStock extends PostModel
 	{
 		if ($value === '') {
 			$value = null;
-		}  elseif ($value !== null) {
+		} elseif ($value !== null) {
+			if (is_string($value)) {
+				$value = Number::period_decimal($value);
+			}
+
 			$value = (float)$value;
 		}
 
@@ -296,13 +309,13 @@ class AttributeStock extends PostModel
 		global $wp_locale;
 
 		$quantity = $this->get_contextual('quantity');
-		$parts = explode('.', (string)$quantity, 2);
+		$parts = explode('.', Number::period_decimal($quantity), 2);
 
 		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';
 
 		if (isset($parts[1])) {
-			$decimal = $wp_locale ? $wp_locale->number_format['decimal_point'] : '.';
-			$html .= '<span class="qty-dec">' . $decimal . $parts[1] . '</span>';
+			$dp = $wp_locale ? $wp_locale->number_format['decimal_point'] : '.';
+			$html .= '<span class="qty-dec">' . $dp . $parts[1] . '</span>';
 		}
 
 		$html = apply_filters(static::hook_name('formatted_quantity'), $html, $this);
