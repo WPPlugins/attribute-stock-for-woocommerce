@@ -7,6 +7,7 @@ use Mewz\WCAS\Actions;
 use Mewz\WCAS\Compatibility;
 use Mewz\WCAS\Components;
 use Mewz\WCAS\Util\Matches;
+use Mewz\WCAS\Util\Settings;
 
 class Loader extends Plugin\Loader
 {
@@ -71,7 +72,7 @@ class Loader extends Plugin\Loader
 		}
 
 		// load product limits
-		$limit_product_stock_option = get_option('mewz_wcas_limit_product_stock', 'auto');
+		$limit_product_stock_option = Settings::limit_product_stock();
 
 		if ($limit_product_stock_option === 'auto') {
 			$limit_product_stock = apply_filters('mewz_wcas_limit_product_stock_auto', $this->context->front || $this->context->cron || $this->context->task);

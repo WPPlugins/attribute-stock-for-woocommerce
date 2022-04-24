@@ -120,6 +120,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Util\\Matches' => __DIR__ . '/../..' . '/src/Util/Matches.php',
         'Mewz\\WCAS\\Util\\Orders' => __DIR__ . '/../..' . '/src/Util/Orders.php',
         'Mewz\\WCAS\\Util\\Products' => __DIR__ . '/../..' . '/src/Util/Products.php',
+        'Mewz\\WCAS\\Util\\Settings' => __DIR__ . '/../..' . '/src/Util/Settings.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
