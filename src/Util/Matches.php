@@ -787,10 +787,11 @@ class Matches
 	/**
 	 * @param \WC_Product|\WC_Product[] $product
 	 * @param array $attributes
+	 * @param bool $encode Whether to encode attribute names in result (needed for frontend usage)
 	 *
 	 * @return array|false
 	 */
-	public static function get_all_match_data($product, array $attributes)
+	public static function get_all_match_data($product, array $attributes, $encode = false)
 	{
 		if (empty($attributes)) return false;
 
@@ -844,13 +845,16 @@ class Matches
 			$set_id = (int)$row['set_id'];
 			$attr_id = (int)$row['attribute_id'];
 
-			if (isset($attr_cache[$attr_id])) {
-				$attr_name = $attr_cache[$attr_id];
-			} else {
-				$attr_name = $attr_cache[$attr_id] = Attributes::get_attribute_name((int)$row['attribute_id']);
+			if (!isset($attr_cache[$attr_id])) {
+				$attr_name = Attributes::get_attribute_name((int)$row['attribute_id']);
+
+				$attr_cache[$attr_id] = [
+					$encode ? sanitize_title($attr_name) : $attr_name,
+					'pa_' . $attr_name,
+				];
 			}
 
-			$taxonomy = 'pa_' . $attr_name;
+			list($attr_name, $taxonomy) = $attr_cache[$attr_id];
 
 			if ($term_id = (int)$row['term_id']) {
 				// we need the translated slug, and polylang doesn't auto translate get_term()
@@ -902,6 +906,10 @@ class Matches
 			}
 
 			$matches = array_values($matches);
+		}
+
+		if ($encode) {
+			$used_attributes = Attributes::encode_keys($used_attributes);
 		}
 
 		return [

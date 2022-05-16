@@ -25,11 +25,15 @@ class UpdateOrderStock extends Action
 		return $meta_keys;
 	}
 
-	public function before_order_item_object_save($item, $data_store)
+	public function before_order_item_object_save(\WC_Order_Item $item, $data_store)
 	{
 		// ensure new order items are always created without reduced stock meta (e.g. when duplicating orders)
-		if (!$item->get_id()) {
-			$item->delete_meta_data(Orders::REDUCED_STOCK_META);
+		if (!$item->get_id() && $item->get_type() === 'line_item') {
+			$data = $item->get_data();
+
+			if (empty($data['order_id'])) {
+				$item->delete_meta_data(Orders::REDUCED_STOCK_META);
+			}
 		}
 	}
 

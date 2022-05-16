@@ -126,7 +126,7 @@ class Products
 				    $attributes[$key] = $terms;
 			    }
 		    } else {
-			    $attributes[$key] = $attr;
+			    $attributes[wc_sanitize_taxonomy_name($key)] = $attr;
 		    }
 		}
 
@@ -137,7 +137,10 @@ class Products
 
 		// merge additional variation attribute data
 		if (is_array($variation) && $variation) {
-			$attributes = Attributes::strip_attribute_prefix($variation) + $attributes;
+			$variation_data = Attributes::strip_attribute_prefix($variation);
+			$variation_data = Attributes::decode_keys($variation_data);
+
+			$attributes = $variation_data + $attributes;
 		}
 
 		return apply_filters('mewz_wcas_product_attributes', $attributes, $product, $variation, $assoc);

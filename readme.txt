@@ -2,9 +2,9 @@
 Contributors: mewz
 Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocommerce
 Requires at least: 4.7
-Tested up to: 5.9
+Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.7.8
+Stable tag: 1.7.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -123,6 +123,12 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.9 (2022-05-16) =
+* WordPress 6.0 compatibility.
+* Added support for CJK characters in attribute slugs.
+* Fixed refunds sometimes not adjusting stock correctly.
+* Fixed a fatal error when the Envato Market plugin is installed incorrectly.
 
 = 1.7.8 (2022-04-24) =
 * WooCommerce 6.4 compatibility.

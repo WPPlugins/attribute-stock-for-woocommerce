@@ -48,6 +48,8 @@ class Attributes
 				$attribute = substr($attribute, 3);
 			}
 
+			$attribute = wc_sanitize_taxonomy_name($attribute);
+
 			foreach ($attributes as $id => $attr) {
 			    if ($attr['name'] === $attribute) {
 			    	return $id;
@@ -63,6 +65,7 @@ class Attributes
 	public static function get_attribute_name($attribute, $get_taxonomy = false)
 	{
 		if (is_string($attribute) && $attribute !== (string)(int)$attribute) {
+			$attribute = wc_sanitize_taxonomy_name($attribute);
 			$is_taxonomy = strpos($attribute, 'pa_') === 0;
 
 			if ($get_taxonomy === $is_taxonomy) {
@@ -149,17 +152,17 @@ class Attributes
 	{
 		$slugged = [];
 
-		foreach ($attributes as $taxonomy => $terms) {
+		foreach ($attributes as $key => $terms) {
 			if (!is_array($terms)) continue;
 
 			foreach ($terms as $term) {
 				if (is_string($term)) {
-					$slugged[$taxonomy][] = $term;
+					$slugged[$key][] = $term;
 				} else {
-					$slug = self::get_term_prop($term, $taxonomy, 'slug');
+					$slug = self::get_term_prop($term, wc_sanitize_taxonomy_name($key), 'slug');
 
 					if ($slug !== false) {
-						$slugged[$taxonomy][] = $slug;
+						$slugged[$key][] = $slug;
 					}
 				}
 			}
@@ -224,5 +227,27 @@ class Attributes
 		}
 
 		return $attributes;
+	}
+
+	public static function decode_keys(array $attributes)
+	{
+	    $decoded = [];
+
+		foreach ($attributes as $key => $value) {
+			$decoded[wc_sanitize_taxonomy_name($key)] = $value;
+		}
+
+		return $decoded;
+	}
+
+	public static function encode_keys(array $attributes)
+	{
+		$encoded = [];
+
+		foreach ($attributes as $key => $value) {
+			$encoded[sanitize_title($key)] = $value;
+		}
+
+		return $encoded;
 	}
 }
