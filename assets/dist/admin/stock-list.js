@@ -90,8 +90,8 @@ function inlineEditQuantity(e) {
   const $inputWrap = inline_edit_$(`<span class="inline-edit-input-wrap ${action}"></span>`);
   $td.append($inputWrap.append($input, $inputIcon));
   $input.select();
-  $td.addClass('inline-editing'); //$input.on('blur', stopEditing)
-
+  $td.addClass('inline-editing');
+  $input.on('blur', stopEditing);
   $input.on('keydown', function (e) {
     if (e.key === 'Escape') {
       stopEditing();

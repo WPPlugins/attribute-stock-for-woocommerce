@@ -43,7 +43,7 @@ class Matches
 
 		$stock_ids = Mewz_WCAS()->cache->get($cache_key, $cache_tags);
 
-		if ($stock_ids === null) {
+		if (!is_array($stock_ids)) {
 			$query = DB::table(DB::$wpdb->posts, 'p')
 				->asc('p.post_title')
 				->distinct();
@@ -176,7 +176,7 @@ class Matches
 
 		$matches = Mewz_WCAS()->cache->get($cache_key, $cache_tags);
 
-		if ($matches === null) {
+		if (!is_array($matches)) {
 			$conditions = [];
 
 			foreach ($attributes as $attribute_id => $term_ids) {
@@ -222,12 +222,14 @@ class Matches
 					$match['multiplier'] = (float)$match['multiplier'];
 					$match['multiplier_all'] = (float)$match['multiplier_all'];
 				}
+			} else {
+				$matches = [];
 			}
 
 			Mewz_WCAS()->cache->set($cache_key, $matches, $cache_tags);
 		}
 
-		return $matches ?: [];
+		return $matches;
 	}
 
 	/**
@@ -378,7 +380,7 @@ class Matches
 		$cache_key = "match_sets_{$stock_id}_{$context}_" . WooCommerce::get_cache_incr('woocommerce-attributes');
 		$sets = Mewz_WCAS()->cache->get($cache_key, 'match_sets');
 
-		if ($sets === null) {
+		if (!is_array($sets)) {
 			$sets = [];
 
 			$results = self::query()
@@ -1167,7 +1169,7 @@ class Matches
 		$cache_key = 'oos_products';
 		$product_ids = Mewz_WCAS()->cache->get_transient($cache_key);
 
-		if ($product_ids === null) {
+		if (!is_array($product_ids)) {
 			if (!Limits::product_limits_active()) {
 				return [];
 			}
@@ -1190,7 +1192,7 @@ class Matches
 				}
 			}
 
-			$product_ids = apply_filters('mewz_wcas_oos_product_ids', $product_ids, $stock_ids, $matched_ids);
+			$product_ids = (array)apply_filters('mewz_wcas_oos_product_ids', $product_ids, $stock_ids, $matched_ids);
 
 			Mewz_WCAS()->cache->set_transient($cache_key, $product_ids, MONTH_IN_SECONDS);
 
@@ -1214,7 +1216,7 @@ class Matches
 		$cache_key = 'oos_stock_items';
 		$stock_ids = Mewz_WCAS()->cache->get_transient($cache_key);
 
-		if ($stock_ids === null) {
+		if (!is_array($stock_ids)) {
 			$pfx = $wpdb->prefix;
 			$match_sets_table = self::SETS_TABLE;
 			$no_stock_amount = WooCommerce::no_stock_amount();
@@ -1242,7 +1244,7 @@ class Matches
 
 			$stock_ids = array_keys(array_flip($stock_ids));
 
-			$stock_ids = apply_filters('mewz_wcas_oos_stock_ids', $stock_ids);
+			$stock_ids = (array)apply_filters('mewz_wcas_oos_stock_ids', $stock_ids);
 
 			Mewz_WCAS()->cache->set_transient($cache_key, $stock_ids, MONTH_IN_SECONDS);
 

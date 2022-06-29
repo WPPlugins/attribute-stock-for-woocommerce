@@ -116,7 +116,9 @@ class StockList extends Action
 	{
 		echo $stock->formatted_quantity();
 
-		if ($stock->trashed()) return;
+		if ($stock->trashed() || !apply_filters('mewz_wcas_allow_stock_inline_edit', true, $stock)) {
+			return;
+		}
 
 	    ?><span class="inline-edit-quantity" data-stock-id="<?= $stock->id() ?>" data-quantity="<?= Number::period_decimal($stock->quantity()) ?>"><?php
 

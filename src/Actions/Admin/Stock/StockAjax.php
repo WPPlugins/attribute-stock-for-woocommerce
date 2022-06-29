@@ -46,6 +46,9 @@ class StockAjax extends Action
 			return new \WP_Error('mewz_wcas_stock_save_error', $stock->get_error_message());
 		}
 
+		// update modified date and trigger post update actions
+		wp_update_post(['ID' => $stock->id()]);
+
 		if (isset($updated['quantity'])) {
 			$updated['formatted_quantity'] = $stock->formatted_quantity();
 		}

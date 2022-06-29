@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.7.9
+Stable tag: 1.7.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -124,8 +124,16 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 
 == Changelog ==
 
+= 1.7.10 (2022-06-29) =
+* WooCommerce 6.6 compatibility.
+* Fixed inline stock edit fields remaining after losing focus.
+* Fixed inline edit not updating stock modified date.
+* Added filter to allow disabling inline stock editing.
+* Handle cases where object cache returns false unexpectedly.
+
 = 1.7.9 (2022-05-16) =
 * WordPress 6.0 compatibility.
+* WooCommerce 6.5 compatibility.
 * Added support for CJK characters in attribute slugs.
 * Fixed refunds sometimes not adjusting stock correctly.
 * Fixed a fatal error when the Envato Market plugin is installed incorrectly.
