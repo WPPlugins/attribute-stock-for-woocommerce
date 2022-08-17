@@ -96,6 +96,7 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
         'Mewz\\WCAS\\Actions\\Workers\\ProductAttributesLookup' => __DIR__ . '/../..' . '/src/Actions/Workers/ProductAttributesLookup.php',
         'Mewz\\WCAS\\Actions\\Workers\\StockChange' => __DIR__ . '/../..' . '/src/Actions/Workers/StockChange.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\LumiseProductDesigner' => __DIR__ . '/../..' . '/src/Compatibility/Actions/LumiseProductDesigner.php',
+        'Mewz\\WCAS\\Compatibility\\Actions\\OpenPOS' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OpenPOS.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OrderStatusActions.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\Polylang' => __DIR__ . '/../..' . '/src/Compatibility/Actions/Polylang.php',
         'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPLister.php',

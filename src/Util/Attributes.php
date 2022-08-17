@@ -68,7 +68,7 @@ class Attributes
 			$attribute = wc_sanitize_taxonomy_name($attribute);
 			$is_taxonomy = strpos($attribute, 'pa_') === 0;
 
-			if ($get_taxonomy === $is_taxonomy) {
+			if ($get_taxonomy == $is_taxonomy) {
 				return $attribute;
 			} else {
 				return $get_taxonomy ? 'pa_' . $attribute : substr($attribute, 3);
@@ -152,17 +152,23 @@ class Attributes
 	{
 		$slugged = [];
 
-		foreach ($attributes as $key => $terms) {
-			if (!is_array($terms)) continue;
+		foreach ($attributes as $taxonomy => $terms) {
+			if (!$terms) continue;
+
+			$terms = (array)$terms;
+
+			if (is_int($taxonomy)) {
+				$taxonomy = self::get_attribute_name($taxonomy, true);
+			}
 
 			foreach ($terms as $term) {
 				if (is_string($term)) {
-					$slugged[$key][] = $term;
+					$slugged[$taxonomy][] = $term;
 				} else {
-					$slug = self::get_term_prop($term, wc_sanitize_taxonomy_name($key), 'slug');
+					$slug = self::get_term_prop($term, wc_sanitize_taxonomy_name($taxonomy), 'slug');
 
 					if ($slug !== false) {
-						$slugged[$key][] = $slug;
+						$slugged[$taxonomy][] = $slug;
 					}
 				}
 			}

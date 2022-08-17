@@ -71,10 +71,6 @@ class Export
 	{
 		$stock = new AttributeStock($stock_id, 'edit');
 
-		if (isset($row['attributes']) && $attributes = self::build_attributes_export_data($stock_id)) {
-			$row['attributes'] = json_encode($attributes);
-		}
-
 		$props = array_diff(array_keys($row), [
 			'products',
 			'exclude_products',
@@ -108,7 +104,7 @@ class Export
 		isset($row['exclude_categories']) && $row['exclude_categories'] = self::build_category_list($stock->exclude_categories());
 
 		if (isset($row['attributes']) && $attributes = self::build_attributes_export_data($stock_id)) {
-			$row['attributes'] = json_encode($attributes);
+			$row['attributes'] = $attributes;
 		}
 
 		return apply_filters('mewz_wcas_export_row', $row, $stock_id);
@@ -154,9 +150,60 @@ class Export
 	/**
 	 * @param int $stock_id
 	 *
-	 * @return array
+	 * @return string
 	 */
 	public static function build_attributes_export_data($stock_id)
+	{
+		$match_sets = Matches::get_sets($stock_id);
+		$attribute_list = Attributes::get_attributes();
+
+		$lines = [];
+
+		foreach ($match_sets as $set) {
+			$attr = [];
+
+			foreach ($set['rows'] as $row) {
+				if (!isset($attribute_list[$row['attribute']])) {
+					continue;
+				}
+
+				if ($row['term']) {
+					$term = get_term($row['term']);
+
+					if (!$term || is_wp_error($term)) {
+						continue;
+					}
+
+					$term_slug = $term->slug;
+				} else {
+					$term_slug = '*';
+				}
+
+				$attr[] = $attribute_list[$row['attribute']]['name'] . ': ' . $term_slug;
+			}
+
+			$line = implode(', ', $attr);
+
+			if ($line) {
+				if ($set['multiplier'] != 1) {
+					$line .= ' (' . $set['multiplier'] . ')';
+				}
+
+				$lines[] = $line;
+			}
+		}
+
+		$lines = implode("\n", $lines);
+
+		return $lines;
+	}
+
+	/**
+	 * @param int $stock_id
+	 *
+	 * @return array
+	 */
+	public static function build_attributes_export_data_json($stock_id)
 	{
 		$match_sets = Matches::get_sets($stock_id);
 		$attribute_list = Attributes::get_attributes();
@@ -277,7 +324,9 @@ class Export
 		if (!empty($row['attributes'])) {
 			if ($row['attributes'] === '()') {
 				$attributes = [];
-			} elseif ($attributes = json_decode($row['attributes'], true)) {
+			} elseif ($row['attributes'][0] === '[' && $attributes = json_decode($row['attributes'], true)) {
+				$attributes = self::match_attributes($attributes);
+			} elseif ($attributes = self::parse_attributes($row['attributes'])) {
 				$attributes = self::match_attributes($attributes);
 			}
 		}
@@ -408,6 +457,47 @@ class Export
 		}
 
 		return $cat_ids;
+	}
+
+	public static function parse_attributes($data)
+	{
+		$lines = explode("\n", strtolower(str_replace([' ',')'], '', $data)));
+		$attributes = [];
+
+		foreach ($lines as $line) {
+			if (!$line) continue;
+
+			$group = ['attr' => []];
+
+			if ($p = strrpos($line, '(')) {
+				$x = substr($line, $p + 1);
+				$line = substr($line, 0, $p);
+
+				if (is_numeric($x) && $x != 1) {
+					$group['x'] = (float)$x;
+				}
+			}
+
+			if ($line) {
+				foreach (explode(',', $line) as $attr) {
+					$attr = explode(':', $attr, 2);
+
+					if (count($attr) !== 2) {
+						continue;
+					}
+
+					if ($attr[1] === '*') {
+						$attr[1] = '';
+					}
+
+					$group['attr'][] = $attr;
+				}
+			}
+
+			$attributes[] = $group;
+		}
+
+		return $attributes;
 	}
 
 	public static function match_attributes($attributes)

@@ -71,6 +71,7 @@ return array(
     'Mewz\\WCAS\\Actions\\Workers\\ProductAttributesLookup' => $baseDir . '/src/Actions/Workers/ProductAttributesLookup.php',
     'Mewz\\WCAS\\Actions\\Workers\\StockChange' => $baseDir . '/src/Actions/Workers/StockChange.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\LumiseProductDesigner' => $baseDir . '/src/Compatibility/Actions/LumiseProductDesigner.php',
+    'Mewz\\WCAS\\Compatibility\\Actions\\OpenPOS' => $baseDir . '/src/Compatibility/Actions/OpenPOS.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => $baseDir . '/src/Compatibility/Actions/OrderStatusActions.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\Polylang' => $baseDir . '/src/Compatibility/Actions/Polylang.php',
     'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => $baseDir . '/src/Compatibility/Actions/WPLister.php',

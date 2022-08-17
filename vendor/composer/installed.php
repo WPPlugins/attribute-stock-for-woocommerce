@@ -3,7 +3,7 @@
         'name' => 'mewz/woocommerce-attribute-stock',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'ca3ccbf7973fadaae40b6db9ca746b402f822ac6',
+        'reference' => '44aee259d5839192ed51f180863093880d000942',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'mewz/woocommerce-attribute-stock' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'ca3ccbf7973fadaae40b6db9ca746b402f822ac6',
+            'reference' => '44aee259d5839192ed51f180863093880d000942',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

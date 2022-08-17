@@ -1,10 +1,10 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.7.5\n"
+"Project-Id-Version: WooCommerce Attribute Stock 1.7.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-"
 "attribute-stock\n"
-"POT-Creation-Date: 2022-02-26T18:11:27+00:00\n"
-"PO-Revision-Date: 2022-02-27 00:52+0200\n"
+"POT-Creation-Date: 2022-08-17T03:06:46+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Manuela Viana <manuelaviana@gmail.com>\n"
 "Language-Team: Português do Brasil\n"
 "Language: pt_BR\n"
@@ -744,7 +744,7 @@ msgid "Expand all"
 msgstr "Expandir todos"
 
 #: assets/dist/admin/stock-edit.js:9290
-msgid "Remove this attribute match set?"
+msgid "Remove this attribute match group?"
 msgstr "Remover este conjunto de correspondência de atributo?"
 
 #~ msgid "Manage"

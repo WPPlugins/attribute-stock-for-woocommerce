@@ -4,7 +4,7 @@ Tags: attribute stock, shared stock, woocommerce stock, variable stock, woocomme
 Requires at least: 4.7
 Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.7.10
+Stable tag: 1.7.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -54,7 +54,7 @@ Keep track of your attribute stock with WooCommerce stock reports.
 **Low stock emails**
 Receive email notifications for low stock and out of stock attributes.
 
-**REST API** ([Full version only](https://codecanyon.net/item/woocommerce-attribute-stock/25796765))
+**REST API**
 Manage your attribute stock from external software with our fully integrated WooCommerce REST API endpoint.
 
 **Highly compatible**
@@ -123,6 +123,13 @@ This plugin does not collect any user or visitor data nor set browser cookies. U
 7. Keep track of your attribute stock with WooCommerce stock reports.
 
 == Changelog ==
+
+= 1.7.11 (2022-08-17) =
+* WooCommerce 6.8 compatibility.
+* Added the REST API to the Lite version.
+* Added OpenPOS compatibility.
+* Fixed items not showing when accumulative shared stock is backordered.
+* Simplified the CSV import/export attribute data format.
 
 = 1.7.10 (2022-06-29) =
 * WooCommerce 6.6 compatibility.

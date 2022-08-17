@@ -157,9 +157,7 @@ class Loader extends Plugin\Loader
 	{
 		$this->action(Actions\Admin\Stock\StockAjax::class);
 
-		if (!MEWZ_WCAS_LITE) {
-			add_filter('woocommerce_rest_api_get_rest_namespaces', [$this, 'register_wc_rest_api_namespace']);
-		}
+		add_filter('woocommerce_rest_api_get_rest_namespaces', [$this, 'register_wc_rest_api_namespace']);
 	}
 
 	public function register_wc_rest_api_namespace($namespaces)
@@ -296,6 +294,11 @@ class Loader extends Plugin\Loader
 		// WooCommerce Order Status & Actions Manager
 		if (function_exists('WC_SA')) {
 			$this->action(Compatibility\Actions\OrderStatusActions::class);
+		}
+
+		// OpenPOS
+		if (class_exists(\Openpos_Core::class, false)) {
+			$this->action(Compatibility\Actions\OpenPOS::class);
 		}
 	}
 

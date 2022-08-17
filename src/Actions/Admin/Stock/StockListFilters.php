@@ -47,8 +47,8 @@ class StockListFilters extends Action
 	    ob_clean(); // removes all default post list filters
 
 		$this->list_filter_stock();
-		$this->list_filter_category();
 		$this->list_filter_product();
+		$this->list_filter_category();
 		$this->list_filter_attribute();
 		$this->list_filter_term();
 	}
@@ -63,6 +63,14 @@ class StockListFilters extends Action
 				'low-stock' => __('Low in stock', 'woocommerce'),
 				'out-of-stock' => __('Out of stock', 'woocommerce'),
 			],
+		]);
+	}
+
+	public function list_filter_product()
+	{
+		$this->view->render('admin/stock/list-filter-product', [
+			'name' => 'product_id',
+			'placeholder' => __('All Products', 'woocommerce-attribute-stock'),
 		]);
 	}
 
@@ -103,14 +111,6 @@ class StockListFilters extends Action
 				'options' => $options,
 			]);
 		}
-	}
-
-	public function list_filter_product()
-	{
-		$this->view->render('admin/stock/list-filter-product', [
-			'name' => 'product_id',
-			'placeholder' => __('All Products', 'woocommerce-attribute-stock'),
-		]);
 	}
 
 	public function list_filter_attribute()
