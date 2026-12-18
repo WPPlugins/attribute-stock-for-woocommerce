@@ -96,6 +96,15 @@ abstract class PostModel extends Model
 
 	/**
 	 * @param int $id The post ID
+	 * @param string $context Context for accessing the object
+	 */
+	public static function has_instance($id, $context = 'view')
+	{
+		return isset(self::$instance[$context][$id]);
+	}
+
+	/**
+	 * @param int $id The post ID
 	 */
 	public static function unset_instances($id)
 	{
@@ -169,10 +178,12 @@ abstract class PostModel extends Model
 				if (!isset(self::$post_props[$prop]) && isset($metadata[$meta_key = '_' . $prop]) && $metadata[$meta_key][0] !== '') {
 					$value = $metadata[$meta_key][0];
 
-					if (is_bool($this->data[$prop])) {
+					if (is_string($this->data[$prop])) {
+						$this->data[$prop] = (string)$value;
+					} elseif (is_bool($this->data[$prop])) {
 						$this->data[$prop] = (bool)$value;
 					} elseif (is_numeric($value)) {
-						$this->data[$prop] = (float)$value;
+						$this->data[$prop] = $value === (string)(int)$value ? (int)$value : $value;
 					} else {
 						$this->data[$prop] = maybe_unserialize($value);
 					}
@@ -183,6 +194,8 @@ abstract class PostModel extends Model
 		foreach (self::$post_props as $prop => $key) {
 			$this->data[$prop] = $post->$key;
 		}
+
+		$this->data = apply_filters(static::hook_name('loaded_data'), $this->data, $this);
 
 		return $this->id;
 	}
@@ -216,9 +229,29 @@ abstract class PostModel extends Model
 	/**
 	 * @return bool
 	 */
-	public function is_new()
+	public function exists()
 	{
-		return !$this->id || $this->status() === 'auto-draft';
+		return $this->id > 0 && $this->status() !== 'auto-draft';
+	}
+
+	/**
+	 * @var string $context
+	 *
+	 * @return bool
+	 */
+	public function valid($context = null)
+	{
+		if ($this->id <= 0) {
+			return false;
+		}
+
+		$context ??= $this->context;
+
+		if ($context === 'view') {
+			return $this->status() === 'publish';
+		} else {
+			return !in_array($this->status(), ['auto-draft', 'trash']);
+		}
 	}
 
 	/**
@@ -327,7 +360,7 @@ abstract class PostModel extends Model
 		$date = $this->get($gmt ? 'created_gmt' : 'created');
 
 		if ($format !== null) {
-			$date = Date::format($format, $date, $sep);
+			$date = Date::i18n_format($format, $date, $sep);
 		}
 
 		return $date;
@@ -358,7 +391,7 @@ abstract class PostModel extends Model
 		$date = $this->get($gmt ? 'modified_gmt' : 'modified');
 
 		if ($format !== null) {
-			$date = Date::format($format, $date, $sep);
+			$date = Date::i18n_format($format, $date, $sep);
 		}
 
 		return $date;
@@ -588,23 +621,43 @@ abstract class PostModel extends Model
 	/**
 	 * @see get_edit_post_link()
 	 *
-	 * @param array $params
+	 * @param string|array $params
 	 *
 	 * @return string|null
 	 */
-	public function edit_url($params = [])
+	public function edit_url($params = null)
 	{
 		$url = get_edit_post_link($this->post ?: $this->id, 'raw');
 
-		if ($params) {
-			foreach ($params as &$value) {
-				$value = urlencode($value);
+		if ($url && $params) {
+			if (is_array($params)) {
+				$params = http_build_query($params);
 			}
 
-			$url = add_query_arg($params, $url);
+			$url .= '&' . $params;
 		}
 
 		return $url;
+	}
+
+	/**
+	 * @param string|array $params
+	 *
+	 * @return string|null
+	 */
+	public static function admin_url($params = null)
+	{
+		$url = 'edit.php?post_type=' . static::POST_TYPE;
+
+		if ($params) {
+			if (is_array($params)) {
+				$params = http_build_query($params);
+			}
+
+			$url .= '&' . $params;
+		}
+
+		return admin_url($url);
 	}
 
 	/**
@@ -702,12 +755,12 @@ abstract class PostModel extends Model
 			if ($direct_update) {
 				unset($data['post']['ID']);
 
-				$result = DB::table(DB::$wpdb->posts)->where('ID', $this->id)->update($data['post']);
+				$result = DB::table('posts')->where('ID', $this->id)->update($data['post']);
 
 				if ($result) {
 					clean_post_cache($this->id);
 				} else {
-					$result = new \WP_Error('db_update_error', __('Could not update post in the database'), DB::$wpdb->last_error);
+					$result = new \WP_Error('db_update_error', __('Could not update post in the database', 'default'), DB::$wpdb->last_error);
 				}
 			} else {
 				$result = wp_update_post($data['post'], true);
@@ -782,7 +835,7 @@ abstract class PostModel extends Model
 				if (is_bool($value)) {
 					$value = (int)$value;
 				} elseif (is_float($value)) {
-					$value = Number::period_decimal($value);
+					$value = Number::safe_decimal($value);
 				}
 
 				$meta['_' . $prop] = $value;
@@ -886,8 +939,22 @@ abstract class PostModel extends Model
 		$copy = new static(null, $context);
 		$copy->data = $this->data;
 
+		$data = apply_filters(static::hook_name('duplicate_data'), $data, $copy, $this);
+
+		$title = $copy->get('title', 'edit');
+
+		if (!isset($data['title'])) {
+			if (preg_match('/ \((\d+)\)$/', $title, $matches)) {
+				$title = substr($title, 0, -strlen($matches[0])) . ' (' . ((int)$matches[1] + 1) . ')';
+			} else {
+				$title .= ' (2)';
+			}
+
+			$copy->set_title($title);
+		}
+
 		if (!isset($data['slug'])) {
-			$copy->set_slug(sanitize_title($copy->get('title', 'edit')));
+			$copy->set_slug(sanitize_title($title));
 		}
 
 		if (!isset($data['author_id']) && $author_id = get_current_user_id()) {
@@ -901,6 +968,8 @@ abstract class PostModel extends Model
 		if ($data) {
 			$copy->bind($data);
 		}
+
+		do_action(static::hook_name('duplicating'), $copy, $this, $data);
 
 		$copy->save();
 
@@ -923,9 +992,9 @@ abstract class PostModel extends Model
 	{
 		$value = get_metadata('post', $this->id, $key, $single);
 
-		if ($single && $value === '') {
-			$value = null;
-		} elseif (!$single && !is_array($value)) {
+		if ($single) {
+			$value = (string)$value;
+		} elseif (!is_array($value)) {
 			$value = [];
 		}
 
@@ -1028,8 +1097,8 @@ abstract class PostModel extends Model
 	 */
 	public static function delete_all_meta($key = null, $value = null)
 	{
-		$query = DB::table(DB::$wpdb->postmeta, 'pm')
-			->join(DB::$wpdb->posts, 'p')->on('p.ID = pm.post_id')
+		$query = DB::table('postmeta', 'pm')
+			->join('posts', 'p')->on('p.ID = pm.post_id')
 			->where('p.post_type', static::POST_TYPE);
 
 		if ($key !== null) {

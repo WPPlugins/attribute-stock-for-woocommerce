@@ -6,22 +6,25 @@ class Admin
 	/**
 	 * Simple helper for admin redirects with additional url params (e.g. for notice messages).
 	 *
-	 * @param $url
-	 * @param array|null $params
+	 * @param string $url
+	 * @param string|array $params
 	 */
-	public static function redirect($url, array $params = null)
+	public static function redirect($url, $params = null)
 	{
 		if (strpos($url, 'http') !== 0) {
 			$url = admin_url($url);
 		}
 
 		if ($params) {
-			$query = http_build_query($params);
+			if (is_array($params)) {
+				$params = http_build_query($params);
+			}
+
 			$sep = strpos($url, '?') === false ? '?' : '&';
-			$url .= $sep . $query;
+			$url .= $sep . $params;
 		}
 
-		wp_redirect($url); die;
+		wp_safe_redirect($url); die;
 	}
 
 	/**
@@ -30,20 +33,21 @@ class Admin
 	 * @param string $type
 	 * @param string $message
 	 * @param bool $dismissible
-	 * @param bool $html
+	 * @param bool $is_html
+	 * @param string $class
 	 *
 	 * @return string
 	 */
-	public static function render_notice($type, $message, $dismissible = true, $html = false)
+	public static function render_notice($type, $message, $dismissible = true, $is_html = false, $class = '')
 	{
-		$class = 'notice notice-' . $type;
+		$class = 'notice notice-' . $type . ($class ? ' ' . $class : '');
 
 		if ($dismissible) {
 			$class .= ' is-dismissible';
 		}
 
 		$output = '<div class="' . $class . '">';
-		$output .= $html ? $message : '<p>' . esc_html($message) . '</p>';
+		$output .= $is_html ? $message : '<p>' . esc_html($message) . '</p>';
 		$output .= '</div>';
 
 		return $output;

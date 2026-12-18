@@ -1,5 +1,5 @@
 <?php
-defined('WPINC') or die;
+defined('ABSPATH') || die;
 
 /** @var bool $attribute_level */
 ?>
@@ -11,9 +11,9 @@ defined('WPINC') or die;
 	</label>
 	<p class="description">
 		<?php if (!empty($attribute_level)): ?>
-			<?= esc_html__('Enable stock management at the attribute level.', 'woocommerce-attribute-stock') ?>
+			<?= esc_html__('Enable stock management at the attribute level (all terms share the same stock).', 'woocommerce-attribute-stock') ?>
 		<?php else: ?>
-			<?= esc_html__('Enable stock management at the attribute term level.', 'woocommerce-attribute-stock') ?>
+			<?= esc_html__('Enable stock management for this attribute term.', 'woocommerce-attribute-stock') ?>
 		<?php endif; ?>
 	</p>
 </div>
@@ -24,7 +24,7 @@ defined('WPINC') or die;
 	</label>
 	<input name="mewz_wcas[sku]" id="mewz_wcas_sku" type="text" value="">
 	<p class="description">
-		<?= esc_html__('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock') ?>
+		<?= esc_html__('Unique identifier for stock keeping. Optional for your own reference.', 'woocommerce-attribute-stock') ?>
 	</p>
 </div>
 
@@ -41,3 +41,15 @@ defined('WPINC') or die;
 		<?php endif; ?>
 	</p>
 </div>
+
+<?php if (empty($attribute_level)): ?>
+	<div class="form-field form-field-mewz-wcas form-field-mewz-wcas-multiplier">
+		<label for="mewz_wcas_multiplier">
+			<?= esc_html__('Stock multiplier', 'woocommerce-attribute-stock') ?>
+		</label>
+		<input name="mewz_wcas[multiplier]" id="mewz_wcas_multiplier" type="number" value="" step="any" placeholder="<?= esc_attr(number_format_i18n(1, 2)) ?>">
+		<p class="description">
+			<?= esc_html__('The default stock multiplier to use for product stock or attribute stock.', 'woocommerce-attribute-stock') ?>
+		</p>
+	</div>
+<?php endif; ?>

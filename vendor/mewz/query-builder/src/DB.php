@@ -10,10 +10,10 @@ class DB
 	const UPDATE = 'UPDATE';
 	const DELETE = 'DELETE';
 
-	/** @var string Modifier for `bind` method to skip preparing values */
+	/** @var string Modifier for `bind()` method to skip preparing values */
 	const RAW = 'RAW';
 
-	/** @var string Modifier for `where` method to create a NOT condition */
+	/** @var string Modifier for `where()` method to get a NOT condition */
 	const NOT = 'NOT';
 
 	/** @var \wpdb */
@@ -24,6 +24,7 @@ class DB
 
 	/** @var array NOT variants of special operators */
 	protected static $not_operators = [
+		'=' => '!=',
 		'IN' => 'NOT IN',
 		'IS' => 'IS NOT',
 		'LIKE' => 'NOT LIKE',
@@ -50,12 +51,25 @@ class DB
 	}
 
 	/**
+	 * Register tables with $wpdb. This should be done as early as possible.
+	 *
+	 * @param string|array $tables Table names without prefix
+	 */
+	public static function register($tables)
+	{
+		global $wpdb;
+
+		foreach ((array)$tables as $table) {
+			$wpdb->$table = $wpdb->prefix . $table;
+			$wpdb->tables[] = $table;
+		}
+	}
+
+	/**
 	 * Start building your WordPress database query. Now in Technicolor!
 	 *
 	 * @example DB::table('users')->get(5);
-	 * @example DB::table('posts', 'p')->newest('p.post_date')->row();
-	 *
-	 * @see \Mewz\QueryBuilder\Query
+	 * @example DB::table('posts', 'p')->newest('p.post_date')->one();
 	 *
 	 * @param string $name The table name, with or without prefix
 	 * @param string|true $alias Optional table alias, or true to use $name as provided (without prefixing)
@@ -67,14 +81,33 @@ class DB
 		return (new Query())->table($name, $alias);
 	}
 
-	public static function select(...$columns)
+	public static function select($expr, ...$values)
 	{
-		return (new Query())->select(...$columns);
+		return (new Query())->select($expr, ...$values);
 	}
 
 	public static function insert($table, $data, $type = self::INSERT)
 	{
 		return (new Query())->table($table)->insert($data, $type);
+	}
+
+	/**
+	 * Execute a SQL query with optional value bindings.
+	 *
+	 * @see DB::bind()
+	 *
+	 * @param string $sql
+	 * @param mixed ...$values
+	 *
+	 * @return int|false
+	 */
+	public static function query($sql, ...$values)
+	{
+		if ($values) {
+			$sql = self::bind($sql, ...$values);
+		}
+
+		return self::$wpdb->query($sql);
 	}
 
 	/**
@@ -97,12 +130,12 @@ class DB
 			$expr = array_shift($values);
 		} elseif ($values) {
 			foreach ($values as &$v) {
-				$v = self::prepare_value($v);
+				$v = self::value($v);
 			}
 		}
 
 		if ($values) {
-			if (!isset($values[1])) {
+			if (count($values) === 1) {
 				return str_replace('?', $values[0], $expr);
 			} else {
 				return sprintf(str_replace(['%', '?'], ['%%', '%s'], $expr), ...$values);
@@ -116,7 +149,7 @@ class DB
 	 * Build a formatted and escaped SQL condition to be used in a WHERE or HAVING clause.
 	 *
 	 * @example DB::where('name', $name) => "name = 'snowball'"
-	 * @example DB::where('name', 'like', '%?%', $name) => "name = '%snowball%'"
+	 * @example DB::where('name', 'like', '%?%', $name) => "name LIKE '%snowball%'"
 	 * @example DB::where('breed', ['tabby', 'bengal', $breed]) => "breed IN ('tabby', 'bengal', 'maine coon')"
 	 * @example DB::where('cats.age', '>=', 3) => "cats.age >= 3"
 	 * @example DB::where('age', 'NOT BETWEEN', 7, 9) => "age NOT BETWEEN 7 AND 9"
@@ -124,12 +157,12 @@ class DB
 	 * @example DB::where(DB::NOT, 'breed', ['tabby', 'bengal', $breed]) => "breed NOT IN ('tabby', 'bengal', 'maine coon')"
 	 * @example DB::where(DB::NOT, 'age', 'BETWEEN', 7, 9) => "age NOT BETWEEN 7 AND 9"
 	 * @example DB::where(DB::NOT, 'cuteness', false) => "cuteness IS NOT FALSE"
-	 * @example DB::where(DB::NOT, 'cuteness', '=', false) => "NOT cuteness = FALSE"
+	 * @example DB::where(DB::NOT, 'cuteness', '=', false) => "cuteness != FALSE"
 	 *
 	 * @param string $column
 	 * @param mixed ...$value
 	 *
-	 * @return int|false
+	 * @return string
 	 */
 	public static function where($column, ...$value)
 	{
@@ -165,18 +198,18 @@ class DB
 					$operand = self::bind(self::RAW, $operand, ...$like_values);
 				}
 
-				return "$column $operator " . self::prepare_value($operand);
+				return "$column $operator " . self::value($operand);
 			}
 
 			if ($operand === null && $operator === '=') {
 				$operand = 'NULL';
 				$operator = 'IS';
 			} else {
-				$operand = self::prepare_value($operand);
+				$operand = self::value($operand);
 			}
 
 			if ($value_count > 2) {
-				return "$column $operator $operand AND " . self::prepare_value($value[2]);
+				return "$column $operator $operand AND " . self::value($value[2]);
 			} elseif ($prepend_not) {
 				return "NOT $column $operator $operand";
 			} else {
@@ -187,11 +220,11 @@ class DB
 		} else {
 			$operand = $value[0];
 			$operator = is_array($operand) ? 'IN' : '=';
-			$operand = self::prepare_value($operand);
+			$operand = self::value($operand);
 
 			if ($not_modifier) {
-				if ($operator === 'IN') {
-					$operator = 'NOT IN';
+				if (isset(self::$not_operators[$operator])) {
+					$operator = self::$not_operators[$operator];
 				} else {
 					return "NOT $column $operator $operand";
 				}
@@ -203,7 +236,9 @@ class DB
 
 	public static function prefix($table, $check_prefix = false)
 	{
-		if (!$check_prefix || strpos($table, self::$wpdb->prefix) !== 0) {
+		if (isset(self::$wpdb->$table) && is_string(self::$wpdb->$table)) {
+			$table = self::$wpdb->$table;
+		} elseif (!$check_prefix || strpos($table, self::$wpdb->prefix) !== 0) {
 			$table = self::$wpdb->prefix . $table;
 		}
 
@@ -237,13 +272,9 @@ class DB
 	 * Converts, escapes and quotes a value for direct use in a SQL statement.
 	 *
 	 * PHP data types are converted to their appropriate SQL counterparts,
-	 * i.e. null = NULL, bool = TRUE/FALSE, string = 'string', number = 123
+	 * i.e. null = NULL, string = 'string', number = 123, bool = TRUE/FALSE
 	 *
-	 * Integer strings will not be quoted. All other numerical strings will be quoted.
-	 *
-	 * Arrays are flattened into a SQL list, e.g. (1, 2.34, TRUE, ('a', 'b', 'etc'))
-	 *
-	 * Other non-scalar data types, such as objects, are not supported.
+	 * Arrays are flattened into a SQL list, e.g. (1, 2.34, 'string', TRUE)
 	 *
 	 * @see DB::esc()
 	 *
@@ -251,47 +282,28 @@ class DB
 	 *
 	 * @return string
 	 */
-	public static function prepare_value($value)
+	public static function value($value)
 	{
 		if ($value === null) {
 			$value = 'NULL';
 		} elseif (is_string($value)) {
-			if ($value !== (string)(int)$value) {
-				$value = "'" . self::esc($value) . "'";
-			}
+			$value = $value === '' ? "''" : "'" . self::esc($value) . "'";
 		} elseif (is_array($value)) {
-			foreach ($value as &$item) {
-				$item = self::prepare_value($item);
+			foreach ($value as &$v) {
+				$v = self::value($v);
 			}
-
 			$value = '(' . implode(', ', $value) . ')';
 		} elseif (is_bool($value)) {
 			$value = $value ? 'TRUE' : 'FALSE';
+		} elseif ($value instanceof \DateTimeInterface) {
+			$value = "'" . $value->format('Y-m-d H:i:s') . "'";
+		} elseif ($value instanceof Query) {
+			$value = "(" . $value->sql() . ")";
 		} else {
 			$value = (string)$value;
 		}
 
 		return $value;
-	}
-
-	/**
-	 * Execute a SQL query with optional value bindings.
-	 *
-	 * @see DB::bind()
-	 *
-	 * @param string $sql
-	 * @param mixed ...$values
-	 *
-	 * @return int|bool Boolean true for CREATE, ALTER, TRUNCATE and DROP queries. Number of rows
-	 *                  affected/selected for all other queries. Boolean false on error.
-	 */
-	public static function query($sql, ...$values)
-	{
-		if ($values) {
-			$sql = self::bind($sql, ...$values);
-		}
-
-		return self::$wpdb->query($sql);
 	}
 
 	/**

@@ -1,670 +1,879 @@
-# Copyright (C) 2022 Mewz
-# This file is distributed under the same license as the WooCommerce Attribute Stock plugin.
+# Copyright (C) 2026 Mewz
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Attribute Stock 1.7.11\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-attribute-stock\n"
+"Project-Id-Version: WooCommerce Attribute Stock 2.2.12\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wcas-v2\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2022-08-17T03:32:46+00:00\n"
+"POT-Creation-Date: 2026-12-18T13:37:10+02:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.5.0-alpha\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-attribute-stock\n"
 
 #. Plugin Name of the plugin
+#: woocommerce-attribute-stock.php
 msgid "WooCommerce Attribute Stock"
 msgstr ""
 
 #. Plugin URI of the plugin
+#: woocommerce-attribute-stock.php
 msgid "https://codecanyon.net/item/woocommerce-attribute-stock/25796765"
 msgstr ""
 
 #. Description of the plugin
-msgid "Share stock between multiple products or variations. Easily track shared stock, variable stock, product addons, ingredients, and more!"
+#: woocommerce-attribute-stock.php
+msgid "Take your stock to the next level. Set up complex stock configurations with ease. Shared stock, variable quantities, the possibilities are endless."
 msgstr ""
 
 #. Author of the plugin
+#: woocommerce-attribute-stock.php
 msgid "Mewz"
 msgstr ""
 
 #. Author URI of the plugin
+#: woocommerce-attribute-stock.php
 msgid "https://mewz.dev/"
 msgstr ""
 
-#: src/Actions/Admin/Attributes/AttributeList.php:46
-#: src/Actions/Admin/Attributes/AttributeTermList.php:62
+#: includes/activation.php:45
+#, php-format
+msgid "A different version of \"%s\" is already installed. Please deactivate and uninstall it first. Your attribute stock data will not be deleted."
+msgstr ""
+
+#: src/Aspects/Admin/Attributes/AttributeList.php:57
+#: src/Aspects/Admin/Attributes/AttributeTermList.php:266
 msgid "Edit stock"
 msgstr ""
 
-#: src/Actions/Admin/Attributes/AttributeList.php:52
-#: src/Actions/Admin/Attributes/AttributeTermList.php:71
+#: src/Aspects/Admin/Attributes/AttributeList.php:63
+#: src/Aspects/Admin/Attributes/AttributeTermList.php:276
 msgid "List stock items"
 msgstr ""
 
-#: src/Actions/Admin/Attributes/AttributeTermList.php:31
-#: src/Actions/Admin/Attributes/AttributeTermList.php:34
-#: assets/dist/admin/attributes.js:56
-msgid "Stock"
+#: src/Aspects/Admin/Attributes/AttributeTermList.php:89
+msgid "Multiplier"
 msgstr ""
 
-#: src/Actions/Admin/Attributes/AttributeTermList.php:62
+#: src/Aspects/Admin/Attributes/AttributeTermList.php:119
+msgid "Table ordered by Stock."
+msgstr ""
+
+#: src/Aspects/Admin/Attributes/AttributeTermList.php:266
 msgid "Edit attribute-level stock"
 msgstr ""
 
-#: src/Actions/Admin/Plugin/PluginHelp.php:21
-#: src/Actions/Admin/Plugin/PluginHelp.php:23
+#: src/Aspects/Admin/Plugin/PluginHelp.php:21
+#: src/Aspects/Admin/Plugin/PluginHelp.php:23
 msgid "Help & Support"
 msgstr ""
 
-#: src/Actions/Admin/Plugin/PluginHelp.php:24
+#: src/Aspects/Admin/Plugin/PluginHelp.php:24
 msgid "Need assistance setting up your attribute stock? Found a bug and want to report it? Just feel like chatting? Get in touch!"
 msgstr ""
 
-#: src/Actions/Admin/Plugin/PluginHelp.php:26
+#: src/Aspects/Admin/Plugin/PluginHelp.php:26
 msgid "Get support"
 msgstr ""
 
-#: src/Actions/Admin/Plugin/PluginHelp.php:33
-#: src/Actions/Admin/Plugin/PluginHelp.php:35
-msgid "Documentation"
-msgstr ""
-
-#: src/Actions/Admin/Plugin/PluginHelp.php:36
+#: src/Aspects/Admin/Plugin/PluginHelp.php:36
+#, php-format
 msgid "Want to learn more about %s? Check out the official online documentation."
 msgstr ""
 
-#: src/Actions/Admin/Plugin/PluginHelp.php:38
+#: src/Aspects/Admin/Plugin/PluginHelp.php:38
 msgid "Online documentation"
 msgstr ""
 
-#: src/Actions/Admin/Products/ProductOptions.php:22
-#: src/Actions/Admin/Products/ProductVariationOptions.php:24
-msgid "Ignore attribute stock"
+#: src/Aspects/Admin/Plugin/PluginLinks.php:28
+#: templates/admin/stock/header-actions.php:27
+msgid "Upgrade to v3"
 msgstr ""
 
-#: src/Actions/Admin/Products/ProductOptions.php:23
-msgid "Exclude this product from affecting or being affected by attribute stock"
-msgstr ""
-
-#: src/Actions/Admin/Products/ProductVariationOptions.php:23
-msgid "Exclude this variation from affecting or being affected by attribute stock"
-msgstr ""
-
-#: src/Actions/Admin/Reports/StockReport.php:22
-#: src/Actions/Admin/Settings/InventorySettings.php:17
+#: src/Aspects/Admin/Reports/StockReport.php:20
+#: src/Aspects/Admin/Settings/InventorySettings.php:23
 msgid "Attribute Stock"
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:24
-#: templates/admin/stock/panel-settings.php:29
-msgid "Limit product stock"
+#: src/Aspects/Admin/Settings/InventorySettings.php:30
+msgid "Modify product stock"
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:27
-msgid "When set to 'Auto', product stock will only be limited on the frontend, in cron tasks, and during certain actions. Setting 'Everywhere' will limit product stock in admin views, and may improve compatibility with other plugins."
+#: src/Aspects/Admin/Settings/InventorySettings.php:33
+msgid "Set whether attribute stock affects product stock availability. 'Auto' will only modify stock on the frontend, in cron tasks, and during certain actions. 'Everywhere' will modify stock in admin views, and may improve compatibility with other plugins. This setting also affects product stock multipliers."
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:31
-msgid "Auto"
+#: src/Aspects/Admin/Settings/InventorySettings.php:44
+msgid "Sync product visibility"
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:41
-msgid "Allow backorders for products using attribute stock, when product stock management is disabled. Does not affect products with stock management enabled, or products that are not using attribute stock."
+#: src/Aspects/Admin/Settings/InventorySettings.php:47
+msgid "Update visibility taxonomy for top-level products to reflect attribute stock status. This allows product queries to respect attribute stock, for example when using the \"Hide out of stock items\" setting. 'Auto' mirrors the \"Hide out of stock items\" setting."
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:48
-msgid "Out of stock variations"
-msgstr ""
-
-#: src/Actions/Admin/Settings/InventorySettings.php:51
-msgid "Select how variation options will be displayed when out of stock. This only applies when \"Hide out of stock items from the catalog\" is disabled, and affects all variation options site-wide regardless of attribute stock."
-msgstr ""
-
-#: src/Actions/Admin/Settings/InventorySettings.php:56
-#: src/Actions/Admin/Settings/InventorySettings.php:71
-msgid "Greyed out"
-msgstr ""
-
-#: src/Actions/Admin/Settings/InventorySettings.php:62
-msgid "Unmatched \"Any\" variations"
-msgstr ""
-
-#: src/Actions/Admin/Settings/InventorySettings.php:65
-msgid "Select how \"Any\" variation options that don't match attribute stock will be displayed on the frontend. Only affects variations with \"Any\" selected for some or all attribute terms."
-msgstr ""
-
-#: src/Actions/Admin/Settings/InventorySettings.php:77
+#: src/Aspects/Admin/Settings/InventorySettings.php:58
 msgid "Trigger product stock actions"
 msgstr ""
 
-#: src/Actions/Admin/Settings/InventorySettings.php:80
-msgid "Trigger product stock change actions when attribute stock changes. Many plugins require these actions to know when stock changes on your site. However, in some cases this might cause issues with certain plugins, or simply not be needed and use unnecessary server resources."
+#: src/Aspects/Admin/Settings/InventorySettings.php:61
+msgid "Trigger product stock change actions when attribute stock changes. Many plugins require these actions to know when stock changes on your site. However, in some cases this might cause issues with certain plugins, or simply not be needed and use unnecessary system resources."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockActions.php:108
-#: src/Actions/Admin/Stock/StockBulkActions.php:33
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Duplicate"
+#: src/Aspects/Admin/Settings/InventorySettings.php:74
+msgid "Allow backorders for products using attribute stock. Does not affect products with stock management enabled, or products that are not using attribute stock."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockActions.php:148
+#: src/Aspects/Admin/Settings/InventorySettings.php:74
+msgid "This setting can be overridden per attribute stock item."
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:81
+msgid "Product stock format"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:84
+msgid "Setting this to decimal allows products to use fractional stock quantities. This is required when using decimal product stock multipliers or else quantities will always be rounded down. You can optionally show whole numbers so customers don't see fractional stock quantities on the frontend."
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:89
+msgid "Decimal"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:90
+msgid "Decimal (Show whole numbers)"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:95
+msgid "Out of stock variations"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:98
+msgid "Select how variation options will be displayed when out of stock. This only applies when the \"Hide out of stock items\" setting is disabled, and affects all variation options site-wide regardless of attribute stock.<br><br> If your products have a lot of variations you'll need to increase the \"Ajax variation threshold\" for this to work."
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:103
+#: src/Aspects/Admin/Settings/InventorySettings.php:118
+msgid "Greyed out"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:109
+msgid "Unmatched \"Any\" variations"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:112
+msgid "Select how \"Any\" variation options that don't match attribute stock will be displayed on the frontend. Only affects product variations with \"Any\" selected for some or all attribute terms."
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:124
+msgid "Ajax variation threshold"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:127
+msgid "Allows changing the default WooCommerce Ajax Variation Threshold value. When products have more than this number of variations, WooCommerce will load them via Ajax. This is often problematic as it incurs extra loading times and prevents hiding or disabling out-of-stock options. Most servers running WooCommerce can handle a value of at least 300."
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:138
+msgid "Components max depth"
+msgstr ""
+
+#: src/Aspects/Admin/Settings/InventorySettings.php:141
+msgid "The maximum number of levels to query for stock item components. E.g. for A > B > C, component C is at a depth of 2. Try to set this as low as possible to maximize performance. A depth of 0 effectively disables all component stock relationships."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockActions.php:200
+#, php-format
 msgid "Attribute stock \"%s\" has been duplicated."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockActions.php:173
-msgid "Sorry, you are not allowed to do that."
+#: src/Aspects/Admin/Stock/StockActions.php:213
+#, php-format
+msgid "Attribute stock \"%s\" is already enabled."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockAjax.php:26
+#: src/Aspects/Admin/Stock/StockActions.php:217
+#, php-format
+msgid "Attribute stock \"%s\" is now enabled."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockActions.php:231
+#, php-format
+msgid "Attribute stock \"%s\" is already disabled."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockActions.php:235
+#, php-format
+msgid "Attribute stock \"%s\" is now disabled."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockAjax.php:23
 msgid "Invalid attribute stock ID."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:26
-msgid "Enable"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockBulkActions.php:30
-msgid "Disable"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockBulkActions.php:74
+#: src/Aspects/Admin/Stock/StockBulkActions.php:84
+#, php-format
 msgid "%d attribute stock enabled."
 msgid_plural "%d attribute stocks enabled."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:76
+#: src/Aspects/Admin/Stock/StockBulkActions.php:86
+#, php-format
 msgid "%d attribute stock disabled."
 msgid_plural "%d attribute stocks disabled."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:82
+#: src/Aspects/Admin/Stock/StockBulkActions.php:92
 msgid "No disabled attribute stocks to enable."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:84
+#: src/Aspects/Admin/Stock/StockBulkActions.php:94
 msgid "No enabled attribute stocks to disable."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:93
-msgid "%s (Copy)"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockBulkActions.php:108
+#: src/Aspects/Admin/Stock/StockBulkActions.php:114
+#, php-format
 msgid "%d attribute stock duplicated."
 msgid_plural "%d attribute stocks duplicated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:110
+#: src/Aspects/Admin/Stock/StockBulkActions.php:116
 msgid "No valid attribute stocks to duplicate."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:119
+#: src/Aspects/Admin/Stock/StockBulkActions.php:134
+msgid "No attribute stock items to export."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockBulkActions.php:145
+#, php-format
 msgid "%d attribute stock updated."
 msgid_plural "%d attribute stocks updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:120
+#: src/Aspects/Admin/Stock/StockBulkActions.php:146
+#, php-format
 msgid "%d attribute stock not updated, somebody is editing it."
 msgid_plural "%d attribute stocks not updated, somebody is editing them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:121
+#: src/Aspects/Admin/Stock/StockBulkActions.php:147
+#, php-format
 msgid "%d attribute stock permanently deleted."
 msgid_plural "%d attribute stocks permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:122
+#: src/Aspects/Admin/Stock/StockBulkActions.php:148
+#, php-format
 msgid "%d attribute stock moved to the Trash."
 msgid_plural "%d attribute stocks moved to the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockBulkActions.php:123
+#: src/Aspects/Admin/Stock/StockBulkActions.php:149
+#, php-format
 msgid "%d attribute stock restored from the Trash."
 msgid_plural "%d attribute stocks restored from the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:52
+#: src/Aspects/Admin/Stock/StockEdit.php:53
 msgid "Stock details"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:53
+#: src/Aspects/Admin/Stock/StockEdit.php:54
 msgid "Match rules"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:71
-msgid "Inventory"
+#: src/Aspects/Admin/Stock/StockEdit.php:86
+#: src/Aspects/Admin/Stock/StockList.php:67
+msgid "Components"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:72
-msgid "Settings"
+#: src/Aspects/Admin/Stock/StockEdit.php:112
+msgid "Rules"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:98
-msgid "Attributes"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockEdit.php:99
-#: src/Actions/Admin/Stock/StockList.php:48
+#: src/Aspects/Admin/Stock/StockEdit.php:113
+#: src/Aspects/Admin/Stock/StockList.php:70
 msgid "Filters"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:214
-#: src/Actions/Admin/Stock/StockEdit.php:217
-#: src/Actions/Admin/Stock/StockEdit.php:219
-#: src/Actions/Admin/Stock/StockEdit.php:227
+#: src/Aspects/Admin/Stock/StockEdit.php:254
+msgid "Add condition"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:255
+#: src/Aspects/Admin/Stock/StockList.php:424
+#: src/Util/Attributes.php:197
+msgid "Any"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:257
+msgid "Condition"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:259
+msgid "Drag to re-order"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:262
+#: templates/admin/products/variation-toolbar.php:13
+msgid "Stock multiplier inherited from attribute terms"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:263
+#: templates/admin/attributes/add-fields.php:48
+#: templates/admin/attributes/edit-fields.php:150
+#: templates/admin/products/product-fields.php:24
+#: templates/admin/products/variation-fields.php:23
+msgid "Stock multiplier"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:264
+msgid "The amount of stock reduced per item purchased. Can be set to 0 to force out of stock, or to -1 to stop matching."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:265
+msgid "New rule"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:266
+msgid "Match products by selecting products, attributes, or both.<br><br> <strong>All conditions</strong> in a rule must be fulfilled. <strong>Any value</strong> can match to fulfil a condition.<br><br> Rules are matched from <strong>top to bottom</strong>. Only the first matched rule will be used, unless <strong>Multiplex matching</strong> is enabled.<br><br> <strong>Child components</strong> will be used regardless of match rules."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:271
+msgid "Restore last removed rule"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:272
+#, php-format
+msgid "Rule #%s"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:273
+msgid "Stop rule — When matched, excludes this and subsequent rules from matching,"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:282
+#: src/Aspects/Admin/Stock/StockListFilters.php:164
+#: templates/admin/stock/panel-components.php:11
+msgid "Parent components"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:283
+msgid "Parent components are stock items that use this stock item as a component."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:284
+msgid "Add parent component..."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:285
+#: src/Aspects/Admin/Stock/StockEdit.php:291
+msgid "Child quantity per parent"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:288
+#: src/Aspects/Admin/Stock/StockListFilters.php:168
+#: templates/admin/stock/panel-components.php:26
+msgid "Child components"
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:289
+msgid "Child components are stock items that this stock item uses as components."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:290
+msgid "Add child component..."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockEdit.php:349
+#: src/Aspects/Admin/Stock/StockEdit.php:352
+#: src/Aspects/Admin/Stock/StockEdit.php:354
+#: src/Aspects/Admin/Stock/StockEdit.php:362
 msgid "Attribute stock updated."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:215
+#: src/Aspects/Admin/Stock/StockEdit.php:350
 msgid "Attribute stock field updated."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:216
+#: src/Aspects/Admin/Stock/StockEdit.php:351
 msgid "Attribute stock field deleted."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:218
-msgid "Revision restored."
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockEdit.php:220
+#: src/Aspects/Admin/Stock/StockEdit.php:355
 msgid "Attribute stock saved."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:221
+#: src/Aspects/Admin/Stock/StockEdit.php:356
 msgid "Attribute stock submitted."
 msgstr ""
 
 #. translators: %s: date
-#: src/Actions/Admin/Stock/StockEdit.php:224
+#: src/Aspects/Admin/Stock/StockEdit.php:359
+#, php-format
 msgid "Attribute stock scheduled for: %s."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:243
-#: src/Actions/Admin/Stock/StockEdit.php:275
+#: src/Aspects/Admin/Stock/StockEdit.php:378
+#: src/Aspects/Admin/Stock/StockEdit.php:410
 msgid "Back to attribute stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:247
+#: src/Aspects/Admin/Stock/StockEdit.php:382
+#, php-format
 msgid "Back to \"%s\" attribute term"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:249
+#: src/Aspects/Admin/Stock/StockEdit.php:384
 msgid "Back to attribute term"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:254
+#: src/Aspects/Admin/Stock/StockEdit.php:389
+#, php-format
 msgid "Back to \"%s\" attribute terms"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:256
+#: src/Aspects/Admin/Stock/StockEdit.php:391
 msgid "Back to attribute terms"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:261
+#: src/Aspects/Admin/Stock/StockEdit.php:396
+#, php-format
 msgid "Back to \"%s\" attribute"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:263
+#: src/Aspects/Admin/Stock/StockEdit.php:398
 msgid "Back to attribute"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:267
+#: src/Aspects/Admin/Stock/StockEdit.php:402
 msgid "Back to attributes"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockEdit.php:270
+#: src/Aspects/Admin/Stock/StockEdit.php:405
 msgid "Back to stock report"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockExport.php:32
+#: src/Aspects/Admin/Stock/StockEdit.php:444
+msgid "Circular reference detected in component tree. Component stock will be disabled until you've resolved this."
+msgstr ""
+
+#: src/Aspects/Admin/Stock/StockExport.php:32
 msgid "There are no valid attribute stock items to export."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockExport.php:43
-#: src/Actions/Admin/Stock/StockExport.php:50
+#: src/Aspects/Admin/Stock/StockExport.php:43
+#: src/Aspects/Admin/Stock/StockExport.php:50
 msgid "The uploaded CSV file is invalid and cannot be imported."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockExport.php:78
+#: src/Aspects/Admin/Stock/StockExport.php:88
+#, php-format
 msgid "%d attribute stock item was added successfully."
 msgid_plural "%d attribute stock items were added successfully."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockExport.php:82
+#: src/Aspects/Admin/Stock/StockExport.php:92
+#, php-format
 msgid "%d attribute stock item was updated successfully."
 msgid_plural "%d attribute stock items were updated successfully."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockExport.php:86
-msgid "%d row was skipped due to invalid data."
-msgid_plural "%d rows were skipped due to invalid data."
+#: src/Aspects/Admin/Stock/StockExport.php:96
+#, php-format
+msgid "%d row was skipped."
+msgid_plural "%d rows were skipped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Admin/Stock/StockExport.php:90
+#: src/Aspects/Admin/Stock/StockExport.php:100
 msgid "No attribute stock items were imported. Please check the file and try again."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:46
-#: templates/admin/stock/panel-inventory.php:33
-msgid "Notes"
+#: src/Aspects/Admin/Stock/StockList.php:46
+#, php-format
+msgid "Stock management is disabled in your <a href=\"%s\">WooCommerce settings</a>. Attribute stock won't function unless stock management is enabled."
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:50
-#: templates/admin/stock/metabox-status.php:26
-msgid "Modified"
-msgstr ""
-
-#: src/Actions/Admin/Stock/StockList.php:125
+#: src/Aspects/Admin/Stock/StockList.php:290
 msgid "Edit Stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:127
+#: src/Aspects/Admin/Stock/StockList.php:291
 msgid "Add/Subtract Stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:193
-#: src/Actions/Admin/Stock/StockListFilters.php:197
-#: assets/dist/admin/stock-edit.js:9249
-msgid "Any"
+#: src/Aspects/Admin/Stock/StockList.php:314
+#, php-format
+msgid "Backorders: %s"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockList.php:314
-#: src/Actions/Admin/Stock/StockListFilters.php:31
-#: templates/admin/attributes/edit-associated.php:37
-msgid "Disabled"
+#: src/Aspects/Admin/Stock/StockList.php:317
+msgid "Component stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:30
-#: templates/admin/stock/metabox-status.php:10
-msgid "Enabled"
+#: src/Aspects/Admin/Stock/StockList.php:321
+#: templates/admin/stock/panel-settings.php:52
+msgid "Internal stock"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:60
-msgid "All Stock"
+#: src/Aspects/Admin/Stock/StockList.php:322
+#: templates/admin/stock/panel-settings.php:63
+msgid "Multiplex matching"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:73
-msgid "All Products"
+#: src/Aspects/Admin/Stock/StockList.php:323
+#: templates/admin/stock/panel-settings.php:72
+msgid "Lock multipliers"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:110
-msgid "All Categories"
+#: src/Aspects/Admin/Stock/StockListFilters.php:68
+#, php-format
+msgctxt "filter placeholder"
+msgid "# %s"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:127
-msgid "All Attributes"
+#: src/Aspects/Admin/Stock/StockListFilters.php:189
+msgid "Component"
 msgstr ""
 
-#: src/Actions/Admin/Stock/StockListFilters.php:148
-msgid "All Terms"
+#: src/Aspects/Common/Shortcode.php:28
+msgid "Missing \"id\", \"sku\", or \"title\" attribute for shortcode [attribute_stock]."
 msgstr ""
 
-#: src/Actions/Common/StockNotifications.php:49
+#: src/Aspects/Common/StockNotifications.php:58
+#, php-format
 msgid "Out of stock - %s"
 msgstr ""
 
-#: src/Actions/Common/StockNotifications.php:50
-msgid "%s is out of stock."
-msgstr ""
-
-#: src/Actions/Common/StockNotifications.php:66
+#: src/Aspects/Common/StockNotifications.php:79
+#, php-format
 msgid "Low in stock - %s"
 msgstr ""
 
-#: src/Actions/Common/StockNotifications.php:67
-msgid "%s is low in stock. There is %f left."
-msgid_plural "%s is low in stock. There are %f left."
+#: src/Aspects/Common/StockNotifications.php:80
+#, php-format
+msgid "%1$s is low in stock. There is %2$f left."
+msgid_plural "%1$s is low in stock. There are %2$f left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Actions/Front/CartItems.php:120
+#: src/Aspects/Common/Webhooks.php:33
+msgid "Attribute Stock created"
+msgstr ""
+
+#: src/Aspects/Common/Webhooks.php:34
+msgid "Attribute Stock updated"
+msgstr ""
+
+#: src/Aspects/Common/Webhooks.php:35
+msgid "Attribute Stock deleted"
+msgstr ""
+
+#: src/Aspects/Common/Webhooks.php:36
+msgid "Attribute Stock restored"
+msgstr ""
+
+#: src/Aspects/Front/CartItems.php:261
+#, php-format
 msgid "%d (Shared)"
 msgstr ""
 
-#: src/Components/AttributeStockReport.php:80
+#: src/Classes/AttributeStockReport.php:80
 msgid "Edit attribute stock"
 msgstr ""
 
-#: src/Components/AttributeStockReport.php:107
+#: src/Classes/AttributeStockReport.php:107
 msgid "No low in stock attributes found."
 msgstr ""
 
-#: src/Components/AttributeStockReport.php:111
+#: src/Classes/AttributeStockReport.php:111
 msgid "No out of stock attributes found."
 msgstr ""
 
-#: src/Components/AttributeStockReport.php:115
+#: src/Classes/AttributeStockReport.php:115
 msgid "No most stocked attributes found."
 msgstr ""
 
-#: src/Plugin/Loader.php:129
+#: src/Core/Loader.php:126
 msgid "WooCommerce attribute stock items."
 msgstr ""
 
-#: src/Plugin/Loader.php:131
+#: src/Core/Loader.php:138
 msgctxt "post type general name"
 msgid "Attribute Stock"
 msgstr ""
 
-#: src/Plugin/Loader.php:132
+#: src/Core/Loader.php:139
 msgctxt "post type singular name"
-msgid "Attribute Stock"
+msgid "Stock Item"
 msgstr ""
 
-#: src/Util/Orders.php:324
-msgid "Attribute stock reduced"
+#: src/Core/Loader.php:140
+msgid "Stock image"
 msgstr ""
 
-#: src/Util/Orders.php:326
-msgid "Attribute stock increased"
+#: src/Core/Loader.php:141
+msgid "Set stock image"
 msgstr ""
 
-#: src/Util/Orders.php:328
-msgid "Attribute stock adjusted"
+#: src/Core/Loader.php:142
+msgid "Remove stock image"
+msgstr ""
+
+#: src/Core/Loader.php:143
+msgid "Use as stock image"
+msgstr ""
+
+#: src/Util/Export.php:39
+msgid "Request headers have already been sent. This usually happens when PHP warnings or notices are being displayed. Please fix these and try again."
+msgstr ""
+
+#: src/Util/Export.php:45
+msgid "Writing to PHP's output stream (php://output) has been disabled. Unable to output CSV file download."
+msgstr ""
+
+#: src/Util/Orders.php:469
+#, php-format
+msgctxt "order note line format"
+msgid "%1$s: %2$s&rarr;%3$s"
 msgstr ""
 
 #: templates/admin/attributes/add-fields.php:14
-#: templates/admin/attributes/edit-fields.php:30
-msgid "Enable stock management at the attribute level."
+#: templates/admin/attributes/edit-fields.php:102
+msgid "Enable stock management at the attribute level (all terms share the same stock)."
 msgstr ""
 
 #: templates/admin/attributes/add-fields.php:16
-#: templates/admin/attributes/edit-fields.php:32
-msgid "Enable stock management at the attribute term level."
+#: templates/admin/attributes/edit-fields.php:104
+msgid "Enable stock management for this attribute term."
 msgstr ""
 
 #: templates/admin/attributes/add-fields.php:27
-#: templates/admin/attributes/edit-fields.php:48
-#: templates/admin/stock/panel-inventory.php:15
-msgid "Unique identifier for stock keeping. Optional."
+#: templates/admin/attributes/edit-fields.php:120
+msgid "Unique identifier for stock keeping. Optional for your own reference."
 msgstr ""
 
 #: templates/admin/attributes/add-fields.php:38
-#: templates/admin/attributes/edit-fields.php:64
+#: templates/admin/attributes/edit-fields.php:136
 msgid "Current stock quantity of this attribute."
 msgstr ""
 
 #: templates/admin/attributes/add-fields.php:40
-#: templates/admin/attributes/edit-fields.php:66
+#: templates/admin/attributes/edit-fields.php:138
 msgid "Current stock quantity of this attribute term."
 msgstr ""
 
-#: templates/admin/attributes/edit-associated.php:18
-msgid "Associated stock"
+#: templates/admin/attributes/add-fields.php:52
+#: templates/admin/attributes/edit-fields.php:157
+msgid "The default stock multiplier to use for product stock or attribute stock."
 msgstr ""
 
-#: templates/admin/attributes/edit-fields.php:24
+#: templates/admin/attributes/edit-fields.php:30
+msgid "Attribute stock"
+msgstr ""
+
+#: templates/admin/attributes/edit-fields.php:96
 msgid "Configure"
 msgstr ""
 
-#: templates/admin/stock/metabox-status.php:21
-msgid "Created"
+#: templates/admin/products/product-fields.php:12
+#: templates/admin/products/variation-fields.php:13
+msgid "Set a multiplier for stock quantities. Applies to product stock if managing stock, otherwise applies to attribute stock (inherit multipliers on attribute stock items). Multipliers set on variations take priority."
 msgstr ""
 
-#: templates/admin/stock/metabox-status.php:39
-msgid "Update Stock"
+#: templates/admin/products/product-fields.php:15
+#: templates/admin/products/variation-fields.php:16
+msgid "LITE VERSION: Multipliers will only apply to attribute stock. The full version is required for product stock multipliers."
 msgstr ""
 
-#: templates/admin/stock/metabox-status.php:39
-msgid "Create Stock"
+#: templates/admin/products/product-fields.php:35
+#: templates/admin/products/variation-options.php:11
+msgid "Ignore attribute stock"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:21
-msgid "Filter matching to the selected products only. Leave blank to allow all products."
+#: templates/admin/products/product-fields.php:36
+msgid "Exclude this product from affecting or being affected by attribute stock"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:27
+#: templates/admin/products/variation-options.php:10
+msgid "Exclude this variation from affecting or being affected by attribute stock"
+msgstr ""
+
+#: templates/admin/stock/list-chips.php:49
+msgid "Show more"
+msgstr ""
+
+#: templates/admin/stock/panel-components.php:15
+msgid "Select items that use this stock item as a component."
+msgstr ""
+
+#: templates/admin/stock/panel-components.php:30
+msgid "Select components that this stock item uses."
+msgstr ""
+
+#: templates/admin/stock/panel-filters.php:20
+msgid "Filter matches to the selected products only. Leave blank to allow all products.<br><br> Prefer using product conditions in your match rules if it makes sense to do so."
+msgstr ""
+
+#: templates/admin/stock/panel-filters.php:26
 msgid "All products"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:38
-msgid "Filter matching to exclude the selected products."
+#: templates/admin/stock/panel-filters.php:37
+msgid "Filter matches to exclude the selected products."
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:44
+#: templates/admin/stock/panel-filters.php:43
 msgid "No products excluded"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:57
-msgid "Filter matching to products in the selected categories only. Leave blank to allow products in any category."
+#: templates/admin/stock/panel-filters.php:56
+msgid "Filter matches to products in the selected categories only. Leave blank to allow products in any category."
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:63
+#: templates/admin/stock/panel-filters.php:62
 msgid "All categories"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:72
-msgid "Filter matching to exclude all products in the selected categories."
+#: templates/admin/stock/panel-filters.php:71
+msgid "Filter matches to exclude all products in the selected categories."
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:78
+#: templates/admin/stock/panel-filters.php:77
 msgid "No categories excluded"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:85
+#: templates/admin/stock/panel-filters.php:84
 msgid "Product types"
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:89
-msgid "Filter matching to products of the selected types only. Leave blank to allow products of any valid type."
+#: templates/admin/stock/panel-filters.php:88
+msgid "Filter matches to products of the selected types only. Leave blank to allow products of any valid type."
 msgstr ""
 
-#: templates/admin/stock/panel-filters.php:95
+#: templates/admin/stock/panel-filters.php:94
 msgid "All product types"
 msgstr ""
 
-#: templates/admin/stock/panel-inventory.php:26
+#: templates/admin/stock/panel-inventory.php:14
+msgid "Unique identifier for stock keeping. This is optional for your own reference and doesn't affect stock functionality in any way."
+msgstr ""
+
+#: templates/admin/stock/panel-inventory.php:25
 msgid "Current stock quantity of this attribute stock item."
 msgstr ""
 
-#: templates/admin/stock/panel-inventory.php:37
+#: templates/admin/stock/panel-inventory.php:36
 msgid "Internal notes about this attribute stock item."
 msgstr ""
 
 #: templates/admin/stock/panel-settings.php:14
-msgid "Only available in the full version"
+msgid "Full version only — Click to upgrade"
 msgstr ""
 
-#: templates/admin/stock/panel-settings.php:14
-msgid "Upgrade Now"
-msgstr ""
-
-#: templates/admin/stock/panel-settings.php:22
+#: templates/admin/stock/panel-settings.php:27
 msgid "When stock reaches this amount or less, you will be notified by email (if enabled)."
 msgstr ""
 
-#: templates/admin/stock/panel-settings.php:32
-msgid "Restrict available stock for matching products and prevent over-purchasing"
+#: templates/admin/stock/panel-settings.php:37
+#, php-format
+msgid "Allow or disallow backorders on matched products that do not have stock management enabled. Defaults to the global \"%s\" setting."
 msgstr ""
 
-#: templates/admin/stock/panel-settings.php:32
-#: templates/admin/stock/panel-settings.php:42
-msgid "Learn more"
+#: templates/admin/stock/panel-settings.php:55
+msgid "Internal stock items don't affect the stock availability of products"
 msgstr ""
 
-#: templates/admin/stock/panel-settings.php:39
-msgid "Match all groups"
+#: templates/admin/stock/panel-settings.php:66
+msgid "Deduct stock for multiple matching rules simultaneously (instead of only the first matched rule)"
 msgstr ""
 
-#: templates/admin/stock/panel-settings.php:42
-msgid "Reduce stock for multiple matching attribute groups at the same time"
+#: templates/admin/stock/panel-settings.php:75
+msgid "Prevent this item's stock multipliers from being overridden by products"
 msgstr ""
 
-#: woocommerce-attribute-stock.php:22
-msgid "A different version of %s is already installed. Please deactivate and uninstall it first. Your attribute stock data will not be deleted."
+#: templates/admin/stock/panel-settings.php:85
+msgid "Product SKU"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Add group"
+#: templates/admin/stock/panel-settings.php:88
+msgid "Allow matched products to inherit this stock item's SKU"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Match groups are processed from top to bottom in order. Only the first successful match will be used, unless <strong>Match all groups</strong> is enabled. A product or variation must have all attributes in a group to match."
+#: templates/admin/stock/panel-settings.php:88
+#: templates/admin/stock/panel-settings.php:99
+msgid "Only inherited if not already set on the product/variation."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Group #%d"
+#: templates/admin/stock/panel-settings.php:96
+msgid "Product image"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Drag to re-order"
+#: templates/admin/stock/panel-settings.php:99
+msgid "Allow matched products to inherit this stock item's image"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Remove"
+#: templates/admin/stock/v3-upgrade-banner.php:13
+msgid "Stock History & Analytics"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Attribute..."
+#: templates/admin/stock/v3-upgrade-banner.php:14
+msgid "Multisite Shared Stock"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Any %s"
+#: templates/admin/stock/v3-upgrade-banner.php:15
+msgid "Direct ERP & POS Sync"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Term..."
+#: templates/admin/stock/v3-upgrade-banner.php:16
+msgid "Pending Stock Holds"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Remove attribute"
+#: templates/admin/stock/v3-upgrade-banner.php:17
+msgid "WooCommerce Blocks"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Add attribute"
+#: templates/admin/stock/v3-upgrade-banner.php:25
+msgid "WooCommerce Attribute Stock v3 is here"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "Quantity multiplier"
+#: templates/admin/stock/v3-upgrade-banner.php:28
+msgid "1 Free Year + 50% Off Renewals Forever"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9026
-msgid "The amount of stock reduced per item purchased. Can be a decimal value, or 0 to force out of stock."
+#: templates/admin/stock/v3-upgrade-banner.php:30
+msgid "1 Free Year for v2 Owners"
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9200
-msgid "Collapse all"
+#: templates/admin/stock/v3-upgrade-banner.php:37
+msgid "As an existing CodeCanyon v2 owner, you can claim a free year of Attribute Stock v3 Pro and lock in 50% off renewals forever when claimed by January 31, 2027. Your existing stock items, rules, and multipliers migrate automatically with zero data loss."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9202
-msgid "Expand all"
+#: templates/admin/stock/v3-upgrade-banner.php:39
+msgid "As an existing CodeCanyon v2 owner, you can claim a free year of Attribute Stock v3 Pro. Your existing stock items, rules, and multipliers migrate automatically with zero data loss."
 msgstr ""
 
-#: assets/dist/admin/stock-edit.js:9289
-msgid "Remove this attribute match group?"
+#: templates/admin/stock/v3-upgrade-banner.php:51
+msgid "Claim Free Year"
+msgstr ""
+
+#: templates/admin/stock/v3-upgrade-banner.php:54
+msgid "See what's new in v3"
+msgstr ""
+
+#: templates/admin/stock/v3-upgrade-banner.php:56
+msgid "Optional — v2 continues to work as usual."
 msgstr ""

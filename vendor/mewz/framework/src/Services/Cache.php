@@ -18,40 +18,29 @@ class Cache
 	/** @var string */
 	protected $cache_tokens_group;
 
-	/** @var bool */
-	protected $disabled = false;
-
 	/** @var array */
 	protected $tokens = [];
+
+	/** @var bool */
+	public $persistent = false;
+
+	/** @var bool */
+	public $enabled = true;
 
 	/**
 	 * @param string $prefix Prefix to use for object cache groups and transient keys
 	 * @param string $version Optional version string to group entries in sites with multiple versions/languages
-	 * @param bool $disable Start disabled (e.g. during development or debugging)
+	 * @param bool $enabled Start enabled or disabled (e.g. during development or debugging)
 	 */
-	public function __construct($prefix, $version = null, $disable = false)
+	public function __construct($prefix, $version = '', $enabled = true)
 	{
+		global $wp_object_cache;
+
 		$this->prefix = $prefix . '_';
-		$this->version = $version;
-		$this->prefix_version = $this->prefix . $this->version . '_';
+		$this->prefix_version = $this->prefix . $version . '_';
 		$this->cache_tokens_group = $this->prefix . 'cache_tokens';
-		$this->disabled = $disable;
-	}
-
-	/**
-	 * Deactivate caching for the current execution.
-	 */
-	public function disable()
-	{
-		$this->disabled = true;
-	}
-
-	/**
-	 * (Re)activate caching for the current execution.
-	 */
-	public function enable()
-	{
-		$this->disabled = false;
+		$this->persistent = get_class($wp_object_cache) !== 'WP_Object_Cache';
+		$this->enabled = $enabled;
 	}
 
 	/**
@@ -63,7 +52,7 @@ class Cache
 	 */
 	public function get($key, $tags = null, $default = null)
 	{
-		if ($this->disabled) return $default;
+		if (!$this->enabled) return $default;
 
 		$found = null;
 		$value = wp_cache_get($key, $this->group_name($tags), false, $found);
@@ -85,7 +74,7 @@ class Cache
 	 */
 	public function set($key, $value, $tags = null, $ttl = 0)
 	{
-		if ($this->disabled) return false;
+		if (!$this->enabled) return false;
 
 		return wp_cache_set($key, $value, $this->group_name($tags), $ttl);
 	}
@@ -98,7 +87,7 @@ class Cache
 	 */
 	public function delete($key, $tags = null)
 	{
-		if ($this->disabled) return false;
+		if (!$this->enabled) return false;
 
 		return wp_cache_delete($key, $this->group_name($tags));
 	}
@@ -129,7 +118,7 @@ class Cache
 			$tags = implode('|', $tags);
 		}
 
-		return $this->prefix . $tags;
+		return $this->prefix_version . $tags;
 	}
 
 	/**
@@ -163,6 +152,7 @@ class Cache
 	{
 		foreach ($tags as $tag) {
 			$this->tokens[$tag] = wp_cache_incr($tag, 1, $this->cache_tokens_group);
+			//do_action($this->prefix . 'invalidate_cache_' . $tag);
 		}
 	}
 
@@ -174,7 +164,7 @@ class Cache
 	 */
 	public function get_transient($key, $default = null)
 	{
-		if ($this->disabled) return $default;
+		if (!$this->enabled) return $default;
 
 		$value = get_transient($this->prefix_version . $key);
 
@@ -190,7 +180,7 @@ class Cache
 	 */
 	public function set_transient($key, $value, $ttl = 0)
 	{
-		if ($this->disabled) return false;
+		if (!$this->enabled) return false;
 
 		return set_transient($this->prefix_version . $key, $value, $ttl);
 	}

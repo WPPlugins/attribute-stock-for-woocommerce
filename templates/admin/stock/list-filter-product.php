@@ -1,5 +1,5 @@
 <?php
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 /**
  * @var Mewz\WCAS\Models\AttributeStock $stock
@@ -9,7 +9,7 @@ defined('ABSPATH') or die;
  */
 
 $class = !empty($class) ? ' ' . $class : '';
-$placeholder = isset($placeholder) ? $placeholder : '';
+$placeholder ??= '';
 
 $product_id = !empty($_REQUEST[$name]) ? (int)$_REQUEST[$name] : '';
 $product_name = $placeholder;

@@ -3,6 +3,7 @@ namespace Mewz\Framework\Base;
 
 use Mewz\Framework\Plugin;
 
+#[\AllowDynamicProperties]
 abstract class ServiceProxy implements ServiceAccess
 {
 	/** @var Plugin */

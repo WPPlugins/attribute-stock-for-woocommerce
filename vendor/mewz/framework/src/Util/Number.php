@@ -3,18 +3,75 @@ namespace Mewz\Framework\Util;
 
 class Number
 {
-	public static function float($number)
+	public static $comma_point = false;
+
+	/**
+	 * @param numeric $value
+	 *
+	 * @return numeric-string
+	 */
+	public static function safe_decimal($value)
 	{
-		return (float)self::period_decimal($number);
+		if (!is_numeric($value)) {
+			return '';
+		}
+
+		$float = (float)$value;
+
+		if ($float === -0.0) {
+			return '0';
+		}
+
+		return self::$comma_point ? str_replace(',', '.', $float) : (string)$float;
 	}
 
-	public static function period_decimal($number)
+	/**
+	 * @param numeric $value
+	 * @param int $precision
+	 *
+	 * @return string
+	 */
+	public static function local_format($value, $precision = 5)
 	{
-		return str_replace(',', '.', $number);
+		$output = number_format_i18n((float)$value, $precision);
+
+		if ($precision > 0) {
+			$output = rtrim(rtrim($output, '0'), '., ');
+		}
+
+		return $output;
 	}
 
-	public static function local_format($number)
+	/**
+	 * @param mixed $value
+	 * @param bool $sort
+	 *
+	 * @return int[]
+	 */
+	public static function to_id_list($value, $sort = false)
 	{
-		return rtrim(rtrim(number_format_i18n($number, 10), '0'), '.,');
+		if (!is_array($value)) {
+			$value = [$value];
+		}
+
+		$ids = [];
+
+		foreach ($value as $v) {
+			if ((is_int($v) || (string)$v === (string)(int)$v) && $v >= 0) {
+				$ids[$v] = true;
+		    }
+		}
+
+		if ($ids) {
+			$ids = array_keys($ids);
+
+			if ($sort) {
+				sort($ids, SORT_NUMERIC);
+			}
+		}
+
+		return $ids;
 	}
 }
+
+Number::$comma_point = ((string)0.1)[1] === ',';

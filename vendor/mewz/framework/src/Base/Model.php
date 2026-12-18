@@ -30,6 +30,9 @@ abstract class Model
 	/** @var static[][] Model instances by context */
 	protected static $instance = [];
 
+	/** @var array Object data properties */
+	protected static $props = [];
+
 	/** @var array Alias object property mappings */
 	protected static $alias_props = [];
 
@@ -90,11 +93,21 @@ abstract class Model
 
 	public static function get_alias_prop($prop)
 	{
-		return isset(static::$alias_props[$prop]) ? static::$alias_props[$prop] : false;
+		return static::$alias_props[$prop] ?? false;
+	}
+
+	public static function apply_defaults()
+	{
+		$defaults = apply_filters(static::hook_name('defaults'), []);
+		if (!$defaults) return;
+
+		static::$props = array_merge(static::$props, array_intersect_key($defaults, static::$props));
 	}
 
 	protected function set_valid_props()
 	{
+		$this->data = static::$props;
+
 		foreach ($this->data as $prop => $value) {
 			$this->valid_props[$prop] = $prop;
 		}
@@ -160,7 +173,7 @@ abstract class Model
 			$changes = [];
 
 			foreach ($this->changes as $prop => $value) {
-				$prop = isset($aliases[$prop]) ? $aliases[$prop] : $prop;
+				$prop = $aliases[$prop] ?? $prop;
 				$changes[$prop] = $value;
 			}
 
@@ -200,11 +213,8 @@ abstract class Model
 			$prop = static::$alias_props[$prop];
 		}
 
-		if ($context === null) {
-			$context = $this->context;
-		}
-
-		$value = isset($this->data[$prop]) ? $this->data[$prop] : null;
+		$context ??= $this->context;
+		$value = $this->data[$prop] ?? null;
 
 		if ($context === 'view') {
 			$value = apply_filters(static::hook_name('get_' . $prop), $value, $this);
@@ -223,7 +233,7 @@ abstract class Model
 			$prop = static::$alias_props[$prop];
 		}
 
-		$current = isset($this->data[$prop]) ? $this->data[$prop] : null;
+		$current = $this->data[$prop] ?? null;
 
 		if ($value !== $current) {
 			$this->prev_data[$prop] = $current;
@@ -264,7 +274,7 @@ abstract class Model
 		}
 	}
 
-	public function get_contextual($prop, $context = 'view')
+	public function get_contextual($prop, $context)
 	{
 		if ($context === $this->context) {
 			return $this->$prop();
@@ -272,6 +282,26 @@ abstract class Model
 			$prev_context = $this->context;
 			$this->context = $context;
 			$value = $this->$prop();
+			$this->context = $prev_context;
+
+			return $value;
+		}
+	}
+
+	/**
+	 * @param string $context
+	 * @param callable $func
+	 *
+	 * @return mixed Return value of the callback function
+	 */
+	public function with_context($context, callable $func)
+	{
+		if ($context === $this->context) {
+			return $func($this);
+		} else {
+			$prev_context = $this->context;
+			$this->context = $context;
+			$value = $func($this);
 			$this->context = $prev_context;
 
 			return $value;

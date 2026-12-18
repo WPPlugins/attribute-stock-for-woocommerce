@@ -70,7 +70,7 @@ class Tasks
 		$result = wp_remote_post($url, $args);
 
 		if ($result instanceof \WP_Error) {
-			wc_get_logger()->error('Dispatch task error: ' . $result->get_error_message(), ['source' => $this->plugin->domain]);
+			wc_get_logger()->error('Dispatch task error: ' . $result->get_error_message(), ['source' => $this->plugin->slug]);
 		}
 	}
 
@@ -86,9 +86,7 @@ class Tasks
 
 		$task = $params['task'];
 
-		$result = $this->verify_nonce($task, $params['_nonce']);
-
-		if (!$result) {
+		if (!$this->verify_nonce($task, $params['_nonce'])) {
 			return $this->kill(403);
 		}
 
@@ -106,7 +104,7 @@ class Tasks
 		return $this->kill();
 	}
 
-	public function near_limits()
+	public function near_limits($throttle = 0.1)
 	{
 		$time_limit = self::get_current_limit('time');
 
@@ -120,14 +118,17 @@ class Tasks
 			return true;
 		}
 
+		// wait a bit before moving on to prevent hogging the cpu
+		if ($throttle) {
+			usleep($throttle * 1000000);
+		}
+
 		return false;
 	}
 
 	public function create_nonce($task, $tick = null)
 	{
-		if ($tick === null) {
-			$tick = wp_nonce_tick();
-		}
+		$tick ??= wp_nonce_tick();
 
 		return substr(wp_hash($tick . '|' . $this->hook_name($task), 'nonce'), -12, 10);
 	}
@@ -168,7 +169,12 @@ class Tasks
 
 		$this->current_request_ended = true;
 
-		// attempt to not lock up other requests while processing
+		// attempt to set the process to low cpu priority
+		if (function_exists('proc_nice')) {
+			@proc_nice(20);
+		}
+
+		// attempt to not lock up other request sessions while processing
 		if (function_exists('session_write_close')) {
 			session_write_close();
 		}
@@ -211,6 +217,6 @@ class Tasks
 			}
 		}
 
-		return isset($limits[$type]) ? $limits[$type] : false;
+		return $limits[$type] ?? false;
 	}
 }

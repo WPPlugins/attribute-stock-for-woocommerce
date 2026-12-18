@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'mewz/woocommerce-attribute-stock',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => '44aee259d5839192ed51f180863093880d000942',
+        'pretty_version' => '2.x-dev',
+        'version' => '2.9999999.9999999.9999999-dev',
+        'reference' => 'b0adc7c5e69471e1dc10400670434edfb9f211c5',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'mewz/framework' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'aaca0308ae2b30c777e862281da75f907b3bca2c',
+            'reference' => 'a8cfdf88133c22542ba3bd9f08b5a069d227abb5',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mewz/framework',
             'aliases' => array(),
@@ -22,16 +22,16 @@
         'mewz/query-builder' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '9517f0ce4fc3fc8fef81814c44c6f6456fd289be',
+            'reference' => '344925003270026f9bfbcfdf0facc6d36354b315',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mewz/query-builder',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'mewz/woocommerce-attribute-stock' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => '44aee259d5839192ed51f180863093880d000942',
+            'pretty_version' => '2.x-dev',
+            'version' => '2.9999999.9999999.9999999-dev',
+            'reference' => 'b0adc7c5e69471e1dc10400670434edfb9f211c5',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

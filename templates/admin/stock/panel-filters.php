@@ -1,10 +1,9 @@
 <?php
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 /**
- * @var Mewz\Framework\Services\View $this
  * @var Mewz\WCAS\Models\AttributeStock $stock
- *
+ * @var array<string, array> $filters
  * @var array $products
  * @var array $exclude_products
  * @var array $categories
@@ -15,12 +14,12 @@ echo '<div class="options_group">';
 
 woocommerce_wp_select([
 	'label' => __('Products', 'woocommerce'),
-	'id' => 'mewz_wcas_products',
-	'name' => 'mewz_wcas[products][]',
+	'id' => 'mewz_wcas_filters_products',
+	'name' => 'mewz_wcas[filters][products][]',
 	'class' => 'wc-product-search',
-	'description' => __('Filter matching to the selected products only. Leave blank to allow all products.', 'woocommerce-attribute-stock'),
+	'description' => __('Filter matches to the selected products only. Leave blank to allow all products.<br><br> Prefer using product conditions in your match rules if it makes sense to do so.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => $stock->products(),
+	'value' => $filters['products'],
 	'options' => $products,
 	'custom_attributes' => [
 		'multiple' => 'multiple',
@@ -32,12 +31,12 @@ woocommerce_wp_select([
 
 woocommerce_wp_select([
 	'label' => __('Exclude products', 'woocommerce'),
-	'id' => 'mewz_wcas_exclude_products',
-	'name' => 'mewz_wcas[exclude_products][]',
+	'id' => 'mewz_wcas_filters_excl_products',
+	'name' => 'mewz_wcas[filters][excl_products][]',
 	'class' => 'wc-product-search',
-	'description' => __('Filter matching to exclude the selected products.', 'woocommerce-attribute-stock'),
+	'description' => __('Filter matches to exclude the selected products.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => $stock->exclude_products(),
+	'value' => $filters['excl_products'],
 	'options' => $exclude_products,
 	'custom_attributes' => [
 		'multiple' => 'multiple',
@@ -51,12 +50,12 @@ echo '</div><div class="options_group">';
 
 woocommerce_wp_select([
 	'label' => __('Categories', 'woocommerce'),
-	'id' => 'mewz_wcas_categories',
-	'name' => 'mewz_wcas[categories][]',
+	'id' => 'mewz_wcas_filters_categories',
+	'name' => 'mewz_wcas[filters][categories][]',
 	'class' => 'wc-enhanced-select',
-	'description' => __('Filter matching to products in the selected categories only. Leave blank to allow products in any category.', 'woocommerce-attribute-stock'),
+	'description' => __('Filter matches to products in the selected categories only. Leave blank to allow products in any category.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => $stock->categories(),
+	'value' => $filters['categories'],
 	'options' => $categories,
 	'custom_attributes' => [
 		'multiple' => 'multiple',
@@ -66,12 +65,12 @@ woocommerce_wp_select([
 
 woocommerce_wp_select([
 	'label' => __('Exclude categories', 'woocommerce'),
-	'id' => 'mewz_wcas_exclude_categories',
-	'name' => 'mewz_wcas[exclude_categories][]',
+	'id' => 'mewz_wcas_filters_excl_categories',
+	'name' => 'mewz_wcas[filters][excl_categories][]',
 	'class' => 'wc-enhanced-select',
-	'description' => __('Filter matching to exclude all products in the selected categories.', 'woocommerce-attribute-stock'),
+	'description' => __('Filter matches to exclude all products in the selected categories.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => $stock->exclude_categories(),
+	'value' => $filters['excl_categories'],
 	'options' => $categories,
 	'custom_attributes' => [
 		'multiple' => 'multiple',
@@ -83,12 +82,12 @@ echo '</div><div class="options_group">';
 
 woocommerce_wp_select([
 	'label' => __('Product types', 'woocommerce-attribute-stock'),
-	'id' => 'mewz_wcas_product_types',
-	'name' => 'mewz_wcas[product_types][]',
+	'id' => 'mewz_wcas_filters_product_types',
+	'name' => 'mewz_wcas[filters][product_types][]',
 	'class' => 'wc-enhanced-select',
-	'description' => __('Filter matching to products of the selected types only. Leave blank to allow products of any valid type.', 'woocommerce-attribute-stock'),
+	'description' => __('Filter matches to products of the selected types only. Leave blank to allow products of any valid type.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => $stock->product_types(),
+	'value' => $filters['product_types'],
 	'options' => $product_types,
 	'custom_attributes' => [
 		'multiple' => 'multiple',

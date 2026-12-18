@@ -1,8 +1,7 @@
 <?php
-
 use Mewz\Framework\Util\Number;
 
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 /** @var Mewz\WCAS\Models\AttributeStock $stock */
 
@@ -12,7 +11,7 @@ woocommerce_wp_text_input([
 	'label' => __('SKU', 'woocommerce'),
 	'id' => 'mewz_wcas_sku',
 	'name' => 'mewz_wcas[sku]',
-	'description' => __('Unique identifier for stock keeping. Optional.', 'woocommerce-attribute-stock'),
+	'description' => __('Unique identifier for stock keeping. This is optional for your own reference and doesn\'t affect stock functionality in any way.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
 	'value' => $stock->sku(),
 ]);
@@ -25,12 +24,12 @@ woocommerce_wp_text_input([
 	'placeholder' => number_format_i18n(0, 2),
 	'description' => __('Current stock quantity of this attribute stock item.', 'woocommerce-attribute-stock'),
 	'desc_tip' => true,
-	'value' => Number::period_decimal($stock->quantity()),
+	'value' => Number::safe_decimal($stock->quantity()),
 	'custom_attributes' => ['step' => 'any', 'lang' => $lang],
 ]);
 
 woocommerce_wp_textarea_input([
-	'label' => __('Notes', 'woocommerce-attribute-stock'),
+	'label' => __('Notes', 'default'),
 	'id' => 'mewz_wcas_notes',
 	'name' => 'mewz_wcas[notes]',
 	'rows' => 3,

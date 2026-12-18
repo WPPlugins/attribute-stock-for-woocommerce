@@ -1,93 +1,131 @@
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
-var __webpack_exports__ = {};
-// This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
-(() => {
 
-;// CONCATENATED MODULE: ./admin/stock-list/modules/header-actions.js
+;// ./admin/stock-list/ui/header-actions.js
 const $ = jQuery;
-const headerActions = window.mewz_wcas_header_actions || {};
+const headerActions = window.mewzWcas && mewzWcas.headerActions || {};
+const v3Banner = window.mewzWcas && mewzWcas.v3Banner || null;
 let $importFileInput;
 function load() {
-  const $actions = $(headerActions.html);
-  $actions.insertAfter('.wrap > .page-title-action');
-  $('#mewz-wcas-import-button').on('click', handleImportAction);
+  if (headerActions.html) {
+    const $actions = $(headerActions.html);
+    $actions.insertAfter('.wrap > .page-title-action');
+    $('#mewz-wcas-import-button').on('click', handleImportAction);
+  }
+  initV3Banner();
 }
-
 function handleImportAction() {
   const $button = $(this);
-
   if (!$importFileInput) {
     const $form = $(`<form action="${$button.data('action')}" method="post" enctype="multipart/form-data" style="display: none;"></form>`);
     $importFileInput = $('<input type="file" name="import_file" />');
     $importFileInput.on('change', () => $form.submit());
     $('body').append($form.append($importFileInput));
   }
-
   $importFileInput[0].click();
 }
-;// CONCATENATED MODULE: ./admin/stock-list/modules/filter-attribute.js
+function initV3Banner() {
+  const $banner = $('#mewz-wcas-v3-banner');
+  const $button = $('#mewz-wcas-v3-button');
+  const $dismiss = $('#mewz-wcas-v3-dismiss');
+  if (!$banner.length) return;
+  let dismissed = Boolean(v3Banner && v3Banner.dismissed);
+  function closeBanner(persist) {
+    if ($banner.hasClass('is-collapsed')) return;
+    $banner.stop(true, true).slideUp(180, () => {
+      $banner.addClass('is-collapsed').css('display', '');
+    });
+    $button.removeClass('is-hidden').attr('aria-expanded', 'false');
+    if (persist && !dismissed && v3Banner && v3Banner.dismissUrl) {
+      dismissed = true;
+      $.post(v3Banner.dismissUrl, {
+        action: 'mewz_wcas_dismiss_v3_banner',
+        _wpnonce: v3Banner.dismissNonce
+      });
+    }
+  }
+  function openBanner() {
+    if (!$banner.hasClass('is-collapsed')) return;
+    $banner.stop(true, true).hide().removeClass('is-collapsed').slideDown(200, () => {
+      $banner.css('display', '');
+    });
+    $button.attr('aria-expanded', 'true');
+  }
+  $dismiss.on('click', () => closeBanner(!dismissed));
+  $button.on('click', e => {
+    e.preventDefault();
+    if ($banner.hasClass('is-collapsed')) {
+      openBanner();
+    } else {
+      closeBanner(false);
+    }
+  });
+}
+;// ./admin/stock-list/ui/filter-attribute.js
 const filter_attribute_$ = jQuery;
-const attrData = window.mewz_wcas_attribute_options || {};
+const attributeOptions = window.mewzWcas && mewzWcas.attributeOptions || {};
 let $attrFilter, $termFilter;
 function filter_attribute_load() {
   $attrFilter = filter_attribute_$('#filter_attribute');
   $termFilter = filter_attribute_$('#filter_term');
-  $attrFilter.on('change', populateTermOptions); // prevent prefilled values due to browser bfcache
+  if (!$attrFilter.length || !$termFilter.length) {
+    return;
+  }
+  $attrFilter.on('change', populateTermOptions);
 
+  // prevent prefilled values due to browser bfcache
   $attrFilter.closest('form')[0].reset();
 }
-
 function populateTermOptions() {
   const attrId = +$attrFilter.val();
+  const options = getTermOptions(attrId);
   $termFilter.find('option:not([value=""])').remove();
-  $termFilter.append(getTermOptions(attrId));
+  $termFilter.append(options);
   $termFilter.val('');
+  $termFilter.prop('hidden', !options.length);
 }
-
 function getTermOptions(attributeId) {
-  if (!attrData.hasOwnProperty(attributeId)) {
+  if (!attributeOptions[attributeId]) {
     return [];
   }
-
   let options = [];
-  const terms = attrData[attributeId].terms;
-
+  const terms = attributeOptions[attributeId].terms;
   for (let i = 0; i < terms.length; i++) {
     options.push(filter_attribute_$('<option/>', {
       value: terms[i][0],
       text: terms[i][1]
     }));
   }
-
   return options;
 }
-;// CONCATENATED MODULE: ./admin/stock-list/modules/inline-edit.js
+;// ./admin/stock-list/ui/inline-edit.js
 const inline_edit_$ = jQuery;
 const {
-  rest_url,
-  rest_nonce,
+  restUrl,
+  restNonce,
   locale
-} = window.mewz_wcas_stock_list_data;
-const placeholder = 0 .toLocaleString(locale, {
-  minimumFractionDigits: 2
-});
+} = window.mewzWcas && mewzWcas.stockListData || {};
 let $table;
 function inline_edit_load() {
-  $table = inline_edit_$('#the-list');
-  $table.on('click', '.inline-edit-quantity .action-button', inlineEditQuantity);
+  if (restUrl) {
+    $table = inline_edit_$('#the-list');
+    $table.on('click', '.inline-edit-controls[data-value] .action-button', inlineEdit);
+  }
 }
-
-function inlineEditQuantity(e) {
+function inlineEdit() {
   const $button = inline_edit_$(this);
   const $edit = $button.parent();
   const $td = $edit.closest('td');
   const action = $button.data('action');
-  const currentQty = +$edit.data('quantity');
-  const value = action === 'adjust' ? '' : currentQty;
+  const currentValue = +$edit.data('value');
+  const value = action === 'adjust_quantity' ? '' : currentValue;
+  const inputClass = action === 'adjust_quantity' ? 'adjust' : 'edit';
+  const placeholder = action.indexOf('quantity') !== -1 ? 0 .toLocaleString(locale, {
+    minimumFractionDigits: 2
+  }) : 0;
   const $input = makeInput('number', value, placeholder);
   const $inputIcon = inline_edit_$('<span class="icon"></span>');
-  const $inputWrap = inline_edit_$(`<span class="inline-edit-input-wrap ${action}"></span>`);
+  const $inputWrap = inline_edit_$(`<span class="inline-edit-input-wrap ${inputClass}"></span>`);
   $td.append($inputWrap.append($input, $inputIcon));
   $input.select();
   $td.addClass('inline-editing');
@@ -96,169 +134,170 @@ function inlineEditQuantity(e) {
     if (e.key === 'Escape') {
       stopEditing();
     } else if (e.key === 'Enter') {
+      e.stopPropagation();
       e.preventDefault();
-      handleUpdateStock();
+      handleUpdate();
+      return false;
     } else if (e.key === 'Tab') {
-      handleUpdateStock();
+      handleUpdate();
       const $tr = $td.parent('tr');
-      const buttonSelector = `.${action}-quantity-button`;
+      const buttonSelector = `.inline-edit-controls .action-button[data-action="${action}"]`;
       const $nextButton = getNextButton($tr, buttonSelector, e.shiftKey);
-
       if ($nextButton) {
         e.preventDefault();
         $nextButton.click();
       }
     }
   });
-  let $stockQuantity, origStockQtyHtml;
-
-  function handleUpdateStock() {
-    const newQty = +$input.val();
+  let $valueEl, origValueHtml;
+  function handleUpdate() {
+    const newValue = +$input.val();
     stopEditing();
-
-    if (action === 'adjust' ? !newQty : newQty === currentQty) {
+    if (action === 'adjust_quantity' ? !newValue : newValue === currentValue) {
       return;
     }
-
-    $stockQuantity = $td.find('.stock-quantity');
-
-    if (action === 'edit') {
-      origStockQtyHtml = $stockQuantity.html();
-      $stockQuantity.text(newQty.toLocaleString(locale, {
+    $valueEl = $td.find('> :first-child');
+    if (action.startsWith('set_')) {
+      origValueHtml = $valueEl.html();
+      $valueEl.text(newValue.toLocaleString(locale, {
         maximumSignificantDigits: 20,
         maximumFractionDigits: 20
       }));
     }
-
     $td.addClass('inline-edit-pending');
     $td.find('.action-button').prop('disabled', true);
-    const data = action === 'adjust' ? {
-      adjust_quantity: newQty
-    } : {
-      quantity: newQty
+    const data = {
+      action,
+      value: newValue
     };
     ajaxUpdateStock($edit.data('stock-id'), data).done(onSuccess).error(onError).always(onComplete);
   }
-
   function stopEditing() {
     $inputWrap.remove();
     $td.removeClass('inline-editing');
   }
-
-  function onSuccess(updated) {
-    if (!updated || !('quantity' in updated) || !('formatted_quantity' in updated)) {
+  function onSuccess(data) {
+    if (!data || !('updated' in data) || !('value' in data)) {
       return onError();
     }
-
-    $td.find('.stock-quantity').replaceWith(updated.formatted_quantity);
-    $edit.data('quantity', updated.quantity);
-    $td.trigger('mewz_wcas_inline_stock_quantity_updated', [updated]);
+    if (data.formatted_quantity) {
+      $valueEl.replaceWith(data.formatted_quantity);
+    } else {
+      $valueEl.text(data.value);
+      $valueEl.attr('class', $valueEl.attr('class').replace(/ value-[\w-]+/, ' value-' + data.value));
+    }
+    $edit.data('value', data.value);
+    $td.trigger('mewz_wcas_inline_edited', [data]);
   }
-
   function onError() {
-    if (action === 'edit') {
-      $stockQuantity.html(origStockQtyHtml);
+    if (origValueHtml) {
+      $valueEl.html(origValueHtml);
     }
   }
-
   function onComplete() {
     $td.removeClass('inline-edit-pending');
     $td.find('.action-button').prop('disabled', false);
   }
 }
-
 function makeInput(type, value, placeholder) {
   return inline_edit_$('<input/>', {
     type,
     value,
-    class: 'inline-edit-input inline-edit-input-quantity',
+    class: 'inline-edit-input',
     step: 'any',
     lang: locale,
-    placeholder
+    placeholder,
+    enterkeyhint: 'send'
   });
 }
-
 function ajaxUpdateStock(stockId, data) {
   return inline_edit_$.ajax({
-    url: rest_url + '/stock/' + stockId + '?_locale=user',
+    url: restUrl + '/inline-edit/' + stockId + '?_locale=user',
     method: 'POST',
     dataType: 'json',
     data,
-
     beforeSend(xhr) {
-      xhr.setRequestHeader('X-WP-Nonce', rest_nonce);
+      xhr.setRequestHeader('X-WP-Nonce', restNonce);
     }
-
   });
 }
-
-function getNextButton($tr, buttonSelector) {
-  let prev = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
+function getNextButton($tr, buttonSelector, prev = false) {
   let $nextRow = getNextRow($tr, prev);
   if ($nextRow.is($tr)) return false;
   let $nextButton = $nextRow.find(buttonSelector);
   if (!$nextButton.length) return false;
-
   while ($nextButton.prop('disabled')) {
     $nextRow = getNextRow($nextRow, prev);
     if ($nextRow.is($tr)) return false;
     $nextButton = $nextRow.find(buttonSelector);
     if (!$nextButton.length) return false;
   }
-
   return $nextButton;
 }
-
-function getNextRow($tr) {
-  let prev = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+function getNextRow($tr, prev = false) {
   let $nextRow = prev ? $tr.prev('tr') : $tr.next('tr');
-
   if (!$nextRow.length) {
     $nextRow = prev ? $tr.siblings('tr:last-of-type') : $tr.siblings('tr:first-of-type');
   }
-
   return $nextRow;
 }
-;// CONCATENATED MODULE: ./admin/stock-list/modules/confirmations.js
+;// ./admin/stock-list/ui/chips.js
+function chips_load() {
+  const table = document.querySelector('.wp-list-table');
+  if (!table) return;
+  table.addEventListener('click', e => {
+    if (!e.target.dataset.show || e.target.tagName !== 'BUTTON' || !e.target.classList.contains('show-more') || !e.target.classList.contains('mewz-wcas-chip')) {
+      return;
+    }
+    const showchips = e.target.parentNode.querySelectorAll(`.mewz-wcas-chip-${e.target.dataset.show}.hidden`);
+    e.target.remove();
+    for (const chip of showchips) {
+      chip.classList.remove('hidden');
+    }
+  });
+}
+;// ./admin/stock-list/ui/confirmations.js
 const confirmations_$ = jQuery;
 const {
   __,
   sprintf
-} = mewz.i18n;
+} = wp.i18n;
 function confirmations_load() {
   const $tableList = confirmations_$('#the-list');
-
   if ($tableList.length) {
     $tableList.on('click', 'tr.status-publish .action-trash', onTableListClick);
   }
 }
-
 function onTableListClick(e) {
   const title = confirmations_$(this).closest('tr').find('td.column-title .row-title').text();
-  const message = sprintf(__('Are you sure you want to delete %s?'), `"${title}"`);
-
+  const message = sprintf(__('Are you sure you want to delete %s?', 'default'), `"${title}"`);
   if (!confirm(message)) {
     e.preventDefault();
   }
 }
-;// CONCATENATED MODULE: ./admin/stock-list/index.js
+;// ./admin/stock-list/ui/tooltips.js
+function tooltips_load() {
+  jQuery('[rel="tiptip"]').tipTip({
+    fadeIn: 50,
+    fadeOut: 50,
+    delay: 200
+  });
+}
+;// ./admin/stock-list/index.js
 
 
 
 
-jQuery(() => {
-  load();
-  filter_attribute_load();
-  inline_edit_load();
-  confirmations_load();
-});
-})();
 
-// This entry need to be wrapped in an IIFE because it need to be isolated against other entry modules.
-(() => {
+
+load();
+filter_attribute_load();
+inline_edit_load();
+chips_load();
+confirmations_load();
+tooltips_load();
+;
 // extracted by mini-css-extract-plugin
-
-})();
 
 /******/ })()
 ;

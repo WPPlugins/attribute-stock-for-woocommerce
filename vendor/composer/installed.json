@@ -7,10 +7,11 @@
             "dist": {
                 "type": "path",
                 "url": "./packages/framework",
-                "reference": "aaca0308ae2b30c777e862281da75f907b3bca2c"
+                "reference": "a8cfdf88133c22542ba3bd9f08b5a069d227abb5"
             },
             "require": {
-                "php": ">=5.6"
+                "mewz/query-builder": "dev-master",
+                "php": ">=7.4"
             },
             "type": "library",
             "installation-source": "dist",
@@ -41,10 +42,10 @@
             "dist": {
                 "type": "path",
                 "url": "./packages/query-builder",
-                "reference": "9517f0ce4fc3fc8fef81814c44c6f6456fd289be"
+                "reference": "344925003270026f9bfbcfdf0facc6d36354b315"
             },
             "require": {
-                "php": ">=5.6"
+                "php": ">=7.4"
             },
             "type": "library",
             "installation-source": "dist",

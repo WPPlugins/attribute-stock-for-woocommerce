@@ -1,42 +1,45 @@
 <?php
 namespace Mewz\WCAS\Util;
 
-use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Multilang;
+use Mewz\QueryBuilder\DB;
+use Mewz\WCAS\Models\Attribute;
 
 class Attributes
 {
+	public static $list;
+	public static $multipliers;
+
+	/**
+	 * @param bool $refresh
+	 *
+	 * @return Attribute[]
+	 */
 	public static function get_attributes($refresh = false)
 	{
-		static $attributes;
-
-		if ($attributes === null || $refresh) {
+		if (self::$list === null || $refresh) {
 			$attribute_list = wc_get_attribute_taxonomies();
-			$attributes = [];
+			self::$list = [];
 
 			foreach ($attribute_list as $attribute) {
-				$id = (int)$attribute->attribute_id;
-				$name = (string)$attribute->attribute_name;
-				$label = (string)$attribute->attribute_label;
-
-				$attributes[$id] = [
-					'id' => $id,
-					'name' => $name,
-					'label' => $label !== '' ? $label : $name,
-				];
+				self::$list[$attribute->attribute_id] = Attribute::from_result($attribute);
 			}
 		}
 
-		return $attributes;
+		return self::$list;
 	}
 
+	/**
+	 * @param int|string $attribute
+	 *
+	 * @return Attribute|false
+	 */
 	public static function get_attribute($attribute)
 	{
 		$attribute_id = self::get_attribute_id($attribute);
 		if (!$attribute_id) return false;
 
-		$attributes = self::get_attributes();
-
-		return isset($attributes[$attribute_id]) ? $attributes[$attribute_id] : false;
+		return self::get_attributes()[$attribute_id] ?? false;
 	}
 
 	public static function get_attribute_id($attribute)
@@ -44,16 +47,21 @@ class Attributes
 		if (is_string($attribute) && $attribute !== (string)(int)$attribute) {
 			$attributes = self::get_attributes();
 
-			if (strpos($attribute, 'pa_') === 0) {
-				$attribute = substr($attribute, 3);
+			foreach ($attributes as $attr) {
+			    if (in_array($attribute, [$attr->name, $attr->taxonomy])) {
+			    	return $attr->id;
+			    }
 			}
 
-			$attribute = wc_sanitize_taxonomy_name($attribute);
+			// handle CJK characters
+			$sanitized = wc_sanitize_taxonomy_name($attribute);
 
-			foreach ($attributes as $id => $attr) {
-			    if ($attr['name'] === $attribute) {
-			    	return $id;
-			    }
+			if ($sanitized !== $attribute) {
+				foreach ($attributes as $attr) {
+					if (in_array($sanitized, [$attr->name, $attr->taxonomy])) {
+						return $attr->id;
+					}
+				}
 			}
 
 			return false;
@@ -80,13 +88,11 @@ class Attributes
 				return false;
 			}
 
-			$attribute_name = $attributes[$attribute]['name'];
-
 			if ($get_taxonomy) {
-				$attribute_name = 'pa_' . $attribute_name;
+				return $attributes[$attribute]->taxonomy;
+			} else {
+				return $attributes[$attribute]->name;
 			}
-
-			return $attribute_name;
 		}
 	}
 
@@ -98,44 +104,68 @@ class Attributes
 		return wc_attribute_label($taxonomy);
 	}
 
-	public static function get_attribute_id_sets($attribute_data, $bypass_multilang = true)
+	public static function get_display_label($label, $slug = null)
 	{
-		$sets = [];
+		if ($slug === null) {
+			return html_entity_decode($label);
+		} elseif ($label === '') {
+			return "($slug)";
+		} else {
+			$label = html_entity_decode($label);
+
+			if ($label === $slug) {
+				return $label;
+			} else {
+				return "$label ($slug)";
+			}
+		}
+	}
+
+	/**
+	 * @param array $attributes
+	 * @param bool $bypass_multilang
+	 *
+	 * @return array<int, int[]>
+	 */
+	public static function get_attribute_id_sets($attributes, $bypass_multilang = true)
+	{
+		if (!$attributes) return [];
+
+		$bypass_multilang = $bypass_multilang && Multilang::active();
 
 		if ($bypass_multilang) {
 			Multilang::toggle_term_filters(false);
 		}
 
-		foreach ($attribute_data as $attribute => $terms) {
-			$attribute_id = self::get_attribute_id($attribute);
-			$taxonomy = null;
+		$sets = [];
 
-			foreach ((array)$terms as $term) {
-				if (is_string($term)) {
-					if ($taxonomy === null) {
-						$taxonomy = self::get_attribute_name($attribute_id, true);
+		foreach ($attributes as $attribute => $terms) {
+			$attribute = self::get_attribute($attribute);
+			if (!$attribute) continue;
+
+			if ($terms || $terms === '0') {
+				foreach ((array)$terms as $term) {
+					if ($term == '') {
+						$term_id = 0;
+					} elseif (is_string($term)) {
+						$term = get_term_by('slug', $term, $attribute->taxonomy);
+						$term_id = $term ? $term->term_id : 0;
+					} else {
+						$term_id = (int)$term;
 					}
 
-					$term = get_term_by('slug', $term, $taxonomy);
-
-					$term_id = $term ? $term->term_id : 0;
-				} else {
-					$term_id = (int)$term;
-				}
-
-				if ($bypass_multilang && $term_id > 0) {
-					if ($taxonomy === null) {
-						$taxonomy = self::get_attribute_name($attribute_id, true);
+					if ($bypass_multilang && $term_id > 0) {
+						$term_id = Multilang::get_translated_object_id($term_id, 'term', $attribute->taxonomy, 'default');
 					}
 
-					$term_id = Multilang::get_translated_object_id($term_id, 'term', $taxonomy, 'default');
+					$sets[$attribute->id][$term_id] = $term_id;
 				}
 
-				$sets[$attribute_id][$term_id] = $term_id;
-			}
-
-			if (!empty($sets[$attribute_id])) {
-				sort($sets[$attribute_id]);
+				if (!empty($sets[$attribute->id])) {
+					sort($sets[$attribute->id]);
+				}
+			} else {
+				$sets[$attribute->id][] = 0;
 			}
 		}
 
@@ -148,33 +178,258 @@ class Attributes
 		return $sets;
 	}
 
-	public static function sluggify_attribute_terms($attributes)
+	public static function get_used_attribute_options($post_status = null)
 	{
-		$slugged = [];
+		static $cache = [];
 
-		foreach ($attributes as $taxonomy => $terms) {
-			if (!$terms) continue;
+		$cache_key = is_array($post_status) ? implode(',', $post_status) : ($post_status ?: 'all');
 
-			$terms = (array)$terms;
+		if (isset($cache[$cache_key])) {
+			return $cache[$cache_key];
+		}
 
-			if (is_int($taxonomy)) {
-				$taxonomy = self::get_attribute_name($taxonomy, true);
+		Multilang::toggle_term_filters(false);
+
+		$attributes = self::get_attributes();
+		$stock_attributes = Matches::get_all_stock_attributes($post_status);
+		$term_options = self::get_term_options($attributes, $stock_attributes);
+		$show_names = self::find_irregular_names($attributes, 'label');
+		$any_term = [0, '"' . __('Any', 'woocommerce-attribute-stock') . '"'];
+		$attribute_options = [];
+
+		foreach ($stock_attributes as $attr_id => $term_ids) {
+			if (!isset($attributes[$attr_id])) {
+				continue;
 			}
 
-			foreach ($terms as $term) {
-				if (is_string($term)) {
-					$slugged[$taxonomy][] = $term;
-				} else {
-					$slug = self::get_term_prop($term, wc_sanitize_taxonomy_name($taxonomy), 'slug');
+			$attr = $attributes[$attr_id];
+			$display_name = isset($show_names[$attr->label]) ? $attr->name : null;
+			$label = self::get_display_label($attr->label, $display_name);
+			$terms = $term_options[$attr->taxonomy] ?? [];
 
-					if ($slug !== false) {
-						$slugged[$taxonomy][] = $slug;
-					}
+			if (isset($term_ids[0])) {
+				$terms[] = $any_term;
+			}
+
+			$attribute_options[$attr_id] = [
+				'label' => $label,
+				'terms' => $terms,
+			];
+		}
+
+		Multilang::toggle_term_filters(true);
+
+		uasort($attribute_options, fn($a, $b) => strnatcasecmp($a['label'], $b['label']));
+
+		$cache[$cache_key] = $attribute_options;
+
+		return $attribute_options;
+	}
+
+	/**
+	 * @param Attribute|Attribute[] $attributes
+	 * @param array<int, int[]> $filter_ids
+	 *
+	 * @return array
+	 */
+	public static function get_term_options($attributes, $filter_ids = null)
+	{
+		if (!is_array($attributes)) {
+			$attributes = [$attributes];
+		}
+
+		$attribute_groups = [];
+
+		foreach ($attributes as $attr) {
+			if ($filter_ids && !isset($filter_ids[$attr->id])) {
+				continue;
+			}
+
+			$attribute_groups[$attr->orderby]['taxonomies'][] = $attr->taxonomy;
+
+			if ($filter_ids) {
+				$attribute_groups[$attr->orderby]['term_ids'][] = $filter_ids[$attr->id];
+			}
+		}
+
+		$term_options = [];
+
+		foreach ($attribute_groups as $orderby => $group) {
+			$args = [
+				'taxonomy' => $group['taxonomies'],
+				'orderby' => $orderby,
+				'hide_empty' => false,
+				'update_term_meta_cache' => false,
+			];
+
+			if (isset($group['term_ids'])) {
+				$args['include'] = array_merge(...$group['term_ids']);
+			}
+
+			$term_results = get_terms($args);
+			if (!$term_results) continue;
+
+			$show_slugs = self::find_irregular_names($term_results, 'name', 'taxonomy');
+
+			/** @var \WP_Term $term */
+			foreach ($term_results as $term) {
+				$display_slug = isset($show_slugs[$term->taxonomy][$term->name]) ? $term->slug : null;
+				$label = self::get_display_label($term->name, $display_slug);
+
+				$term_options[$term->taxonomy][] = [$term->term_id, $label];
+			}
+		}
+
+		return $term_options;
+	}
+
+	public static function get_term_multipliers()
+	{
+		global $wpdb;
+
+		if (is_array(self::$multipliers)) {
+			return self::$multipliers;
+	    }
+
+		$cache_key = 'term_multipliers';
+		$cache = Mewz_WCAS()->cache->get($cache_key);
+
+		if (is_array($cache)) {
+			return self::$multipliers = $cache;
+		}
+
+		$results = $wpdb->get_results("
+			SELECT tt.taxonomy, tm.term_id, 0+tm.meta_value multiplier
+			FROM {$wpdb->termmeta} tm
+			LEFT JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id
+			WHERE tm.meta_key = 'mewz_wcas_multiplier'
+		      AND tm.meta_value != ''
+			ORDER BY tt.taxonomy, multiplier
+		");
+
+		$multipliers = [];
+
+		foreach ($results as $row) {
+			$multipliers[$row->taxonomy][$row->term_id] = (float)$row->multiplier;
+		}
+
+		$multipliers = apply_filters('mewz_wcas_term_multipliers', $multipliers);
+
+		if (!is_array($multipliers)) {
+			$multipliers = [];
+		}
+
+		Mewz_WCAS()->cache->set($cache_key, $multipliers);
+
+		return self::$multipliers = $multipliers;
+	}
+
+	/**
+	 * @param int[] $rule_ids
+	 * @param array<int, int[]> $attribute_id_sets
+	 *
+	 * @return array<int, int>
+	 */
+	public static function match_rule_multipliers($rule_ids, $attribute_id_sets)
+	{
+		$term_multipliers = self::get_term_multipliers();
+		if (!$term_multipliers) return [];
+
+		$results = DB::table(Matches::CONDITIONS_TABLE, 'c')
+			->select('c.rule_id, c.type_id, c.value_id')
+			->join('woocommerce_attribute_taxonomies', 'a')->on('a.attribute_id = c.type_id')
+			->where('c.rule_id', $rule_ids)
+			->orderby('a.attribute_name')
+			->get();
+
+		if (!$results) return [];
+
+		$multipliers = [];
+
+		foreach ($results as $row) {
+			if (isset($multipliers[$row->rule_id])) {
+				continue;
+			}
+
+			$attr_id = (int)$row->type_id;
+
+			if (empty($attribute_id_sets[$attr_id])) {
+				continue;
+			}
+
+			$taxonomy = self::get_attribute_name($attr_id, true);
+			$row->value_id = (int)$row->value_id;
+
+			foreach ($attribute_id_sets[$attr_id] as $term_id) {
+				if ($row->value_id > 0 && (int)$term_id !== $row->value_id) {
+					continue;
+				}
+
+				if (isset($term_multipliers[$taxonomy][$term_id])) {
+					$multipliers[$row->rule_id] = $term_multipliers[$taxonomy][$term_id];
 				}
 			}
 		}
 
-		return $slugged;
+		return $multipliers;
+	}
+
+	/**
+	 * @param array<string, mixed> $attributes [taxonomy => [terms]]
+	 * @param bool $match_range Return a min-max range if a matching attribute has multiple terms
+	 * @param T $default
+	 *
+	 * @template T
+	 * @return float|float[]|T
+	 */
+	public static function match_term_multiplier($attributes, $match_range = false, $default = 1.00)
+	{
+		if (!$attributes) return $default;
+
+		$term_multipliers = self::get_term_multipliers();
+		if (!$term_multipliers) return $default;
+
+		foreach ($attributes as $taxonomy => $terms) {
+			if (!$terms) continue;
+
+			$multipliers = [];
+			$has_unmatched = false;
+
+			foreach ((array)$terms as $term) {
+				if (is_string($term)) {
+					$term = get_term_by('slug', $term, $taxonomy);
+					if (!$term) continue;
+					$term = $term->term_id;
+				}
+
+				if (isset($term_multipliers[$taxonomy][$term])) {
+					$multiplier = $term_multipliers[$taxonomy][$term];
+
+					if ($match_range) {
+						$multipliers[] = $multiplier;
+					} else {
+						return $multiplier;
+					}
+				} else {
+					$has_unmatched = true;
+				}
+			}
+
+			if ($multipliers) {
+				if ($has_unmatched) {
+					$multipliers[] = 1;
+				}
+
+				$range = [
+					min($multipliers),
+					max($multipliers),
+				];
+
+				return $range[0] === $range[1] ? $range[0] : $range;
+			}
+		}
+
+		return $default;
 	}
 
 	public static function get_term_prop($term_id, $taxonomy, $prop)
@@ -222,7 +477,9 @@ class Attributes
 
 	public static function get_request_attributes()
 	{
-		if (empty($_REQUEST)) return false;
+		if (empty($_REQUEST)) {
+			return false;
+		}
 
 		$attributes = [];
 
@@ -255,5 +512,62 @@ class Attributes
 		}
 
 		return $encoded;
+	}
+
+	public static function sluggify_attributes($attributes)
+	{
+		$slugged = [];
+
+		foreach ($attributes as $taxonomy => $terms) {
+			if (!$terms) continue;
+
+			$terms = (array)$terms;
+
+			if (is_int($taxonomy)) {
+				$taxonomy = self::get_attribute_name($taxonomy, true);
+			}
+
+			$taxonomy = wc_sanitize_taxonomy_name($taxonomy);
+
+			foreach ($terms as $term) {
+				if (is_string($term)) {
+					$slugged[$taxonomy][] = $term;
+				} else {
+					$slug = self::get_term_prop($term, $taxonomy, 'slug');
+
+					if ($slug !== false) {
+						$slugged[$taxonomy][] = $slug;
+					}
+				}
+			}
+		}
+
+		return $slugged;
+	}
+
+	public static function find_irregular_names(array $items, $name_key = 'name', $group_key = null)
+	{
+		if (!$items) return [];
+
+		$is_object = is_object(current($items));
+		$names = [];
+		$irregular = [];
+
+		foreach ($items as $item) {
+			$name = $is_object ? $item->$name_key : $item[$name_key];
+			$group = $group_key ? ($is_object ? $item->$group_key : $item[$group_key]) : 0;
+
+			if ($name === '' || isset($names[$group][$name])) {
+				$irregular[$group][$name] = true;
+			}
+
+			$names[$group][$name] = true;
+		}
+
+		if (!$irregular) {
+			return $irregular;
+		}
+
+		return $group_key ? $irregular : $irregular[0];
 	}
 }

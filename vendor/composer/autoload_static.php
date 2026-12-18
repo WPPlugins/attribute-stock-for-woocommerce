@@ -4,10 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
+class ComposerStaticInit814831ee727134254e5ecd70d054dcdc
 {
     public static $prefixLengthsPsr4 = array (
-        'M' => 
+        'M' =>
         array (
             'Mewz\\WCAS\\' => 10,
             'Mewz\\QueryBuilder\\' => 18,
@@ -16,15 +16,15 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
     );
 
     public static $prefixDirsPsr4 = array (
-        'Mewz\\WCAS\\' => 
+        'Mewz\\WCAS\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
-        'Mewz\\QueryBuilder\\' => 
+        'Mewz\\QueryBuilder\\' =>
         array (
             0 => __DIR__ . '/..' . '/mewz/query-builder/src',
         ),
-        'Mewz\\Framework\\' => 
+        'Mewz\\Framework\\' =>
         array (
             0 => __DIR__ . '/..' . '/mewz/framework/src',
         ),
@@ -32,92 +32,93 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'Mewz\\Framework\\Base\\Action' => __DIR__ . '/..' . '/mewz/framework/src/Base/Action.php',
+        'Mewz\\Framework\\Base\\Aspect' => __DIR__ . '/..' . '/mewz/framework/src/Base/Aspect.php',
         'Mewz\\Framework\\Base\\Model' => __DIR__ . '/..' . '/mewz/framework/src/Base/Model.php',
         'Mewz\\Framework\\Base\\PostModel' => __DIR__ . '/..' . '/mewz/framework/src/Base/PostModel.php',
         'Mewz\\Framework\\Base\\ServiceAccess' => __DIR__ . '/..' . '/mewz/framework/src/Base/ServiceAccess.php',
         'Mewz\\Framework\\Base\\ServiceProxy' => __DIR__ . '/..' . '/mewz/framework/src/Base/ServiceProxy.php',
-        'Mewz\\Framework\\Compatibility\\I18n' => __DIR__ . '/..' . '/mewz/framework/src/Compatibility/I18n.php',
-        'Mewz\\Framework\\Compatibility\\Multilang' => __DIR__ . '/..' . '/mewz/framework/src/Compatibility/Multilang.php',
+        'Mewz\\Framework\\Core\\Authorizer' => __DIR__ . '/..' . '/mewz/framework/src/Core/Authorizer.php',
+        'Mewz\\Framework\\Core\\Installer' => __DIR__ . '/..' . '/mewz/framework/src/Core/Installer.php',
+        'Mewz\\Framework\\Core\\Loader' => __DIR__ . '/..' . '/mewz/framework/src/Core/Loader.php',
+        'Mewz\\Framework\\Core\\Updater' => __DIR__ . '/..' . '/mewz/framework/src/Core/Updater.php',
         'Mewz\\Framework\\Plugin' => __DIR__ . '/..' . '/mewz/framework/src/Plugin.php',
-        'Mewz\\Framework\\Plugin\\Authorizer' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Authorizer.php',
-        'Mewz\\Framework\\Plugin\\Installer' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Installer.php',
-        'Mewz\\Framework\\Plugin\\Loader' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Loader.php',
-        'Mewz\\Framework\\Plugin\\Updater' => __DIR__ . '/..' . '/mewz/framework/src/Plugin/Updater.php',
+        'Mewz\\Framework\\Services\\Aspects' => __DIR__ . '/..' . '/mewz/framework/src/Services/Aspects.php',
         'Mewz\\Framework\\Services\\Assets' => __DIR__ . '/..' . '/mewz/framework/src/Services/Assets.php',
         'Mewz\\Framework\\Services\\Cache' => __DIR__ . '/..' . '/mewz/framework/src/Services/Cache.php',
-        'Mewz\\Framework\\Services\\Config' => __DIR__ . '/..' . '/mewz/framework/src/Services/Config.php',
         'Mewz\\Framework\\Services\\Context' => __DIR__ . '/..' . '/mewz/framework/src/Services/Context.php',
+        'Mewz\\Framework\\Services\\Cron' => __DIR__ . '/..' . '/mewz/framework/src/Services/Cron.php',
         'Mewz\\Framework\\Services\\Envato' => __DIR__ . '/..' . '/mewz/framework/src/Services/Envato.php',
         'Mewz\\Framework\\Services\\Scripts' => __DIR__ . '/..' . '/mewz/framework/src/Services/Scripts.php',
         'Mewz\\Framework\\Services\\Tasks' => __DIR__ . '/..' . '/mewz/framework/src/Services/Tasks.php',
         'Mewz\\Framework\\Services\\View' => __DIR__ . '/..' . '/mewz/framework/src/Services/View.php',
         'Mewz\\Framework\\Util\\Admin' => __DIR__ . '/..' . '/mewz/framework/src/Util/Admin.php',
         'Mewz\\Framework\\Util\\Date' => __DIR__ . '/..' . '/mewz/framework/src/Util/Date.php',
+        'Mewz\\Framework\\Util\\Multilang' => __DIR__ . '/..' . '/mewz/framework/src/Util/Multilang.php',
         'Mewz\\Framework\\Util\\Number' => __DIR__ . '/..' . '/mewz/framework/src/Util/Number.php',
-        'Mewz\\Framework\\Util\\PostTypes' => __DIR__ . '/..' . '/mewz/framework/src/Util/PostTypes.php',
+        'Mewz\\Framework\\Util\\PostType' => __DIR__ . '/..' . '/mewz/framework/src/Util/PostType.php',
         'Mewz\\Framework\\Util\\WooCommerce' => __DIR__ . '/..' . '/mewz/framework/src/Util/WooCommerce.php',
         'Mewz\\QueryBuilder\\DB' => __DIR__ . '/..' . '/mewz/query-builder/src/DB.php',
         'Mewz\\QueryBuilder\\Query' => __DIR__ . '/..' . '/mewz/query-builder/src/Query.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeEdit' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeEdit.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeList' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeList.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeSave' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeSave.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeTermEdit' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeTermEdit.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeTermList' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeTermList.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Attributes\\AttributeTermSave' => __DIR__ . '/../..' . '/src/Actions/Admin/Attributes/AttributeTermSave.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Plugin\\PluginHelp' => __DIR__ . '/../..' . '/src/Actions/Admin/Plugin/PluginHelp.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Plugin\\PluginLinks' => __DIR__ . '/../..' . '/src/Actions/Admin/Plugin/PluginLinks.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Products\\ProductOptions' => __DIR__ . '/../..' . '/src/Actions/Admin/Products/ProductOptions.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Products\\ProductVariationOptions' => __DIR__ . '/../..' . '/src/Actions/Admin/Products/ProductVariationOptions.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Reports\\StockReport' => __DIR__ . '/../..' . '/src/Actions/Admin/Reports/StockReport.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Settings\\InventorySettings' => __DIR__ . '/../..' . '/src/Actions/Admin/Settings/InventorySettings.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockActions' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockActions.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockAjax' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockAjax.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockBulkActions' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockBulkActions.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockEdit' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockEdit.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockExport' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockExport.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockList' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockList.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockListFilters' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockListFilters.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockListQuery' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockListQuery.php',
-        'Mewz\\WCAS\\Actions\\Admin\\Stock\\StockSave' => __DIR__ . '/../..' . '/src/Actions/Admin/Stock/StockSave.php',
-        'Mewz\\WCAS\\Actions\\Common\\ClearCaches' => __DIR__ . '/../..' . '/src/Actions/Common/ClearCaches.php',
-        'Mewz\\WCAS\\Actions\\Common\\DeleteMatches' => __DIR__ . '/../..' . '/src/Actions/Common/DeleteMatches.php',
-        'Mewz\\WCAS\\Actions\\Common\\StockNotifications' => __DIR__ . '/../..' . '/src/Actions/Common/StockNotifications.php',
-        'Mewz\\WCAS\\Actions\\Common\\UpdateOrderStock' => __DIR__ . '/../..' . '/src/Actions/Common/UpdateOrderStock.php',
-        'Mewz\\WCAS\\Actions\\Front\\CartAdd' => __DIR__ . '/../..' . '/src/Actions/Front/CartAdd.php',
-        'Mewz\\WCAS\\Actions\\Front\\CartItems' => __DIR__ . '/../..' . '/src/Actions/Front/CartItems.php',
-        'Mewz\\WCAS\\Actions\\Front\\ProductDisplay' => __DIR__ . '/../..' . '/src/Actions/Front/ProductDisplay.php',
-        'Mewz\\WCAS\\Actions\\Front\\ProductLimits' => __DIR__ . '/../..' . '/src/Actions/Front/ProductLimits.php',
-        'Mewz\\WCAS\\Actions\\Front\\ProductQuery' => __DIR__ . '/../..' . '/src/Actions/Front/ProductQuery.php',
-        'Mewz\\WCAS\\Actions\\Front\\VariableLimits' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimits.php',
-        'Mewz\\WCAS\\Actions\\Front\\VariableLimitsAjax' => __DIR__ . '/../..' . '/src/Actions/Front/VariableLimitsAjax.php',
-        'Mewz\\WCAS\\Actions\\Workers\\AutoProductLimits' => __DIR__ . '/../..' . '/src/Actions/Workers/AutoProductLimits.php',
-        'Mewz\\WCAS\\Actions\\Workers\\OutOfStock' => __DIR__ . '/../..' . '/src/Actions/Workers/OutOfStock.php',
-        'Mewz\\WCAS\\Actions\\Workers\\ProductAttributesLookup' => __DIR__ . '/../..' . '/src/Actions/Workers/ProductAttributesLookup.php',
-        'Mewz\\WCAS\\Actions\\Workers\\StockChange' => __DIR__ . '/../..' . '/src/Actions/Workers/StockChange.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\LumiseProductDesigner' => __DIR__ . '/../..' . '/src/Compatibility/Actions/LumiseProductDesigner.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\OpenPOS' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OpenPOS.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\OrderStatusActions' => __DIR__ . '/../..' . '/src/Compatibility/Actions/OrderStatusActions.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\Polylang' => __DIR__ . '/../..' . '/src/Compatibility/Actions/Polylang.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\WPLister' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPLister.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\WPML' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPML.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\WPRocket' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WPRocket.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\WooCommerce' => __DIR__ . '/../..' . '/src/Compatibility/Actions/WooCommerce.php',
-        'Mewz\\WCAS\\Compatibility\\Actions\\XootixWaitlist' => __DIR__ . '/../..' . '/src/Compatibility/Actions/XootixWaitlist.php',
-        'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducer' => __DIR__ . '/../..' . '/src/Compatibility/Components/WCCartStockReducer.php',
-        'Mewz\\WCAS\\Compatibility\\Components\\WCCartStockReducerSessions' => __DIR__ . '/../..' . '/src/Compatibility/Components/WCCartStockReducerSessions.php',
-        'Mewz\\WCAS\\Components\\AttributeStockReport' => __DIR__ . '/../..' . '/src/Components/AttributeStockReport.php',
-        'Mewz\\WCAS\\Components\\RestApiController' => __DIR__ . '/../..' . '/src/Components/RestApiController.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeEdit' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeEdit.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeList' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeList.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeSave' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeSave.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeTermEdit' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeTermEdit.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeTermList' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeTermList.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Attributes\\AttributeTermSave' => __DIR__ . '/../..' . '/src/Aspects/Admin/Attributes/AttributeTermSave.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Plugin\\PluginHelp' => __DIR__ . '/../..' . '/src/Aspects/Admin/Plugin/PluginHelp.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Plugin\\PluginLinks' => __DIR__ . '/../..' . '/src/Aspects/Admin/Plugin/PluginLinks.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Products\\ProductEdit' => __DIR__ . '/../..' . '/src/Aspects/Admin/Products/ProductEdit.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Products\\ProductVariationEdit' => __DIR__ . '/../..' . '/src/Aspects/Admin/Products/ProductVariationEdit.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Reports\\StockReport' => __DIR__ . '/../..' . '/src/Aspects/Admin/Reports/StockReport.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Settings\\InventorySettings' => __DIR__ . '/../..' . '/src/Aspects/Admin/Settings/InventorySettings.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockActions' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockActions.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockAjax' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockAjax.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockBulkActions' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockBulkActions.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockEdit' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockEdit.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockExport' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockExport.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockList' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockList.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockListFilters' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockListFilters.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockListQuery' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockListQuery.php',
+        'Mewz\\WCAS\\Aspects\\Admin\\Stock\\StockSave' => __DIR__ . '/../..' . '/src/Aspects/Admin/Stock/StockSave.php',
+        'Mewz\\WCAS\\Aspects\\Common\\CleanUp' => __DIR__ . '/../..' . '/src/Aspects/Common/CleanUp.php',
+        'Mewz\\WCAS\\Aspects\\Common\\ProductSettings' => __DIR__ . '/../..' . '/src/Aspects/Common/ProductSettings.php',
+        'Mewz\\WCAS\\Aspects\\Common\\Shortcode' => __DIR__ . '/../..' . '/src/Aspects/Common/Shortcode.php',
+        'Mewz\\WCAS\\Aspects\\Common\\StockNotifications' => __DIR__ . '/../..' . '/src/Aspects/Common/StockNotifications.php',
+        'Mewz\\WCAS\\Aspects\\Common\\UpdateOrderStock' => __DIR__ . '/../..' . '/src/Aspects/Common/UpdateOrderStock.php',
+        'Mewz\\WCAS\\Aspects\\Common\\Webhooks' => __DIR__ . '/../..' . '/src/Aspects/Common/Webhooks.php',
+        'Mewz\\WCAS\\Aspects\\Front\\CartItems' => __DIR__ . '/../..' . '/src/Aspects/Front/CartItems.php',
+        'Mewz\\WCAS\\Aspects\\Front\\ProductLimits' => __DIR__ . '/../..' . '/src/Aspects/Front/ProductLimits.php',
+        'Mewz\\WCAS\\Aspects\\Front\\VariableLimits' => __DIR__ . '/../..' . '/src/Aspects/Front/VariableLimits.php',
+        'Mewz\\WCAS\\Aspects\\Front\\VariableLimitsAjax' => __DIR__ . '/../..' . '/src/Aspects/Front/VariableLimitsAjax.php',
+        'Mewz\\WCAS\\Aspects\\Workers\\AutoProductLimits' => __DIR__ . '/../..' . '/src/Aspects/Workers/AutoProductLimits.php',
+        'Mewz\\WCAS\\Aspects\\Workers\\OutOfStockProducts' => __DIR__ . '/../..' . '/src/Aspects/Workers/OutOfStockProducts.php',
+        'Mewz\\WCAS\\Aspects\\Workers\\ProductAttributesLookup' => __DIR__ . '/../..' . '/src/Aspects/Workers/ProductAttributesLookup.php',
+        'Mewz\\WCAS\\Aspects\\Workers\\StockChange' => __DIR__ . '/../..' . '/src/Aspects/Workers/StockChange.php',
+        'Mewz\\WCAS\\Classes\\AttributeStockReport' => __DIR__ . '/../..' . '/src/Classes/AttributeStockReport.php',
+        'Mewz\\WCAS\\Classes\\RestApiController' => __DIR__ . '/../..' . '/src/Classes/RestApiController.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\AdvancedOrderExport' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/AdvancedOrderExport.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\Flatsome' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/Flatsome.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\LumiseProductDesigner' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/LumiseProductDesigner.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\OpenPOS' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/OpenPOS.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\OrderStatusActions' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/OrderStatusActions.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\Polylang' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/Polylang.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\WPLister' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/WPLister.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\WPML' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/WPML.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\WooCommerce' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/WooCommerce.php',
+        'Mewz\\WCAS\\Compatibility\\Aspects\\XootixWaitlist' => __DIR__ . '/../..' . '/src/Compatibility/Aspects/XootixWaitlist.php',
+        'Mewz\\WCAS\\Compatibility\\Classes\\WCCartStockReducer' => __DIR__ . '/../..' . '/src/Compatibility/Classes/WCCartStockReducer.php',
+        'Mewz\\WCAS\\Compatibility\\Classes\\WCCartStockReducerSessions' => __DIR__ . '/../..' . '/src/Compatibility/Classes/WCCartStockReducerSessions.php',
+        'Mewz\\WCAS\\Core\\Installer' => __DIR__ . '/../..' . '/src/Core/Installer.php',
+        'Mewz\\WCAS\\Core\\Loader' => __DIR__ . '/../..' . '/src/Core/Loader.php',
+        'Mewz\\WCAS\\Models\\Attribute' => __DIR__ . '/../..' . '/src/Models/Attribute.php',
         'Mewz\\WCAS\\Models\\AttributeStock' => __DIR__ . '/../..' . '/src/Models/AttributeStock.php',
         'Mewz\\WCAS\\Plugin' => __DIR__ . '/../..' . '/src/Plugin.php',
-        'Mewz\\WCAS\\Plugin\\Installer' => __DIR__ . '/../..' . '/src/Plugin/Installer.php',
-        'Mewz\\WCAS\\Plugin\\Loader' => __DIR__ . '/../..' . '/src/Plugin/Loader.php',
         'Mewz\\WCAS\\Util\\Attributes' => __DIR__ . '/../..' . '/src/Util/Attributes.php',
         'Mewz\\WCAS\\Util\\Cart' => __DIR__ . '/../..' . '/src/Util/Cart.php',
         'Mewz\\WCAS\\Util\\Compatibility' => __DIR__ . '/../..' . '/src/Util/Compatibility.php',
+        'Mewz\\WCAS\\Util\\Components' => __DIR__ . '/../..' . '/src/Util/Components.php',
         'Mewz\\WCAS\\Util\\Export' => __DIR__ . '/../..' . '/src/Util/Export.php',
         'Mewz\\WCAS\\Util\\Limits' => __DIR__ . '/../..' . '/src/Util/Limits.php',
-        'Mewz\\WCAS\\Util\\MatchSets' => __DIR__ . '/../..' . '/src/Util/MatchSets.php',
         'Mewz\\WCAS\\Util\\Matches' => __DIR__ . '/../..' . '/src/Util/Matches.php',
         'Mewz\\WCAS\\Util\\Orders' => __DIR__ . '/../..' . '/src/Util/Orders.php',
         'Mewz\\WCAS\\Util\\Products' => __DIR__ . '/../..' . '/src/Util/Products.php',
@@ -127,9 +128,9 @@ class ComposerStaticInit01b8e6d67180c07f75593dbdc369405d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit01b8e6d67180c07f75593dbdc369405d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit01b8e6d67180c07f75593dbdc369405d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit01b8e6d67180c07f75593dbdc369405d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit814831ee727134254e5ecd70d054dcdc::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit814831ee727134254e5ecd70d054dcdc::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit814831ee727134254e5ecd70d054dcdc::$classMap;
 
         }, null, ClassLoader::class);
     }

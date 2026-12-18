@@ -3,27 +3,39 @@ namespace Mewz\WCAS\Models;
 
 use Mewz\Framework\Base\PostModel;
 use Mewz\Framework\Util\Number;
+use Mewz\Framework\Util\WooCommerce;
+use Mewz\WCAS\Util\Components;
 use Mewz\WCAS\Util\Matches;
 
 class AttributeStock extends PostModel
 {
+	const POST_TYPE = 'attribute_stock';
 	const MODEL_TYPE = 'attribute_stock';
-	const POST_TYPE = 'mewz_attribute_stock';
+
+	protected static $props = [
+		'thumbnail_id' => null,
+		'sku' => '',
+		'quantity' => '',
+		'low_stock' => '',
+		'backorders' => '',
+		'internal' => false,
+		'multiplex' => false,
+		'lock_multipliers' => false,
+		'product_sku' => false,
+		'product_image' => false,
+		'filters' => [],
+	];
 
 	protected static $alias_props = [
+		'image_id' => 'thumbnail_id',
 		'notes' => 'content',
 	];
 
-	protected $data = [
-		'sku' => '',
-		'quantity' => null,
-		'low_stock' => null,
-		'limit_products' => true,
-		'match_all' => false,
+	protected const FILTERS = [
 		'products' => [],
-		'exclude_products' => [],
+		'excl_products' => [],
 		'categories' => [],
-		'exclude_categories' => [],
+		'excl_categories' => [],
 		'product_types' => [],
 	];
 
@@ -44,6 +56,22 @@ class AttributeStock extends PostModel
 	}
 
 	/**
+	 * @return int|null
+	 */
+	public function image_id()
+	{
+		return (int)$this->get('image_id') ?: null;
+	}
+
+	/**
+	 * @param int|null $value
+	 */
+	public function set_image_id($value)
+	{
+		$this->set('image_id', $value ? (int)$value : null);
+	}
+
+	/**
 	 * @return string
 	 */
 	public function sku()
@@ -60,51 +88,84 @@ class AttributeStock extends PostModel
 	}
 
 	/**
-	 * @return int|float
+	 * @return numeric
 	 */
 	public function quantity()
 	{
 		$value = $this->get('quantity');
 
-		if ($this->context === 'view') {
-			$value = (float)$value;
-		}
-
-		return $value;
+		return $this->context === 'view' ? (float)$value : $value;
 	}
 
 	/**
-	 * @param int|float $value
+	 * @param numeric $value
 	 */
 	public function set_quantity($value)
 	{
-		if ($value !== null) {
-			if (is_string($value)) {
-				$value = Number::period_decimal($value);
-			}
-
-			$value = (float)$value;
-		}
-
-		$this->set('quantity', $value);
+		$this->set('quantity', Number::safe_decimal($value));
 	}
 
 	/**
-	 * @param int|float $amount
+	 * @param numeric $amount
 	 *
-	 * @return float New quantity
+	 * @return float|false New quantity
 	 */
 	public function adjust_quantity($amount)
 	{
-		if (is_string($amount)) {
-			$amount = Number::period_decimal($amount);
+		$amount = (float)$amount;
+
+		if (!$amount) {
+			return false;
 		}
 
-		$quantity = (float)$this->get('quantity') + (float)$amount;
-
-		$this->set('quantity', $quantity);
+		$quantity = (float)$this->get('quantity', 'edit') + $amount;
+		$this->set_quantity($quantity);
 
 		return $quantity;
+	}
+
+	/**
+	 * @return numeric Defaults to WooCommerce setting
+	 */
+	public function low_stock()
+	{
+		$value = $this->get('low_stock');
+
+		if ($this->context !== 'view') {
+			return $value;
+		} elseif ((string)$value === '') {
+			return get_option('woocommerce_notify_low_stock_amount', 2);
+		} else {
+			return (float)$value;
+		}
+	}
+
+	/**
+	 * @param numeric $value
+	 */
+	public function set_low_stock($value)
+	{
+		$this->set('low_stock', Number::safe_decimal($value));
+	}
+
+	/**
+	 * @return string '' | 'no' | 'yes' | 'notify'
+	 */
+	public function backorders()
+	{
+		return $this->get('backorders');
+	}
+
+	/**
+	 * @param string $value
+	 */
+	public function set_backorders($value)
+	{
+		if (!in_array($value, ['', 'no', 'yes', 'notify'], true)) {
+			$value = '';
+		}
+
+		$this->set('backorders', $value);
 	}
 
 	/**
@@ -124,163 +185,175 @@ class AttributeStock extends PostModel
 	}
 
 	/**
-	 * @return int|float|null If view context, will always be a number, and defaults to WooCommerce setting
+	 * @return bool
 	 */
-	public function low_stock()
+	public function internal()
 	{
-		$value = $this->get('low_stock');
-
-		if ($this->context === 'view') {
-			if ($value === null) {
-				$value = get_option('woocommerce_notify_low_stock_amount', 2);
-			}
-
-			$value = (float)$value;
-		} elseif ($value !== null) {
-			$value = (float)$value;
-		}
-
-		return $value;
+		return (bool)$this->get('internal');
 	}
 
 	/**
-	 * @param int|float|null $value
+	 * @param bool $value
 	 */
-	public function set_low_stock($value)
+	public function set_internal($value)
 	{
-		if ($value === '') {
-			$value = null;
-		} elseif ($value !== null) {
-			if (is_string($value)) {
-				$value = Number::period_decimal($value);
-			}
-
-			$value = (float)$value;
-		}
-
-		$this->set('low_stock', $value);
+		$this->set('internal', (bool)$value);
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function limit_products()
+	public function multiplex()
 	{
-		return (bool)$this->get('limit_products');
+		return (bool)$this->get('multiplex');
 	}
 
 	/**
-	 * @param bool
+	 * @param bool $value
 	 */
-	public function set_limit_products($value)
+	public function set_multiplex($value)
 	{
-		$this->set('limit_products', (bool)$value);
+		$this->set('multiplex', (bool)$value);
 	}
 
 	/**
 	 * @return bool
 	 */
-	public function match_all()
+	public function lock_multipliers()
 	{
-		return (bool)$this->get('match_all');
+		return (bool)$this->get('lock_multipliers');
 	}
 
 	/**
-	 * @param bool
+	 * @param bool $value
 	 */
-	public function set_match_all($value)
+	public function set_lock_multipliers($value)
 	{
-		$this->set('match_all', (bool)$value);
+		$this->set('lock_multipliers', (bool)$value);
 	}
 
 	/**
-	 * @return array A list of product IDs
+	 * @return bool
 	 */
-	public function products()
+	public function product_sku()
 	{
-		$value = $this->get('products');
-
-		return $value ? (array)$value : [];
+		return (bool)$this->get('product_sku');
 	}
 
 	/**
-	 * @param array $value A list of product IDs
+	 * @param bool $value
 	 */
-	public function set_products($value)
+	public function set_product_sku($value)
 	{
-		$this->set('products', array_map('intval', $value));
+		$this->set('product_sku', (bool)$value);
 	}
 
 	/**
-	 * @return array A list of product IDs
+	 * @return bool
 	 */
-	public function exclude_products()
+	public function product_image()
 	{
-		$value = $this->get('exclude_products');
-
-		return $value ? (array)$value : [];
+		return (bool)$this->get('product_image');
 	}
 
 	/**
-	 * @param array $value A list of product IDs
+	 * @param bool $value
 	 */
-	public function set_exclude_products($value)
+	public function set_product_image($value)
 	{
-		$this->set('exclude_products', array_map('intval', $value));
+		$this->set('product_image', (bool)$value);
 	}
 
 	/**
-	 * @return array A list of product category IDs
+	 * @return array{
+	 *     products: int[],
+	 *     excl_products: int[],
+	 *     categories: int[],
+	 *     excl_categories: int[],
+	 *     product_types: string[],
+	 * }
 	 */
-	public function categories()
+	public function filters()
 	{
-		$value = $this->get('categories');
+		$value = $this->get('filters');
 
-		return $value ? (array)$value : [];
+		if ($value && is_array($value)) {
+			return array_merge(self::FILTERS, $value);
+		} else {
+			return self::FILTERS;
+		}
 	}
 
 	/**
-	 * @param array $value A list of product category IDs
+	 * @param array<string, array> $value
 	 */
-	public function set_categories($value)
+	public function set_filters($value)
 	{
-		$this->set('categories', array_map('intval', $value));
+		$value = is_array($value) ? array_filter($value) : [];
+
+		if ($value) {
+			// ensure lists of integer IDs
+			foreach (['products', 'excl_products', 'categories', 'excl_categories'] as $key) {
+			    if (isset($value[$key])) {
+				    $value[$key] = array_keys(array_flip($value[$key]));
+			    }
+			}
+		}
+
+		$this->set('filters', $value ?: null);
 	}
 
 	/**
-	 * @return array A list of product category IDs
-	 */
-	public function exclude_categories()
-	{
-		$value = $this->get('exclude_categories');
-
-		return $value ? (array)$value : [];
-	}
-
-	/**
-	 * @param array $value A list of product category IDs
-	 */
-	public function set_exclude_categories($value)
-	{
-		$this->set('exclude_categories', array_map('intval', $value));
-	}
-
-	/**
+	 * @param string $context
+	 *
 	 * @return array
 	 */
-	public function product_types()
+	public function components($context = null)
 	{
-		$value = $this->get('product_types');
-
-		return $value ? (array)$value : [];
+		return Components::get_components($this->id(), $context ?? $this->context);
 	}
 
 	/**
-	 * @param array $value
+	 * @param array|false $value
 	 */
-	public function set_product_types($value)
+	public function save_components($value)
 	{
-		$this->set('product_types', $value);
+		Components::save_components($this->id(), $value);
+	}
+
+	/**
+	 * @param string $context
+	 *
+	 * @return array
+	 */
+	public function match_rules($context = null)
+	{
+		return Matches::get_rules($this->id(), $context ?? $this->context);
+	}
+
+	/**
+	 * @param array|false $value
+	 */
+	public function save_match_rules($value)
+	{
+		Matches::save_rules($this->id(), $value);
+	}
+
+	/**
+	 * @see \WP_Term_Query
+	 *
+	 * @param array $args
+	 *
+	 * @return \WP_Term[]|int[]|string[]|numeric-string
+	 */
+	public function tags($args = [])
+	{
+		return get_terms([
+			'taxonomy' => 'product_tag',
+			'object_ids' => $this->id(),
+		] + $args + [
+			'orderby' => 'name',
+		]);
 	}
 
 	/**
@@ -291,15 +364,19 @@ class AttributeStock extends PostModel
 		$copy = parent::duplicate($data, $context);
 
 		if ($copy) {
-			$match_sets = Matches::get_sets($this->id, 'edit');
-			Matches::save_sets($copy->id(), $match_sets);
+			$copy->save_match_rules($this->match_rules('edit'));
+			$copy->save_components($this->components('edit'));
+
+			if ($tags = $this->tags(['fields' => 'ids'])) {
+				wp_set_object_terms($copy->id(), $tags, 'product_tag');
+			}
 
 			foreach ($this->meta('attribute_level', false) as $attribute_id) {
 				$copy->add_meta('attribute_level', $attribute_id);
 			}
-		}
 
-		do_action(static::hook_name('duplicated_attributes'), $copy, $this, $data);
+			do_action(static::hook_name('duplicated_extra'), $copy, $this, $data);
+		}
 
 		return $copy;
 	}
@@ -308,10 +385,11 @@ class AttributeStock extends PostModel
 	{
 		global $wp_locale;
 
-		$quantity = $this->get_contextual('quantity');
-		$parts = explode('.', Number::period_decimal($quantity), 2);
+		$quantity = $this->get_contextual('quantity', 'view');
+		$parts = explode('.', Number::safe_decimal($quantity), 2);
+		$sign = $quantity < 0 ? '-' : '';
 
-		$html = '<span class="qty-int">' . number_format_i18n($parts[0]) . '</span>';
+		$html = '<span class="qty-int">' . $sign . number_format_i18n(abs($parts[0])) . '</span>';
 
 		if (isset($parts[1])) {
 			$dp = $wp_locale ? $wp_locale->number_format['decimal_point'] : '.';
@@ -321,13 +399,196 @@ class AttributeStock extends PostModel
 		$html = apply_filters(static::hook_name('formatted_quantity'), $html, $this);
 
 		$classes = [];
+		$low_stock = $this->get_contextual('low_stock', 'view');
 
-		if ($quantity <= $this->get_contextual('low_stock')) {
+		if ($quantity <= (is_numeric($low_stock) ? (float)$low_stock : WooCommerce::no_stock_amount())) {
 			$classes[] = 'low-stock';
 		}
 
 		$classes = apply_filters(static::hook_name('formatted_quantity_classes'), $classes, $this);
 
 		return '<span class="stock-quantity' . ($classes ? ' ' . implode(' ', $classes) : '') . '">' . $html . '</span>';
+	}
+
+	/****************************************************************************************************/
+	/* DEPRECATED METHODS
+	/****************************************************************************************************/
+
+	/**
+	 * @deprecated 2.0.0 Use internal()
+	 *
+	 * @return bool
+	 */
+	public function limit_products()
+	{
+		_deprecated_function(__METHOD__, '2.0.0', __CLASS__ . '::internal');
+
+		return !$this->internal();
+	}
+
+	/**
+	 * @deprecated 2.0.0 Use set_internal()
+	 *
+	 * @param bool $value
+	 */
+	public function set_limit_products($value)
+	{
+		_deprecated_function(__METHOD__, '2.0.0', __CLASS__ . '::set_internal');
+
+		$this->set_internal(!$value);
+	}
+
+	/**
+	 * @deprecated 2.0.0 Use multiplex()
+	 *
+	 * @return bool
+	 */
+	public function match_all()
+	{
+		_deprecated_function(__METHOD__, '2.0.0', __CLASS__ . '::multiplex');
+
+		return $this->multiplex();
+	}
+
+	/**
+	 * @deprecated 2.0.0 Use set_multiplex()
+	 *
+	 * @param bool $value
+	 */
+	public function set_match_all($value)
+	{
+		_deprecated_function(__METHOD__, '2.0.0', __CLASS__ . '::set_multiplex');
+
+		$this->set_multiplex($value);
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use filters()
+	 *
+	 * @return array A list of product IDs
+	 */
+	public function products()
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::filters');
+
+		return $this->filters()['products'];
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use set_filters()
+	 *
+	 * @param array $value A list of product IDs
+	 */
+	public function set_products($value)
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::set_filters');
+
+		$filters = $this->filters();
+		$filters['products'] = is_array($value) ? $value : [];
+		$this->set_filters($filters);
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use filters()
+	 *
+	 * @return array A list of product IDs
+	 */
+	public function exclude_products()
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::filters');
+
+		return $this->filters()['excl_products'];
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use set_filters()
+	 *
+	 * @param array $value A list of product IDs
+	 */
+	public function set_exclude_products($value)
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::set_filters');
+
+		$filters = $this->filters();
+		$filters['excl_products'] = is_array($value) ? $value : [];
+		$this->set_filters($filters);
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use filters()
+	 *
+	 * @return array A list of product category IDs
+	 */
+	public function categories()
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::filters');
+
+		return $this->filters()['categories'];
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use set_filters()
+	 *
+	 * @param array $value A list of product category IDs
+	 */
+	public function set_categories($value)
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::set_filters');
+
+		$filters = $this->filters();
+		$filters['categories'] = is_array($value) ? $value : [];
+		$this->set_filters($filters);
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use filters()
+	 *
+	 * @return array A list of product category IDs
+	 */
+	public function exclude_categories()
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::filters');
+
+		return $this->filters()['excl_categories'];
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use set_filters()
+	 *
+	 * @param array $value A list of product category IDs
+	 */
+	public function set_exclude_categories($value)
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::set_filters');
+
+		$filters = $this->filters();
+		$filters['excl_categories'] = is_array($value) ? $value : [];
+		$this->set_filters($filters);
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use filters()
+	 *
+	 * @return array
+	 */
+	public function product_types()
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::filters');
+
+		return $this->filters()['product_types'];
+	}
+
+	/**
+	 * @deprecated 2.2.0 Use set_filters()
+	 *
+	 * @param array $value
+	 */
+	public function set_product_types($value)
+	{
+		_deprecated_function(__METHOD__, '2.2.0', __CLASS__ . '::set_filters');
+
+		$filters = $this->filters();
+		$filters['product_types'] = is_array($value) ? $value : [];
+		$this->set_filters($filters);
 	}
 }

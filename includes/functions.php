@@ -40,6 +40,22 @@ function mewz_wcas_query_stock(array $args = [], $context = 'view', $return = 'o
 }
 
 /**
+ * Retrieves the lowest matching attribute stock quantity data for a product or variation.
+ *
+ * This is the main method used to determine a product's available stock on the frontend
+ * based on matching attribute stock.
+ *
+ * @param \WC_Product|int $product Product object or ID
+ * @param array $variation Selected variation key/value pairs
+ *
+ * @return array|false
+ */
+function mewz_wcas_get_product_stock_limit($product, $variation = null)
+{
+	return Util\Limits::get_stock_limit($product, $variation);
+}
+
+/**
  * Retrieves a list of matching attribute stock quantity data for a product or variation,
  * sorted from lowest to highest stock.
  *
@@ -54,50 +70,47 @@ function mewz_wcas_get_product_stock_limits($product, $variation = null)
 }
 
 /**
- * Retrieves the lowest matching attribute stock quantity data for a product or variation.
- *
- * This is the main method used to determine a product's available stock on the frontend
- * based on attribute stock items with the "Limit product stock" setting enabled.
- *
- * @param \WC_Product|int $product Product object or ID
- * @param array $variation Selected variation key/value pairs
- *
- * @return array|false
- */
-function mewz_wcas_get_product_stock_limit($product, $variation = null)
-{
-	return Util\Limits::get_stock_limit($product, $variation);
-}
-
-/**
- * Finds all attribute stock items matching a product + attributes. Does not check for
- * the "Limit product stock" setting.
+ * Finds all attribute stock items matching a product + attributes (including internal stock).
  *
  * @see mewz_wcas_get_product_attributes()
  *
  * @param \WC_Product|int $product Product object or ID
  * @param array $attributes Key/value pairs where key is an attribute id/name/taxonomy
  *                          and value is a term id/slug or an array of term ids and/or slugs
+ * @param string $context 'view' or 'edit'
  *
  * @return array
  */
-function mewz_wcas_match_product_stock($product, array $attributes)
+function mewz_wcas_match_product_stock($product, array $attributes, $context = 'view')
 {
-	return Util\Matches::match_product_stock($product, $attributes);
+	return Util\Matches::match_product_stock($product, $attributes, $context);
 }
 
 /**
- * Finds attribute stock items based solely on attributes. Does not check product filters
- * or the "Limit product stock" setting.
+ * Match attribute stock items based solely on match rules.
  *
  * @param array $attributes Key/value pairs where key is an attribute id/name/taxonomy
  *                          and value is a term id/slug or an array of term ids and/or slugs
+ * @param int|int[] $product_ids Optional product ID or IDs
  *
  * @return array Raw stock match results, before any validation or filtering
  */
-function mewz_wcas_match_raw_stock(array $attributes)
+function mewz_wcas_match_raw_stock($attributes = [], $product_ids = 0)
 {
-	return Util\Matches::match_raw_stock($attributes);
+	return Util\Matches::match_raw_stock(Util\Attributes::get_attribute_id_sets($attributes), $product_ids);
+}
+
+/**
+ * Set variation attributes on a product object. This is required to match the correct attribute
+ * stock when working with "any" product variations for example, where the attributes aren't
+ * explicitly specified on the variation.
+ *
+ * @param \WC_Product $product
+ * @param array<string, string>|null $variation Variation attributes
+ */
+function mewz_wcas_set_product_variation(\WC_Product $product, $variation)
+{
+	Util\Products::set_variation($product, $variation);
 }
 
 /**
@@ -106,12 +119,28 @@ function mewz_wcas_match_raw_stock(array $attributes)
  * @param \WC_Product $product
  * @param array $variation Variation attribute data to merge
  * @param bool $assoc Key by attribute name instead of ID for non-variations
+ * @param bool|string $inherit Include attributes from parent
  *
  * @return array
  */
-function mewz_wcas_get_product_attributes(\WC_Product $product, $variation = null, $assoc = false)
+function mewz_wcas_get_product_attributes(\WC_Product $product, $variation = null, $assoc = false, $inherit = true)
 {
-	return Util\Products::get_product_attributes($product, $variation, $assoc);
+	return Util\Products::get_product_attributes($product, $variation, $assoc, $inherit);
+}
+
+/**
+ * Gets the product multiplier to use for product stock or attribute stock.
+ *
+ * @param \WC_Product $product Product object
+ * @param string $type Get only for 'product' stock or 'attribute' stock
+ * @param T $default
+ *
+ * @template T
+ * @return float|T
+ */
+function mewz_wcas_get_product_multiplier($product, $type = null, $default = 1.00)
+{
+	return Util\Products::get_multiplier($product, $type, $default);
 }
 
 /**
@@ -125,7 +154,7 @@ function mewz_wcas_get_product_attributes(\WC_Product $product, $variation = nul
  *
  * @return bool
  */
-function is_product_excluded($product, $parent = null)
+function mewz_wcas_is_product_excluded($product, $parent = null)
 {
 	return Util\Products::is_product_excluded($product, $parent);
 }
@@ -142,7 +171,7 @@ function is_product_excluded($product, $parent = null)
  *
  * @return array List of matching product IDs
  */
-function get_matching_products($stock, $query_variations = false, $exclude = [])
+function mewz_wcas_get_matching_products($stock, $query_variations = false, $exclude = [])
 {
 	return Util\Matches::query_matching_products($stock, $query_variations, $exclude);
 }
@@ -181,4 +210,40 @@ function mewz_wcas_restore_order_stock($order)
 function mewz_wcas_sync_order_stock($order)
 {
 	return Util\Orders::update_order_attribute_stock($order, 'sync');
+}
+
+/**
+ * Add log entry to WooCommerce logs.
+ *
+ * @param mixed $message
+ * @param string $level
+ * @param array $context
+ */
+function mewz_wcas_log($message, $level = \WC_Log_Levels::DEBUG, $context = null)
+{
+	static $debug_mode, $logger;
+
+	if ($debug_mode === null && $level === \WC_Log_Levels::DEBUG) {
+		$debug_mode = defined('MEWZ_DEBUG') ? MEWZ_DEBUG : (defined('WP_DEBUG') && WP_DEBUG);
+	}
+
+	if ($debug_mode || $level !== \WC_Log_Levels::DEBUG) {
+		$logger ??= wc_get_logger();
+
+		if ($logger) {
+			$ctx = ['source' => Plugin::instance()->slug];
+
+			if ($context) {
+				$ctx = $context + $ctx;
+			}
+
+			if ($message instanceof \WP_Error) {
+				$message = $message->get_error_message();
+			} elseif (!is_string($message)) {
+				$message = print_r($message, true);
+			}
+
+			$logger->log($level, $message, $ctx);
+		}
+	}
 }

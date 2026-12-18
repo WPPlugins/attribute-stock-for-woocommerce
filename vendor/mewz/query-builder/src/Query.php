@@ -1,14 +1,9 @@
 <?php
 namespace Mewz\QueryBuilder;
 
-/**
- * @todo stop coercing numeric strings to numbers
- * @todo add more aggregate query methods (https://laravel.com/docs/queries#aggregates)
- */
-
 class Query
 {
-	/** @var array One or more tables to dispatch the query on */
+	/** @var array One or more tables to use in the query */
 	protected $tables = [];
 
 	/** @var array Columns for SELECT clause */
@@ -17,7 +12,7 @@ class Query
 	/** @var bool Flag for DISTINCT in SELECT clause */
 	protected $distinct = false;
 
-	/** @var array Data key/value pairs for INSERT/UPDATE */
+	/** @var array Stores key/value pairs for INSERT/UPDATE */
 	protected $data = [];
 
 	/** @var array Table JOIN clauses */
@@ -40,6 +35,15 @@ class Query
 
 	/** @var int Number of rows to offset results by */
 	protected $offset;
+
+	/** @var array Operator to use for the next condition */
+	protected $operator = 'AND';
+
+	/** @var array Whether the next condition should use the NOT modifier */
+	protected $not = false;
+
+	/** @var string The output type for row data */
+	protected $output = OBJECT;
 
 	/** @var array Temporarily stores original clause data when overriding */
 	protected $override = [];
@@ -76,11 +80,16 @@ class Query
 		return $this;
 	}
 
-	public function select(...$columns)
+	public function select($expr, ...$values)
 	{
-		foreach ($columns as $column) {
-			$this->select[] = $column;
-		}
+		$this->select[] = $values ? [$expr, $values] : $expr;
+
+		return $this;
+	}
+
+	public function columns(...$names)
+	{
+		array_push($this->select, ...$names);
 
 		return $this;
 	}
@@ -93,15 +102,29 @@ class Query
 	}
 
 	/**
-	 * Eagerly add data to be used in an INSERT/UPDATE query.
+	 * Add data to be used in an INSERT/UPDATE query.
 	 *
-	 * @param array $data [column => value] pairs
+	 * @param array|string $data [column => value] pairs or raw strings (UPDATE only)
 	 *
 	 * @return $this
 	 */
 	public function data($data)
 	{
-		$this->data = $this->data ? array_merge($this->data, $data) : $data;
+		$this->data = $this->data ? array_merge($this->data, (array)$data) : (array)$data;
+
+		return $this;
+	}
+
+	/**
+	 * Add data to be used in an INSERT/UPDATE query.
+	 *
+	 * @param array|string $data [column => value] pairs or raw strings (UPDATE only)
+	 *
+	 * @return $this
+	 */
+	public function set($data)
+	{
+		$this->data = $this->data ? array_merge($this->data, (array)$data) : (array)$data;
 
 		return $this;
 	}
@@ -152,6 +175,21 @@ class Query
 	}
 
 	/**
+	 * Add a CROSS JOIN.
+	 *
+	 * @param string $name The table name, with or without prefix
+	 * @param string|true $alias Optional table alias, or true to use $name as provided (without prefixing)
+	 *
+	 * @return $this
+	 */
+	public function cross_join($name, $alias = null)
+	{
+		$this->joins[] = ['CROSS JOIN', [$name, $alias]];
+
+		return $this;
+	}
+
+	/**
 	 * Add an ON clause to the last JOIN.
 	 *
 	 * @param string ...$condition Values passed directly to {@see DB::bind()}
@@ -160,59 +198,44 @@ class Query
 	 */
 	public function on(...$condition)
 	{
-		$this->joins[count($this->joins) - 1][2] = $condition;
+		end($this->joins);
+		$this->joins[key($this->joins)][2] = $condition;
 
 		return $this;
 	}
 
-	public function groupby(...$columns)
+	public function groupby($expr, ...$values)
 	{
-		foreach ($columns as $column) {
-			$this->groupby[] = $column;
-		}
+		$this->groupby[] = $values ? [$expr, $values] : $expr;
 
 		return $this;
 	}
 
-	public function orderby(...$columns)
+	public function orderby($expr, ...$values)
 	{
-		foreach ($columns as $column) {
-			$this->orderby[] = $column;
-		}
+		$this->orderby[] = $values ? [$expr, $values] : $expr;
 
 		return $this;
 	}
 
-	public function asc(...$columns)
+	public function asc($expr, ...$values)
 	{
-		foreach ($columns as $column) {
-			$this->orderby[] = $column . ' ASC';
-		}
-
-		return $this;
+		return $this->orderby($expr, ...$values);
 	}
 
-	public function desc(...$columns)
+	public function desc($expr, ...$values)
 	{
-		foreach ($columns as $column) {
-			$this->orderby[] = $column . ' DESC';
-		}
-
-		return $this;
+		return $this->orderby($expr . ' DESC', ...$values);
 	}
 
-	public function newest($date_column)
+	public function oldest($expr, ...$values)
 	{
-		$this->orderby[] = $date_column . ' DESC';
-
-		return $this;
+		return $this->orderby($expr, ...$values);
 	}
 
-	public function oldest($date_column)
+	public function newest($expr, ...$values)
 	{
-		$this->orderby[] = $date_column . ' ASC';
-
-		return $this;
+		return $this->orderby($expr . ' DESC', ...$values);
 	}
 
 	public function limit($limit, $offset = null)
@@ -233,9 +256,18 @@ class Query
 		return $this;
 	}
 
-	public function clear($clause)
+	/**
+	 * Set the output type for row data.
+	 *
+	 * @see wpdb::get_results()
+	 *
+	 * @param string $type OBJECT | OBJECT_K | ARRAY_A | ARRAY_N
+	 *
+	 * @return $this
+	 */
+	public function output($type)
 	{
-		$this->$clause = is_array($this->$clause) ? [] : null;
+		$this->output = $type;
 
 		return $this;
 	}
@@ -245,12 +277,27 @@ class Query
 	/**
 	 * @see wpdb::get_results()
 	 *
+	 * @param string $output OBJECT | OBJECT_K | ARRAY_A | ARRAY_N
+	 *
+	 * @return array|null
+	 */
+	public function get($output = null)
+	{
+		$sql = $this->build_select_query();
+		$output ??= $this->output;
+
+		return $sql ? DB::$wpdb->get_results($sql, $output) : null;
+	}
+
+	/**
+	 * @see wpdb::get_results()
+	 *
 	 * @param int $limit
 	 * @param int $offset
 	 *
 	 * @return array|null
 	 */
-	public function get($limit = null, $offset = null)
+	public function get_limit($limit = null, $offset = null)
 	{
 		if ($limit !== null) {
 			$this->override('limit', $limit);
@@ -260,9 +307,7 @@ class Query
 			$this->override('offset', $offset);
 		}
 
-		$sql = $this->build_select_query();
-
-		return $sql ? DB::$wpdb->get_results($sql, ARRAY_A) : null;
+		return $this->get();
 	}
 
 	/**
@@ -279,69 +324,94 @@ class Query
 		$limit = $per_page === null ? (int)get_option('posts_per_page') : (int)$per_page;
 		$offset = ((int)$page_number - 1) * $limit;
 
-		return $this->get($limit, $offset);
+		return $this->get_limit($limit, $offset);
 	}
 
 	/**
 	 * @see wpdb::get_row()
 	 *
+	 * @param int $row_num
+	 * @param int $limit
+	 * @param string $output OBJECT | OBJECT_K | ARRAY_A | ARRAY_N
+	 *
 	 * @return array|null
 	 */
-	public function row()
+	public function row($row_num = 0, $limit = null, $output = null)
 	{
-		$this->override('limit', 1);
+		if ($limit) {
+			$this->override('limit', (int)$limit);
+		}
 
 		$sql = $this->build_select_query();
+		$output ??= $this->output;
 
-		return $sql ? DB::$wpdb->get_row($sql, ARRAY_A) : null;
+		return $sql ? DB::$wpdb->get_row($sql, $output, $row_num) : null;
+	}
+
+	/**
+	 * The same as `row()` with LIMIT 1 added.
+	 *
+	 * @see row()
+	 *
+	 * @param string $output OBJECT | OBJECT_K | ARRAY_A | ARRAY_N
+	 *
+	 * @return array|null
+	 */
+	public function one($output = null)
+	{
+		if ($output !== null) {
+			$this->override('output', $output);
+		}
+
+		return $this->row(0, 1);
 	}
 
 	/**
 	 * @see wpdb::get_col()
 	 *
-	 * @param string $column
+	 * @param string|int $column
 	 *
 	 * @return array
 	 */
 	public function col($column = null)
 	{
+		$x = 0;
+
 		if ($column !== null) {
-			$this->override('select', [$column]);
+			if (is_int($column)) {
+				$x = $column;
+			} else {
+				$this->override('select', [$column]);
+			}
 		}
 
 		$sql = $this->build_select_query();
 
-		return $sql ? DB::$wpdb->get_col($sql) : [];
+		return $sql ? DB::$wpdb->get_col($sql, $x) : [];
 	}
 
 	/**
-	 * @param string $key_column
-	 * @param string $value_column
+	 * @param string $key_col
+	 * @param string $value_col
 	 *
 	 * @return array|null
 	 */
-	public function pairs($key_column, $value_column)
+	public function pairs($key_col = null, $value_col = null)
 	{
-		$this->override('select', [$key_column, $value_column]);
-
 		$sql = $this->build_select_query();
 		if (!$sql) return [];
 
 		$rows = DB::$wpdb->get_results($sql, ARRAY_A);
-		if (!$rows) return $rows;
+		if (empty($rows)) return $rows;
 
-		if ($dot = strpos($key_column, '.')) {
-			$key_column = substr($key_column, $dot + 1);
-		}
+		if ($key_col !== null && $value_col !== null) {
+			$pairs = array_column($rows, $value_col, $key_col);
+		} else {
+			$pairs = [];
 
-		if ($dot = strpos($value_column, '.')) {
-			$value_column = substr($value_column, $dot + 1);
-		}
-
-		$pairs = [];
-
-		foreach ($rows as $row) {
-			$pairs[$row[$key_column]] = $row[$value_column];
+			foreach ($rows as $row) {
+				$pairs[current($row)] = next($row);
+			}
 		}
 
 		return $pairs;
@@ -354,7 +424,7 @@ class Query
 	 *
 	 * @return string|null
 	 */
-	public function val($column = null)
+	public function var($column = null)
 	{
 		$this->override('limit', 1);
 
@@ -370,7 +440,7 @@ class Query
 	/**
 	 * Gets the first row matching a condition.
 	 *
-	 * Shorthand for {@see where()} and {@see row()}, without changing the query data.
+	 * Shorthand for {@see where()} and {@see one()}, without changing the query data.
 	 *
 	 * @example DB::table('users')->find('user_id', 3);
 	 *
@@ -384,7 +454,7 @@ class Query
 		$this->override('where');
 		$this->where($column, ...$value);
 
-		return $this->row();
+		return $this->one();
 	}
 
 	/**
@@ -413,18 +483,25 @@ class Query
 	 * Query example: SELECT COUNT(*) FROM ...
 	 *
 	 * @param string $column The column to count (default '*')
+	 * @param bool $subquery Count final/grouped rows from sub-query
 	 *
-	 * @return int|null The number of records, or null on failure
+	 * @return int|array|null The record count, array of counts (when using GROUP BY), or null on failure
 	 */
-	public function count($column = '*')
+	public function count($column = '*', $subquery = false)
 	{
-		$this->override('select', ["COUNT($column)"]);
+		if (!$subquery) {
+			$this->override('select', ["COUNT($column)"]);
+		}
 
 		if ($sql = $this->build_select_query()) {
-			$result = DB::$wpdb->get_var($sql);
+			if ($subquery) {
+				$sql = "SELECT COUNT($column) FROM (\n{$sql}\n) __results";
+			}
 
-			if ($result !== null) {
-				return (int)$result;
+			$results = DB::$wpdb->get_col($sql);
+
+			if ($results) {
+				return count($results) === 1 ? (int)$results[0] : array_keys(array_flip($results));
 			}
 		}
 
@@ -434,14 +511,20 @@ class Query
 	/**
 	 * Efficiently checks if any records exist for the current query.
 	 *
-	 * Query example: SELECT EXISTS (SELECT * FROM ...)
+	 * Query example: SELECT EXISTS (SELECT * FROM ...) AS result
+	 *
+	 * @param int $limit
 	 *
 	 * @return bool|null True/false if records exist, or null on failure
 	 */
-	public function exists()
+	public function exists($limit = 1)
 	{
+		if ($limit) {
+			$this->override('limit', $limit);
+		}
+
 		if ($sql = $this->build_select_query()) {
-			$sql = "SELECT EXISTS ($sql)";
+			$sql = "SELECT EXISTS (\n$sql\n) AS result";
 			$result = DB::$wpdb->get_var($sql);
 
 			if ($result !== null) {
@@ -452,9 +535,11 @@ class Query
 		return null;
 	}
 
+	#TODO: Add more aggregate query methods (https://laravel.com/docs/queries#aggregates)
+
 	public function insert($data = [], $type = DB::INSERT)
 	{
-		if (!$this->tables || (!$data && !$this->data)) {
+		if (empty($this->tables) || (empty($data) && empty($this->data))) {
 			return false;
 		}
 
@@ -476,12 +561,12 @@ class Query
 
 	public function replace($data = [])
 	{
-	    return $this->insert($data, DB::REPLACE);
+		return $this->insert($data, DB::REPLACE);
 	}
 
-	public function update($data = [])
+	public function update($data = [], $all_rows = false)
 	{
-		if (!$this->tables || !$this->where || (!$data && !$this->data)) {
+		if (empty($this->tables) || (empty($data) && empty($this->data)) || (!$all_rows && empty($this->where))) {
 			return false;
 		}
 
@@ -508,9 +593,18 @@ class Query
 
 	public function alter($query)
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		$sql = 'ALTER TABLE ' . $this->get_main_table('name') . ' ' . $query;
+
+		return DB::$wpdb->query($sql);
+	}
+
+	public function optimize()
+	{
+		if (empty($this->tables)) return false;
+
+		$sql = 'OPTIMIZE TABLE ' . $this->get_main_table('name');
 
 		return DB::$wpdb->query($sql);
 	}
@@ -527,7 +621,7 @@ class Query
 	 */
 	public function truncate($all_tables = false)
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		if ($all_tables) {
 			$sql = [];
@@ -558,7 +652,7 @@ class Query
 	 */
 	public function drop($if_exists = true, $all_tables = false)
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		$if_exists = $if_exists ? 'IF EXISTS ' : '';
 
@@ -579,6 +673,13 @@ class Query
 	}
 
 	/* Utility Methods */
+
+	public function clear($prop)
+	{
+		$this->$prop = is_array($this->$prop) ? [] : null;
+
+		return $this;
+	}
 
 	public function inspect($prop = null)
 	{
@@ -609,7 +710,7 @@ class Query
 
 	protected function get_main_table($part = null)
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		return $this->build_table($this->tables[0], $part);
 	}
@@ -635,7 +736,7 @@ class Query
 	 */
 	protected function build_table(array $table, $part = null)
 	{
-		list($name, $alias) = $table;
+		[$name, $alias] = $table;
 
 		if ($alias !== true) {
 			if ($part === 'alias') {
@@ -643,11 +744,7 @@ class Query
 					$name = $alias;
 				}
 			} else {
-				if (isset(DB::$wpdb->$name) && is_string(DB::$wpdb->$name)) {
-					$name = DB::$wpdb->$name;
-				} else {
-					$name = DB::prefix($name, true);
-				}
+				$name = DB::prefix($name);
 
 				if ($part !== 'name' && $alias) {
 					$name .= ' AS ' . $alias;
@@ -667,7 +764,13 @@ class Query
 		}
 
 		if ($this->select) {
-			return $sql . implode(', ', $this->select);
+			$terms = [];
+
+			foreach ($this->select as $term) {
+				$terms[] = is_array($term) ? DB::bind($term[0], ...$term[1]) : $term;
+			}
+
+			return $sql . implode(', ', $terms);
 		} else {
 			return $sql . '*';
 		}
@@ -695,7 +798,7 @@ class Query
 		$sql = [];
 
 		foreach ($this->data as $key => $value) {
-			$sql[] = '`' . $key . '` = ' . DB::prepare_value($value);
+			$sql[] = is_int($key) ? $value : ($key . ' = ' . DB::value($value));
 		}
 
 		return 'SET ' . implode(', ', $sql);
@@ -707,17 +810,11 @@ class Query
 		$keys = $value_rows = [];
 
 		foreach ($data_rows[0] as $key => $value) {
-			$keys[] = '`' . $key . '`';
+			$keys[] = $key;
 		}
 
 		foreach ($data_rows as $row) {
-			$values = [];
-
-			foreach ($row as $key => $value) {
-				$values[] = DB::prepare_value($value);
-			}
-
-			$value_rows[] = '(' . implode(', ', $values) . ')';
+			$value_rows[] = DB::value($row);
 		}
 
 		return '(' . implode(', ', $keys) . ") VALUES\n" . implode(",\n", $value_rows) . ';';
@@ -725,12 +822,24 @@ class Query
 
 	protected function build_groupby()
 	{
-		return 'GROUP BY ' . implode(', ', $this->groupby);
+		$terms = [];
+
+		foreach ($this->groupby as $term) {
+			$terms[] = is_array($term) ? DB::bind($term[0], ...$term[1]) : $term;
+		}
+
+		return 'GROUP BY ' . implode(', ', $terms);
 	}
 
 	protected function build_orderby()
 	{
-		return 'ORDER BY ' . implode(', ', $this->orderby);
+		$terms = [];
+
+		foreach ($this->orderby as $term) {
+			$terms[] = is_array($term) ? DB::bind($term[0], ...$term[1]) : $term;
+		}
+
+		return 'ORDER BY ' . implode(', ', $terms);
 	}
 
 	protected function build_where()
@@ -745,33 +854,35 @@ class Query
 
 	protected function build_conditions($args)
 	{
-		$conditions = '';
+		$conditions = [];
 
 		foreach ($args as $arg) {
-			if ($conditions !== '') {
-				$operator = isset($arg[2]) ? $arg[2] : 'AND';
-				$conditions .= "\n $operator ";
-			}
-
 			$not = isset($arg[3]) && $arg[3] === 'NOT' ? 'NOT ' : '';
 
 			if (!$arg[1]) {
-				$conditions .= '(' . $not . $arg[0] . ')';
+				$condition = '(' . $not . $arg[0] . ')';
 			} elseif (strpos($arg[0], '?') !== false) {
-				$conditions .= '(' . $not . DB::bind($arg[0], ...$arg[1]) . ')';
+				$condition = '(' . $not . DB::bind($arg[0], ...$arg[1]) . ')';
 			} elseif ($not) {
-				$conditions .= DB::where(DB::NOT, $arg[0], ...$arg[1]);
+				$condition = DB::where(DB::NOT, $arg[0], ...$arg[1]);
 			} else {
-				$conditions .= DB::where($arg[0], ...$arg[1]);
+				$condition = DB::where($arg[0], ...$arg[1]);
 			}
+
+			if (isset($conditions[0])) {
+				$operator = $arg[2] ?? 'AND';
+				$conditions[] = "\n $operator ";
+			}
+
+			$conditions[] = $condition;
 		}
 
-		return $conditions;
+		return implode('', $conditions);
 	}
 
 	protected function build_select_query()
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		$sql[] = $this->build_select();
 		$sql[] = 'FROM ' . $this->build_tables();
@@ -795,7 +906,7 @@ class Query
 
 	protected function build_insert_query($type = DB::INSERT)
 	{
-		if (!$this->tables || !$this->data) {
+		if (empty($this->tables) || empty($this->data)) {
 			return false;
 		}
 
@@ -809,20 +920,28 @@ class Query
 
 	protected function build_update_query()
 	{
-		if (!$this->tables || !$this->data || !$this->where) {
+		if (empty($this->tables) || empty($this->data)) {
 			return false;
 		}
 
-		$tables = $this->build_tables();
-		$set = $this->build_set();
-		$where = $this->build_where();
+		$sql[] = 'UPDATE ' . $this->build_tables();
 
-		return "UPDATE $tables\n$set\n$where";
+		if ($this->joins) {
+			$sql[] = $this->build_joins();
+		}
+
+		$sql[] = $this->build_set();
+
+		if ($this->where) {
+			$sql[] = $this->build_where();
+		}
+
+		return implode("\n", $sql);
 	}
 
 	protected function build_delete_query()
 	{
-		if (!$this->tables) return false;
+		if (empty($this->tables)) return false;
 
 		$sql = 'DELETE';
 
@@ -843,120 +962,132 @@ class Query
 		return $sql;
 	}
 
+	/* Condition Operators / Modifiers */
+
+	public function or()
+	{
+		$this->operator = 'OR';
+
+		return $this;
+	}
+
+	public function and()
+	{
+		$this->operator = 'AND';
+
+		return $this;
+	}
+
+	public function not()
+	{
+		$this->not = true;
+
+		return $this;
+	}
+
 	/* Condition Methods (WHERE/HAVING) */
+
+	protected function condition($column, $values = [], $not = null)
+	{
+		$condition = [$column, $values, $this->operator];
+
+		if ($not ?? $this->not) {
+			$condition[] = 'NOT';
+			$this->not = false;
+		}
+
+		return $condition;
+	}
 
 	public function where($column, ...$value)
 	{
-		$this->where[] = [$column, $value];
+		$this->where[] = $this->condition($column, $value);
 
 		return $this;
 	}
 
 	public function having($column, ...$value)
 	{
-		$this->having[] = [$column, $value];
+		$this->having[] = $this->condition($column, $value);
 
 		return $this;
 	}
 
-	public function or_where($column, ...$value)
+	public function where_raw($sql, ...$value)
 	{
-		$this->where[] = [$column, $value, 'OR'];
+		$this->where[] = $this->condition(DB::bind(DB::RAW, $sql, ...$value));
 
 		return $this;
 	}
 
-	public function or_having($column, ...$value)
+	public function having_raw($sql, ...$value)
 	{
-		$this->having[] = [$column, $value, 'OR'];
+		$this->having[] = $this->condition(DB::bind(DB::RAW, $sql, ...$value));
 
 		return $this;
 	}
 
-	public function not($column, ...$value)
+	public function where_not($column, ...$value)
 	{
-		$this->where[] = [$column, $value, 'AND', 'NOT'];
+		$this->where[] = $this->condition($column, $value, true);
 
 		return $this;
 	}
 
-	public function or_not($column, ...$value)
+	public function having_not($column, ...$value)
 	{
-		$this->where[] = [$column, $value, 'OR', 'NOT'];
-
-		return $this;
-	}
-
-	public function between($column, $from, $to)
-	{
-		$this->where[] = [$column, ['BETWEEN', $from, $to]];
-
-		return $this;
-	}
-
-	public function not_between($column, $from, $to)
-	{
-		$this->where[] = [$column, ['NOT BETWEEN', $from, $to]];
-
-		return $this;
-	}
-
-	public function like($column, $raw, ...$bindings)
-	{
-		array_unshift($bindings, 'LIKE', $raw);
-		$this->where[] = [$column, $bindings];
-
-		return $this;
-	}
-
-	public function not_like($column, $raw, ...$bindings)
-	{
-		array_unshift($bindings, 'NOT LIKE', $raw);
-		$this->where[] = [$column, $bindings];
-
-		return $this;
-	}
-
-	public function or_like($column, $raw, ...$bindings)
-	{
-		array_unshift($bindings, 'LIKE', $raw);
-		$this->where[] = [$column, $bindings, 'OR'];
-
-		return $this;
-	}
-
-	public function or_not_like($column, $raw, ...$bindings)
-	{
-		array_unshift($bindings, 'NOT LIKE', $raw);
-		$this->where[] = [$column, $bindings, 'OR'];
+		$this->having[] = $this->condition($column, $value, true);
 
 		return $this;
 	}
 
 	public function is_null($column)
 	{
-		$this->where[] = ["$column IS NULL", []];
+		$this->where[] = $this->condition($this->not ? "$column IS NOT NULL" : "$column IS NULL");
 
 		return $this;
 	}
 
 	public function not_null($column)
 	{
-		$this->where[] = ["$column IS NOT NULL", []];
+		$this->where[] = $this->condition("$column IS NOT NULL");
 
 		return $this;
 	}
 
-	public function or_is_null($column)
+	public function between($column, $from, $to)
 	{
-		$this->where[] = ["$column IS NULL", [], 'OR'];
+		$this->where[] = $this->condition($column, ['BETWEEN', $from, $to]);
 
 		return $this;
 	}
 
-	public function or_not_null($column)
+	public function like($column, $format, ...$bindings)
 	{
-		$this->where[] = ["$column IS NOT NULL", [], 'OR'];
+		array_unshift($bindings, 'LIKE', $format);
+
+		$this->where[] = $this->condition($column, $bindings);
+
+		return $this;
+	}
+
+	public function starts_with($column, $value)
+	{
+		$this->where[] = $this->condition($column, ['LIKE', '?%', $value]);
+
+		return $this;
+	}
+
+	public function ends_with($column, $value)
+	{
+		$this->where[] = $this->condition($column, ['LIKE', '%?', $value]);
+
+		return $this;
+	}
+
+	public function contains($column, $value)
+	{
+		$this->where[] = $this->condition($column, ['LIKE', '%?%', $value]);
 
 		return $this;
 	}
@@ -966,7 +1097,7 @@ class Query
 	/**
 	 * Return the full SQL statement.
 	 *
-	 * @param string $type One of DB::SELECT, DB::INSERT, DB::REPLACE, DB::UPDATE, or DB::DELETE
+	 * @param string $type DB::SELECT | DB::INSERT | DB::REPLACE | DB::UPDATE | DB::DELETE
 	 *
 	 * @return string
 	 */
@@ -993,6 +1124,6 @@ class Query
 	 */
 	public function __toString()
 	{
-	    return $this->sql();
+		return $this->sql();
 	}
 }

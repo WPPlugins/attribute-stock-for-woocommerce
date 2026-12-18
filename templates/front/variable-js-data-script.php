@@ -1,21 +1,32 @@
 <?php
-defined('WPINC') or die;
+defined('ABSPATH') || die;
 
 /**
+ * @var Mewz\Framework\Services\View $this
  * @var array $js_data
  * @var string $inline_script
  */
+
+if (empty($js_data) || empty($inline_script)) {
+	return;
+}
+
+if ($data = wp_json_encode($js_data)) {
+	$data = addcslashes($data, "\\'");
+} else {
+	return;
+}
 ?>
 
 <script type="text/javascript">
-	// WooCommerce Attribute Stock: Expand product variations dynamically
-	(function() {
-		var variableData = <?= json_encode($js_data) ?>;
+	// <?= $this->plugin->name ?>: Expand product variations dynamically
+	(() => {
+		const variableData = JSON.parse('<?= $data ?>');
 
-		if (!window.mewz_wcas_expand_product_variations) {
-			<?= $inline_script ?>
+		if (!window.mewzWcas || !mewzWcas.expandProductVariations) {
+			<?= $inline_script ?>;
 		}
 
-		mewz_wcas_expand_product_variations(variableData);
+		mewzWcas.expandProductVariations(variableData);
 	})();
 </script>

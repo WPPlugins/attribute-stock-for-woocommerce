@@ -1,30 +1,31 @@
 <?php
 /**
- * Plugin Name: WooCommerce Attribute Stock (Lite)
+ * Plugin Name: Attribute Stock for WooCommerce (Lite)
  * Plugin URI:  https://codecanyon.net/item/woocommerce-attribute-stock/25796765
- * Description: Share stock between multiple products or variations. Easily track shared stock, variable stock, product addons, ingredients, and more!
- * Version:     1.7.11
+ * Description: Take your stock to the next level. Set up complex stock configurations with ease. Shared stock, variable quantities, the possibilities are endless.
+ * Version:     2.2.12
  * Author:      Mewz
  * Author URI:  https://mewz.dev/
- *
+ * License:     GPLv3 or later
  * Text Domain: woocommerce-attribute-stock
  * Domain Path: /languages
  *
- * Requires at least: 4.7
- * Requires PHP: 5.6
- * WC requires at least: 3.5
- * WC tested up to: 6.8
+ * Requires at least: 5.4
+ * Requires PHP: 7.4
+ * Requires Plugins: woocommerce
+ * WC requires at least: 6.0
+ * WC tested up to: 11.3
  */
 
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
-if (defined('MEWZ_WCAS_VERSION')) {
-	die(sprintf(__('A different version of %s is already installed. Please deactivate and uninstall it first. Your attribute stock data will not be deleted.', 'woocommerce-attribute-stock'), '<strong>' . MEWZ_WCAS_NAME . '</strong>'));
+if (require __DIR__ . '/includes/activation.php') {
+	return;
 }
 
-const MEWZ_WCAS_VERSION = '1.7.11';
-const MEWZ_WCAS_NAME = 'WooCommerce Attribute Stock';
-const MEWZ_WCAS_DOMAIN = 'woocommerce-attribute-stock';
+const MEWZ_WCAS_VERSION = '2.2.12';
+const MEWZ_WCAS_NAME = 'Attribute Stock for WooCommerce';
+const MEWZ_WCAS_SLUG = 'woocommerce-attribute-stock';
 const MEWZ_WCAS_PREFIX = 'mewz_wcas';
 
 const MEWZ_WCAS_LITE = true;

@@ -23,6 +23,8 @@ use Mewz\Framework\Plugin;
  * @property string $logged_in
  * @property string $screen_id
  */
+
+#[\AllowDynamicProperties]
 class Context
 {
 	/** @var Plugin */
@@ -61,9 +63,7 @@ class Context
 	{
 		static $screen;
 
-		if ($screen === null) {
-			$screen = get_current_screen();
-		}
+		$screen ??= get_current_screen();
 
 		return $screen ? $screen->$prop : null;
 	}
@@ -117,7 +117,7 @@ class Context
 		return (
 			(defined('MEWZ_DOING_TASK') && MEWZ_DOING_TASK)
 			|| (
-				$this->ajax && isset($_REQUEST['action'])
+				$this->ajax && isset($_REQUEST['action']) && is_string($_REQUEST['action'])
 				&& (
 					$_REQUEST['action'] === $this->plugin->tasks->get_action()
 					|| preg_match('/(sync|task|job|send|mail)/i', $_REQUEST['action'])
@@ -156,11 +156,11 @@ class Context
 
 		return (
 			// referer is this site
-			strpos($referer, site_url('', 'http')) === 0
+			strpos($referer, ltrim(site_url(), 'htps:')) === 0
 			// but not wp-admin
-			&& strpos($referer, admin_url('', 'http')) !== 0
+			&& strpos($referer, ltrim(admin_url(), 'htps:')) !== 0
 			// and not wp-login
-			&& strpos($referer, site_url('wp-login.php', 'http')) !== 0
+			&& strpos($referer, ltrim(wp_login_url(), 'htps:')) !== 0
 			// and not a rest request
 			&& strpos($referer, '?rest_route=') === false
 			&& strpos($referer, '/' . rest_get_url_prefix() . '/') === false
@@ -172,11 +172,7 @@ class Context
 		$referer = wp_get_raw_referer();
 		if (!$referer) return false;
 
-		if ($referer[0] === '/') {
-			$referer = site_url($referer, 'http');
-		} elseif (strpos($referer, 'https') === 0) {
-			$referer = 'http' . substr($referer, 5);
-		}
+		$referer = ltrim($referer, 'htps:');
 
 		return $referer;
 	}
@@ -184,7 +180,6 @@ class Context
 	protected function page()
 	{
 		global $pagenow;
-
 		return $pagenow;
 	}
 
@@ -192,7 +187,9 @@ class Context
 	{
 		global $plugin_page;
 
-		return $plugin_page ?: (isset($_REQUEST['page']) ? $_REQUEST['page'] : null);
+		$value = $plugin_page ?: ($_REQUEST['page'] ?? null);
+
+		return $value && is_string($value) ? $value : null;
 	}
 
 	protected function page_hook()
@@ -206,14 +203,18 @@ class Context
 	{
 		global $typenow;
 
-		return $typenow ?: (isset($_REQUEST['post_type']) ? $_REQUEST['post_type'] : null);
+		$value = $typenow ?: ($_REQUEST['post_type'] ?? null);
+
+		return $value && is_string($value) ? $value : null;
 	}
 
 	protected function taxonomy()
 	{
 		global $taxnow;
 
-		return $taxnow ?: (isset($_REQUEST['taxonomy']) ? $_REQUEST['taxonomy'] : null);
+		$value = $taxnow ?: ($_REQUEST['taxonomy'] ?? null);
+
+		return $value && is_string($value) ? $value : null;
 	}
 
 	protected function logged_in()

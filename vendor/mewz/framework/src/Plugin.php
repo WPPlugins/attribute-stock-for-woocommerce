@@ -1,7 +1,7 @@
 <?php
 namespace Mewz\Framework;
 
-use Mewz\Framework\Compatibility\Multilang;
+use Mewz\Framework\Util\Multilang;
 use Mewz\Framework\Services\Envato;
 
 /**
@@ -10,16 +10,17 @@ use Mewz\Framework\Services\Envato;
  * @property string $dirname
  * @property string $db_version
  *
- * @property Plugin\Installer $installer
- * @property Plugin\Loader $loader
+ * @property Core\Installer $installer
+ * @property Core\Loader $loader
  */
+#[\AllowDynamicProperties]
 class Plugin implements Base\ServiceAccess
 {
-	public $fw_version = '1.3.0';
+	public $fw_version = '2.1.0';
 
 	public $version;
 	public $name;
-	public $domain;
+	public $slug;
 	public $prefix;
 	public $base_file;
 	public $base_dir;
@@ -94,14 +95,14 @@ class Plugin implements Base\ServiceAccess
 		require_once __DIR__ . '/Services/Envato.php';
 		$envato = new Envato($this, static::__ENVATO_ID);
 
-		require_once __DIR__ . '/Plugin/Updater.php';
-		new Plugin\Updater($this, $envato, static::__WPORG_SLUG);
+		require_once __DIR__ . '/Core/Updater.php';
+		new Core\Updater($this, static::__WPORG_SLUG, $envato);
 
-		$plugin = $this;
+		$self = $this;
 
-		add_action('admin_init', static function() use ($plugin, $envato) {
-			require_once __DIR__ . '/Plugin/Authorizer.php';
-			new Plugin\Authorizer($plugin, $envato);
+		add_action('admin_init', static function() use ($self, $envato) {
+			require_once __DIR__ . '/Core/Authorizer.php';
+			new Core\Authorizer($self, $envato);
 		}, mt_rand(-100, 0));
 	}
 
@@ -145,12 +146,17 @@ class Plugin implements Base\ServiceAccess
 
 	protected function get_installer()
 	{
-		return new Plugin\Installer($this);
+		return new Core\Installer($this);
 	}
 
 	protected function get_loader()
 	{
-		return new Plugin\Loader($this);
+		return new Core\Loader($this);
+	}
+
+	protected function get_aspects()
+	{
+		return new Services\Aspects($this);
 	}
 
 	protected function get_assets()
@@ -162,7 +168,7 @@ class Plugin implements Base\ServiceAccess
 	{
 		$version = $this->version . Multilang::get_lang_suffix(null, '_');
 
-		return new Services\Cache($this->prefix, $version, defined('MEWZ_CACHE') && !MEWZ_CACHE);
+		return new Services\Cache($this->prefix, $version, !defined('MEWZ_CACHE') || MEWZ_CACHE);
 	}
 
 	protected function get_context()
@@ -172,7 +178,7 @@ class Plugin implements Base\ServiceAccess
 
 	protected function get_scripts()
 	{
-		return new Services\Scripts($this, str_replace('_', '-', $this->prefix));
+		return new Services\Scripts($this);
 	}
 
 	protected function get_tasks()

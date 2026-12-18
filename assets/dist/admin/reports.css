@@ -16,7 +16,7 @@
   min-height: 0;
   margin: 0;
 }
-.mewz-wcas-stock-report .wc_actions a.button:after {
+.mewz-wcas-stock-report .wc_actions a.button::after {
   margin: 0 !important;
 }
 .mewz-wcas-stock-report .wc_actions a.button + a.button {

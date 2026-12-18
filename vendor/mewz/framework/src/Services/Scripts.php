@@ -1,7 +1,6 @@
 <?php
 namespace Mewz\Framework\Services;
 
-use Mewz\Framework\Compatibility;
 use Mewz\Framework\Plugin;
 
 class Scripts
@@ -10,96 +9,81 @@ class Scripts
 	protected $plugin;
 
 	/** @var string Prefix to add to handles starting with "@" */
-	protected $prefix;
+	public $prefix;
 
-	/** @var string Language directory path */
-	protected $language_path;
+	/** @var string */
+	public $js_global;
 
-	/** @var array The queue of scripts to enqueue later */
-	protected $queue = [];
-
-	/** @var bool Set to true when `enqueue_scripts` action fires and scripts queue is processed */
-	protected $enqueue_scripts = false;
+	/** @var array */
+	public $export_data = [];
 
 	/**
 	 * @param Plugin $plugin
 	 * @param string $prefix
+	 * @param string $js_global
 	 */
-	public function __construct(Plugin $plugin, $prefix = null, $language_path = null)
+	public function __construct(Plugin $plugin, $prefix = null, $js_global = null)
 	{
 		$this->plugin = $plugin;
-		$this->prefix = $prefix !== null ? $prefix . '-' : '';
-		$this->language_path = $language_path === null ? $plugin->base_dir . '/languages' : null;
+		$this->prefix = ($prefix ?? str_replace('_', '-', $plugin->prefix)) . '-';
+		$this->js_global = $js_global ?? lcfirst(str_replace('_', '', ucwords($plugin->prefix, '_')));
 	}
 
 	/**
-	 * @return string
-	 */
-	public function get_prefix()
-	{
-		return $this->prefix;
-	}
-
-	/**
-	 * @return array
-	 */
-	public function get_queue()
-	{
-		return $this->queue;
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function enqueue_scripts()
-	{
-		return $this->enqueue_scripts;
-	}
-
-	/**
-	 * @param string $type 'css' or 'js'
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $type 'js' or 'css'
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, media, in_footer, min, translate)
 	 *
 	 * @return bool
 	 */
 	public function register($type, $handle, ...$options)
 	{
-		$args = $this->expand_args($type, $handle, $options);
+		$args = $this->expand_args($type, $handle, ...$options);
 
-		if ($type === 'css') {
-			return wp_register_style($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['media']);
-		}
-		elseif ($type === 'js') {
+		if ($type === 'js') {
 			$result = wp_register_script($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['in_footer']);
 
 			if ($result && !empty($args['translate'])) {
-				Compatibility\I18n::set_script_translations($args['handle'], $args['translate'], $this->language_path);
+				wp_set_script_translations($args['handle'], $args['translate']);
 			}
 
 			return $result;
+		}
+		elseif ($type === 'css') {
+			return wp_register_style($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['media']);
 		}
 
 		return false;
 	}
 
 	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
-	 *
-	 * @return bool
+	 * @param string $type 'js' or 'css'
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, media, in_footer, min, translate)
 	 */
-	public function register_css($handle, ...$options)
+	public function enqueue($type, $handle, ...$options)
 	{
-		return $this->register('css', $handle, ...$options);
+		if ($options) {
+			$args = $this->expand_args($type, $handle, ...$options);
+
+			if ($type === 'js') {
+				wp_enqueue_script($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['in_footer']);
+			} elseif ($type === 'css') {
+				wp_enqueue_style($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['media']);
+			}
+		} elseif ($type === 'js') {
+			wp_enqueue_script($this->expand_handle($handle));
+		} elseif ($type === 'css') {
+			wp_enqueue_style($this->expand_handle($handle));
+		}
 	}
 
 	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, in_footer, min, translate)
 	 *
 	 * @return bool
 	 */
@@ -109,57 +93,34 @@ class Scripts
 	}
 
 	/**
-	 * @param string $type 'css' or 'js'
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, media, min)
+	 *
+	 * @return bool
 	 */
-	public function enqueue($type, $handle, ...$options)
+	public function register_css($handle, ...$options)
 	{
-		if (!$this->enqueue_scripts) {
-			$this->queue[$type][$handle] = $options;
-			return;
-		}
-
-		if ($options) {
-			$args = $this->expand_args($type, $handle, $options);
-
-			if ($type === 'css') {
-				wp_enqueue_style($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['media']);
-			}
-			elseif ($type === 'js') {
-				wp_enqueue_script($args['handle'], $args['path'], $args['deps'], $args['ver'], $args['in_footer']);
-
-				if (!empty($args['translate'])) {
-					$this->inline_translations($args['handle'], $args['translate']);
-				}
-			}
-		} else {
-			$handle = $this->expand_handle($handle);
-
-			if ($type === 'css') {
-				wp_enqueue_style($handle);
-			} elseif ($type === 'js') {
-				wp_enqueue_script($handle);
-				$this->inline_translations($handle);
-			}
-		}
+		return $this->register('css', $handle, ...$options);
 	}
 
 	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver)
+	 *
+	 * @return bool
 	 */
-	public function enqueue_css($handle, ...$options)
+	public function register_bundle($handle, ...$options)
 	{
-		$this->enqueue('css', $handle, ...$options);
+		return $this->register('js', $handle, ...$options)
+			&& $this->register('css', $handle, ...$options);
 	}
 
 	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, in_footer, min, translate)
 	 */
 	public function enqueue_js($handle, ...$options)
 	{
@@ -167,99 +128,41 @@ class Scripts
 	}
 
 	/**
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string.
-	 *                          Keys: path, deps, ver, media, in_footer, min, translate
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver, media, min)
+	 */
+	public function enqueue_css($handle, ...$options)
+	{
+		$this->enqueue('css', $handle, ...$options);
+	}
+
+	/**
+	 * @param string $handle Unique script handle
+	 * @param mixed ...$options Array of key/value pairs, optionally following a $path string
+	 *                          (Keys: path, deps, ver)
 	 */
 	public function enqueue_bundle($handle, ...$options)
 	{
-		$this->enqueue('css', $handle, ...$options);
 		$this->enqueue('js', $handle, ...$options);
+		$this->enqueue('css', $handle, ...$options);
 	}
 
 	/**
-	 * Enqueue all scripts in the queue.
-	 *
-	 * @see Scripts::enqueue()
-	 */
-	public function process_queue()
-	{
-		$this->enqueue_scripts = true;
-
-		if ($this->queue) {
-			foreach ($this->queue as $type => $handles) {
-				foreach ($handles as $handle => $options) {
-					$this->enqueue($type, $handle, ...$options);
-				}
-			}
-		}
-	}
-
-	/**
-	 * Alias for {@see wp_localize_script()}.
-	 *
-	 * @param string $handle Unique script handle. First char "@" will be replaced with plugin prefix.
-	 * @param string $object_name Name for the JavaScript object. Passed directly, so it should be a qualified JS variable.
-	 * @param array $data The data itself. The data can be either a single or multi-dimensional array.
+	 * @param string $type 'js' or 'css'
+	 * @param string $handle Unique script handle
 	 *
 	 * @return bool
 	 */
-	public function export_js($handle, $object_name, $data)
+	public function is_registered($type, $handle)
 	{
-		return wp_localize_script($this->expand_handle($handle), $object_name, $data);
-	}
-
-	/**
-	 * Alias for {@see wp_set_script_translations()} with backward compatibility.
-	 *
-	 * @param string $handle
-	 * @param string $domain
-	 * @param string $path
-	 */
-	public function set_translations($handle, $domain = null, $path = null)
-	{
-		$handle = $this->expand_handle($handle);
-
-		if ($domain === null) {
-			$domain = $this->plugin->domain;
+		if ($type === 'css') {
+			return isset(wp_styles()->registered[$this->expand_handle($handle)]);
+		} elseif ($type === 'js') {
+			return isset(wp_scripts()->registered[$this->expand_handle($handle)]);
+		} else {
+			return false;
 		}
-
-		if ($path === null) {
-			$path = $this->language_path;
-		}
-
-		Compatibility\I18n::set_script_translations($handle, $domain, $path);
-	}
-
-	/**
-	 * Internal helper to inline translations for enqueued scripts when native JS translations
-	 * aren't supported, i.e. WP < 5.0. If natively supported, this does nothing.
-	 *
-	 * @param string $handle The already-expanded script handle
-	 * @param string $domain If not set, looks for translation domain set at script registration
-	 */
-	protected function inline_translations($handle, $domain = null)
-	{
-		if (Compatibility\I18n::native_js_i18n()) {
-			return;
-		}
-
-		$wp_scripts = wp_scripts();
-
-		$data = $wp_scripts->get_data($handle, 'mewz-translate');
-		$path = $data['path'];
-
-		if ($domain === null) {
-			$domain = $data['domain'];
-		}
-
-		if (!$domain) return;
-
-		$json = Compatibility\I18n::load_script_textdomain($handle, $domain, $path) ?: 'null';
-
-		$output = "mewz.loadTranslations('$domain', $json);";
-
-		$wp_scripts->add_inline_script($handle, $output, 'before');
 	}
 
 	/**
@@ -279,11 +182,11 @@ class Scripts
 	/**
 	 * @param string $type
 	 * @param string $handle
-	 * @param array $options
+	 * @param string|array ...$options
 	 *
 	 * @return array
 	 */
-	public function expand_args($type, $handle, array $options = [])
+	public function expand_args($type, $handle, ...$options)
 	{
 		$args = [
 			'handle' => $this->expand_handle($handle),
@@ -313,45 +216,67 @@ class Scripts
 
 			if ($args['path'] !== null) {
 				if (SCRIPT_DEBUG && $args['min']) {
-					$args['path'] = str_replace($args['min'] . '.', '.', $args['path']);
+					$args['path'] = str_replace($args['min'], '', $args['path']);
 				}
 
 				if (strpos($args['path'], '//') === false) {
-					$args['path'] = $this->plugin->assets->dist($args['path'] . '.' . $type);
+					$args['path'] = $this->plugin->assets->dist($args['path']);
 				}
 			}
 
 			if (!empty($args['deps'])) {
 				$args['deps'] = (array)$args['deps'];
-
-				foreach ($args['deps'] as &$dep) {
-					$dep = $this->expand_handle($dep);
-				}
 			}
 
-			if (!empty($args['translate'])) {
-				if ($args['translate'] === true) {
-					$args['translate'] = $this->plugin->domain;
-				}
-
-				$args['deps'][] = 'mewz-i18n';
+			if (isset($args['translate']) && $args['translate'] === true && $type === 'js') {
+				$args['translate'] = $this->plugin->slug;
 			}
 		}
 
-		if ($args['path'] == null && $handle !== $args['handle']) { // handle was expanded, i.e. this is a plugin script
-			$args['path'] = substr($handle, 1);
+		if ($args['path'] === null && $handle !== $args['handle']) { // handle was expanded, i.e. this is a plugin script
+			$path = substr($handle, 1);
 
 			if (!SCRIPT_DEBUG && $args['min']) {
-				$args['path'] .= $args['min'];
+				$path .= $args['min'];
 			}
 
-			$args['path'] = $this->plugin->assets->dist($args['path'] . '.' . $type);
+			$args['path'] = $this->plugin->assets->dist($path . '.' . $type);
 		}
 
-		if ($args['ver'] === null) {
-			$args['ver'] = $this->plugin->version;
-		}
+		$args['ver'] ??= $this->plugin->version;
 
 		return $args;
+	}
+
+	public function export_data($key, $data = null)
+	{
+		if ($data !== null) {
+			if (isset($this->export_data[$key]) && is_array($this->export_data[$key]) && is_array($data)) {
+				$this->export_data[$key] = array_merge($this->export_data[$key], $data);
+			} else {
+				$this->export_data[$key] = $data;
+			}
+		}
+
+		return $this->export_data[$key] ?? null;
+	}
+
+	public function render_export_data()
+	{
+		if (!$this->js_global) {
+			return false;
+		}
+
+		$data = $this->export_data;
+
+		if ($data && $data = wp_json_encode($data)) {
+			$data = addcslashes($data, "\\'");
+		} else {
+			return false;
+		}
+
+		$script = "window.$this->js_global = JSON.parse('$data');";
+
+		return "<script id=\"{$this->plugin->slug}-data-js\">\n{$script}\n</script>\n";
 	}
 }

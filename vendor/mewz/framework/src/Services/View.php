@@ -12,6 +12,9 @@ class View extends ServiceProxy
 	/** @var string */
 	protected $templates_path;
 
+	/** @var string[] */
+	public $path_cache = [];
+
 	/**
 	 * @param Plugin $plugin
 	 * @param string $theme_dir Frontend theme template override directory name. Defaults to `Plugin::DOMAIN`.
@@ -20,7 +23,7 @@ class View extends ServiceProxy
 	public function __construct(Plugin $plugin, $theme_dir = null, $templates_path = null)
 	{
 		$this->plugin = $plugin;
-		$this->theme_dir = $theme_dir ?: $plugin->domain;
+		$this->theme_dir = $theme_dir ?: $plugin->slug;
 		$this->templates_path = $templates_path ?: $plugin->base_dir . '/templates';
 	}
 
@@ -47,6 +50,10 @@ class View extends ServiceProxy
 	 */
 	public function locate_template($template)
 	{
+		if (isset($this->path_cache[$template])) {
+			return $this->path_cache[$template];
+		}
+
 		if (strpos($template, 'admin/') !== 0) {
 			$template_path = locate_template($this->theme_dir . '/' . $template . '.php');
 		}
@@ -56,6 +63,8 @@ class View extends ServiceProxy
 		}
 
 		$template_path = apply_filters($this->plugin->prefix . '_template_path', $template_path, $template);
+
+		$this->path_cache[$template] = $template_path;
 
 		return $template_path;
 	}
@@ -72,6 +81,8 @@ class View extends ServiceProxy
 		$template_path = $this->locate_template($template);
 
 		if ($template_path) {
+			$data = apply_filters($this->plugin->prefix . '_template_data', $data, $template, $template_path);
+
 			return $this->__output($template_path, $data, $return);
 		} else {
 			return false;

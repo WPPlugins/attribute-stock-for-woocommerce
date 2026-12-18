@@ -16,33 +16,18 @@ class WooCommerce
 	public static function no_stock_amount()
 	{
 	    static $value;
-
-	    if ($value === null) {
-	    	$value = (float)get_option('woocommerce_notify_no_stock_amount', 0);
-	    }
-
-	    return $value;
+	    return $value ??= (float)get_option('woocommerce_notify_no_stock_amount', 0);
 	}
 
 	public static function low_stock_amount()
 	{
 	    static $value;
-
-	    if ($value === null) {
-	    	$value = (float)get_option('woocommerce_notify_low_stock_amount', 2);
-	    }
-
-	    return $value;
+	    return $value ??= (float)get_option('woocommerce_notify_low_stock_amount', 2);
 	}
 
 	public static function stock_format()
 	{
 	    static $value;
-
-	    if ($value === null) {
-	    	$value = get_option('woocommerce_stock_format');
-	    }
-
-	    return $value;
+	    return $value ??= get_option('woocommerce_stock_format');
 	}
 }
